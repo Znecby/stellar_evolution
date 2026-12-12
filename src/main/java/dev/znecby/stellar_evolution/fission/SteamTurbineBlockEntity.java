@@ -1,35 +1,24 @@
 package dev.znecby.stellar_evolution.fission;
 
-import dev.znecby.stellar_evolution.large.LargeMachine;
+import dev.znecby.stellar_evolution.large.AbstractLargeMachineBlockEntity;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
-import dev.znecby.stellar_evolution.large.LargeMachineIo;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.steam.SteamEndpoint;
 import dev.znecby.stellar_evolution.steam.SteamNetwork;
 import dev.znecby.stellar_evolution.steam.SteamState;
 import dev.znecby.stellar_evolution.thermal.ThermalGenerator;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 蒸汽涡轮机组方块实体 —— <strong>蒸汽网络的消耗端</strong> + 热压差<strong>生成端</strong>。
@@ -50,8 +39,8 @@ import org.jetbrains.annotations.Nullable;
  *       一根 450 MW 燃料棒的产汽（≈768,000 mB/t），蒸汽直接消耗、不产水。</li>
  * </ul>
  */
-public class SteamTurbineBlockEntity extends BlockEntity
-        implements ThermalGenerator, LargeMachine, FissionAnimated, FissionMachineHost, SteamEndpoint {
+public class SteamTurbineBlockEntity extends AbstractLargeMachineBlockEntity
+        implements ThermalGenerator, FissionAnimated, FissionMachineHost, SteamEndpoint {
     /** 本机机种（配方 / JEI 分组用）。 */
     public static final FissionMachineKind KIND = FissionMachineKind.STEAM_TURBINE;
 
@@ -78,7 +67,6 @@ public class SteamTurbineBlockEntity extends BlockEntity
 
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
 
     /** 当前转速（RPM）。 */
     private double rpm;
@@ -91,11 +79,7 @@ public class SteamTurbineBlockEntity extends BlockEntity
     private SteamState lastSteam = SteamState.NONE;
     private SteamStatus steamStatus = SteamStatus.NO_STEAM;
 
-    private float age;
-    private float lastAge;
-    /** 客户端平滑转速 0..1（起转 / 停机时缓入缓出）。 */
     private float spin;
-    private boolean working;
     private boolean structureChecked;
 
     public SteamTurbineBlockEntity(BlockPos pos, BlockState state) {
@@ -114,11 +98,6 @@ public class SteamTurbineBlockEntity extends BlockEntity
     @Override
     public ResourceHandler<FluidResource> fluidCapability() {
         return fluidHandler;
-    }
-
-    @Override
-    public float age(float partialTick) {
-        return Mth.lerp(partialTick, lastAge, age);
     }
 
     // ---- 只读快照（Jade 用）
@@ -296,16 +275,6 @@ public class SteamTurbineBlockEntity extends BlockEntity
     }
 
     @Override
-    public Level level() {
-        return getLevel();
-    }
-
-    @Override
-    public BlockPos origin() {
-        return getBlockPos();
-    }
-
-    @Override
     public List<BlockPos> occupiedCells() {
         BlockPos origin = getBlockPos();
         List<BlockPos> cells = new ArrayList<>(FissionMachineStructure.CELL_OFFSETS.length);
@@ -315,75 +284,18 @@ public class SteamTurbineBlockEntity extends BlockEntity
         return cells;
     }
 
-    @Override
-    public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
-    }
-
-    @Override
-    public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
-        setChanged();
-    }
-
-    @Override
-    public int remainingRecipeTicks() {
-        return -1;
-    }
-
-    @Override
-    public double recipeProgress() {
-        return 0.0D;
-    }
-
     // ------------------------------------------------------------------ 存盘 / 同步
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
-        output.putBoolean("working", working);
         output.putDouble("rpm", rpm);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
-        working = input.getBooleanOr("working", false);
         rpm = input.getDoubleOr("rpm", 0.0D);
         lastSyncedRpm = rpm;
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

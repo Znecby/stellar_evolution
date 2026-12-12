@@ -1,9 +1,8 @@
 package dev.znecby.stellar_evolution.fission;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
-import dev.znecby.stellar_evolution.large.LargeMachine;
+import dev.znecby.stellar_evolution.large.AbstractLargeMachineBlockEntity;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
-import dev.znecby.stellar_evolution.large.LargeMachineIo;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.large.LargeMachines;
 import dev.znecby.stellar_evolution.ore.OreFluids;
@@ -16,12 +15,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -31,7 +25,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
@@ -41,7 +34,6 @@ import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 裂变堆方块实体（原水冷反应堆）——<strong>燃料棒 / 石墨棒 / 反射棒</strong>三件套驱动。
@@ -55,8 +47,8 @@ import org.jetbrains.annotations.Nullable;
  * <p><strong>耗水</strong>：基础水 = 功率 × `102400/60` mB/t（与蒸汽 1:1）；温度越高额外冷却水越多
  * （附加水不转蒸汽）。没有压力管 → 无法输出蒸汽；网络无消耗端 → 末端排气。
  */
-public class WaterReactorBlockEntity extends BlockEntity
-        implements LargeMachine, FissionAnimated, FissionMachineHost, SteamEndpoint {
+public class WaterReactorBlockEntity extends AbstractLargeMachineBlockEntity
+        implements FissionAnimated, FissionMachineHost, SteamEndpoint {
     /** 本机机种。 */
     public static final FissionMachineKind KIND = FissionMachineKind.FISSION_REACTOR;
     /** 800 MW 特殊成就（单台裂变堆输出 800 MW 热功率）。 */
@@ -78,7 +70,6 @@ public class WaterReactorBlockEntity extends BlockEntity
 
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
     /** 每件物品的磨损小数余量（燃料棒 / 石墨棒共用；同种棒保持同步）。 */
     private final Map<Item, Double> wearBudgets = new HashMap<>();
 
@@ -102,13 +93,8 @@ public class WaterReactorBlockEntity extends BlockEntity
     private double iodine;
     private double xenon;
 
-    private float age;
-    private float lastAge;
     private float spin;
-    private boolean working;
     private boolean structureChecked;
-    private int jadeRecipeTicks = -1;
-    private double jadeRecipeProgress;
     private int idleLogTicks;
     private boolean firstRunLogged;
 
@@ -147,11 +133,6 @@ public class WaterReactorBlockEntity extends BlockEntity
     @Override
     public ResourceHandler<FluidResource> fluidCapability() {
         return fluidHandler;
-    }
-
-    @Override
-    public float age(float partialTick) {
-        return Mth.lerp(partialTick, lastAge, age);
     }
 
     // ---- Jade / 命令读取
@@ -863,16 +844,6 @@ public class WaterReactorBlockEntity extends BlockEntity
     }
 
     @Override
-    public Level level() {
-        return getLevel();
-    }
-
-    @Override
-    public BlockPos origin() {
-        return getBlockPos();
-    }
-
-    @Override
     public List<BlockPos> occupiedCells() {
         BlockPos origin = getBlockPos();
         List<BlockPos> cells = new ArrayList<>(FissionMachineStructure.CELL_OFFSETS.length);
@@ -882,51 +853,11 @@ public class WaterReactorBlockEntity extends BlockEntity
         return cells;
     }
 
-    @Override
-    public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
-    }
-
-    @Override
-    public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
-        setChanged();
-    }
-
-    @Override
-    public int remainingRecipeTicks() {
-        return working ? jadeRecipeTicks : -1;
-    }
-
-    @Override
-    public double recipeProgress() {
-        return jadeRecipeProgress;
-    }
-
     // ------------------------------------------------------------------ 存盘 / 同步
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
-        output.putBoolean("working", working);
         output.putDouble("temperature", temperature);
         output.putDouble("flux", flux);
         output.putDouble("damage", damage);
@@ -942,12 +873,6 @@ public class WaterReactorBlockEntity extends BlockEntity
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
-        working = input.getBooleanOr("working", false);
         temperature = input.getDoubleOr("temperature", AMBIENT);
         flux = input.getDoubleOr("flux", 0.0D);
         damage = input.getDoubleOr("damage", 0.0D);
@@ -958,16 +883,5 @@ public class WaterReactorBlockEntity extends BlockEntity
         boricAcidArmed = input.getBooleanOr("boric_acid_armed", true);
         iodine = input.getDoubleOr("iodine", 0.0D);
         xenon = input.getDoubleOr("xenon", 0.0D);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

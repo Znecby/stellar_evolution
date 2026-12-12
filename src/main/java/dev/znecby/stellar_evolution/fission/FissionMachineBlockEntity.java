@@ -2,9 +2,8 @@ package dev.znecby.stellar_evolution.fission;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.bio.FermentationKinetics;
-import dev.znecby.stellar_evolution.large.LargeMachine;
+import dev.znecby.stellar_evolution.large.AbstractLargeMachineBlockEntity;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
-import dev.znecby.stellar_evolution.large.LargeMachineIo;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.large.LargeMachines;
 import dev.znecby.stellar_evolution.thermal.CopperHeat;
@@ -44,8 +43,8 @@ import org.jetbrains.annotations.Nullable;
  * <p><strong>能源</strong>：任意一格任意一面贴铜块接入热压差；热流率只决定<strong>倍速</strong>（并行 8 条）。
  * <p><strong>动画</strong>：只有真的有热压差且能结算时才转（{@code working} 同步给客户端）。
  */
-public class FissionMachineBlockEntity extends BlockEntity
-        implements LargeMachine, ThermalConsumer, FissionAnimated, FissionMachineHost {
+public class FissionMachineBlockEntity extends AbstractLargeMachineBlockEntity
+        implements ThermalConsumer, FissionAnimated, FissionMachineHost {
     /** 单条并行的基准热流率缺省值（HP/t）；实际按机种取 {@link FissionMachineKind#baseFlowRate()}（128–1024）。 */
     public static final double BASE_FLOW_RATE = 128.0D;
     /** 并行数（条）：固定 8；满速阈值 = 该机基准 × 8（1024–8192 HP/t）。 */
@@ -54,27 +53,12 @@ public class FissionMachineBlockEntity extends BlockEntity
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
 
-    /** 物流容器的方向（只记 {@link LargeMachineIo#OUTPUT}；缺省即输入）。 */
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
-
-    /** 当前周期进度（刻·倍速）。 */
-    private double progress;
     /** 当前配方的基准周期（刻）：按配方走，允许同机不同时长。 */
     private int currentCycleTicks = 1;
-    /** 已运行时长（tick，供可动部件；只在工作时推进）。 */
-    private float age;
-    /** 上一 tick 的时长，供插值。 */
-    private float lastAge;
     /** 客户端平滑转速 0..1（起转 / 停机时缓入缓出，避免瞬间跳变）。 */
     private float spin;
-    /** 服务端权威：当前是否在工作（有热压差、未超载、且真的有活干）。 */
-    protected boolean working;
     /** 本次载入后是否已强制刷新过一次光照 / 填充格（不存盘）。 */
     private boolean structureChecked;
-    /** Jade：工作中的「剩余配方时长」（刻）—— {@code -1} 没在工作 / {@code 0} 已饱和。 */
-    private int jadeRecipeTicks = -1;
-    /** Jade：当前周期进度 0..1。 */
-    private double jadeRecipeProgress;
 
     public FissionMachineBlockEntity(BlockPos pos, BlockState state) {
         this(FissionMachines.MACHINE_ENTITY.get(), pos, state);
@@ -114,12 +98,6 @@ public class FissionMachineBlockEntity extends BlockEntity
     public double progressRatio() {
         int cycle = Math.max(1, currentCycleTicks);
         return Math.min(1.0D, progress / cycle);
-    }
-
-    /** 供渲染器取插值后的运行时长。 */
-    @Override
-    public float age(float partialTick) {
-        return Mth.lerp(partialTick, lastAge, age);
     }
 
     /** 两端都 tick：客户端只推进时长，服务端做结构与工艺结算。 */
@@ -353,16 +331,6 @@ public class FissionMachineBlockEntity extends BlockEntity
     }
 
     @Override
-    public Level level() {
-        return getLevel();
-    }
-
-    @Override
-    public BlockPos origin() {
-        return getBlockPos();
-    }
-
-    @Override
     public List<BlockPos> occupiedCells() {
         BlockPos origin = getBlockPos();
         List<BlockPos> cells = new ArrayList<>(FissionMachineStructure.CELL_OFFSETS.length);
@@ -370,27 +338,6 @@ public class FissionMachineBlockEntity extends BlockEntity
             cells.add(origin.offset(offset[0], offset[1], offset[2]));
         }
         return cells;
-    }
-
-    @Override
-    public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
-    }
-
-    @Override
-    public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
-        setChanged();
-    }
-
-    @Override
-    public int remainingRecipeTicks() {
-        return working ? jadeRecipeTicks : -1;
-    }
-
-    @Override
-    public double recipeProgress() {
-        return jadeRecipeProgress;
     }
 
     // ------------------------------------------------------------------ ThermalConsumer
@@ -454,52 +401,4 @@ public class FissionMachineBlockEntity extends BlockEntity
         jadeRecipeProgress = 0.0D;
     }
 
-    // ------------------------------------------------------------------ 存盘 / 同步
-
-    @Override
-    protected void saveAdditional(ValueOutput output) {
-        super.saveAdditional(output);
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
-        output.putBoolean("working", working);
-    }
-
-    @Override
-    protected void loadAdditional(ValueInput input) {
-        super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
-        progress = 0.0D;
-        working = input.getBooleanOr("working", false);
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
-    }
 }

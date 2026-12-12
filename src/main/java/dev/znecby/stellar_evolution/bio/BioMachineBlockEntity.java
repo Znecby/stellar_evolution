@@ -1,9 +1,9 @@
 package dev.znecby.stellar_evolution.bio;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.large.AbstractLargeMachineBlockEntity;
 import dev.znecby.stellar_evolution.large.LargeMachine;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
-import dev.znecby.stellar_evolution.large.LargeMachineIo;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.large.LargeMachines;
 import dev.znecby.stellar_evolution.thermal.CopperHeat;
@@ -42,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
  * <p><strong>客户端</strong>：只推进时长，不存盘、不发包（与热力引擎 / 燃烧引擎的曲轴角同一口径）；
  * <strong>服务端</strong>：补齐填充格、刷新端口，大型机器再每 tick 结算一次热压差（并让超载的铜管发红闪）。
  */
-public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, ThermalConsumer {
+public class BioMachineBlockEntity extends AbstractLargeMachineBlockEntity implements ThermalConsumer {
     /** 大型机器（生化 6 台共用）的基础热阻：占用 = 本值 × 有效热流率 ⇒ 满速占用 = 2 × 基准 × 8（2048–5120 DP）。 */
     public static final double THERMAL_RESISTANCE = 2.0D;
     /** 单条并行的基准热流率缺省值（HP/t）；实际按机种取 {@link BioMachineKind#baseFlowRate()}（128–320）。 */
@@ -60,30 +60,15 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
 
-    /** 物流容器的方向（只记 {@link LargeMachineIo#OUTPUT}；缺省即输入）。 */
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
-
-    /** 已运行时长（tick）。 */
-    private float age;
-    /** 上一 tick 的时长，供插值。 */
-    private float lastAge;
     /** 本次载入后是否已强制刷新过一次光照（不存盘）。 */
     private boolean lightRefreshed;
-    /** 生物反应釜当前加工进度（刻·倍速）；加工中的配方不落盘，重进世界重新计时。 */
-    private double progress;
     /** 当前周期的刻数（1.0 倍速）——跟随<strong>结算配方</strong>的 {@code baseTicks} 走，缺省 {@link BioRecipes#DEFAULT_TICKS}。 */
     private double cycleTicks = BioRecipes.DEFAULT_TICKS;
-    /** 服务端权威：当前是否在工作（有热流率、未超载、<b>且真的有活干</b>）—— 随更新包同步给客户端，客户端据此决定要不要转。 */
-    private boolean working;
-    /** 服务端权威：机器网络里是否有流体（供渲染「罐里半满水」）—— 同样随更新包同步。 */
+    /** 服务端权威：机器网络里是否有流体（供渲染「罐里半满水」）—— 随更新包同步。 */
     private boolean hasFluid;
     /** 客户端视觉：罐里水的填充比例 0..1（**只在客户端**向目标平滑逼近，不存盘、不同步）。 */
     private float fluidFill;
     private float lastFluidFill;
-    /** Jade：工作中的「剩余配方时长」（刻）—— {@code -1} 没在工作 / {@code 0} 已饱和（每刻至少结算一条）。 */
-    private int jadeRecipeTicks = -1;
-    /** Jade：当前周期进度 0..1（绿色「配方」槽的填充比例）。 */
-    private double jadeRecipeProgress;
     /** 本机是否<strong>有活可干</strong>（条件满足 + 料够 + 放得下）—— 没活就停在这一刻：进度清零、Jade 不画配方槽、可动部件也停。 */
     private boolean hasWork;
 
@@ -162,11 +147,6 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
         return Mth.lerp(partialTick, lastFluidFill, fluidFill);
     }
 
-    /** 供渲染器取插值后的运行时长。 */
-    public float age(float partialTick) {
-        return Mth.lerp(partialTick, lastAge, age);
-    }
-
     // ------------------------------------------------------------------ LargeMachine
 
     /** 本机机种（由方块实例决定）。 */
@@ -180,16 +160,6 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
     }
 
     @Override
-    public Level level() {
-        return getLevel();
-    }
-
-    @Override
-    public BlockPos origin() {
-        return getBlockPos();
-    }
-
-    @Override
     public List<BlockPos> occupiedCells() {
         BlockPos origin = getBlockPos();
         List<BlockPos> cells = new java.util.ArrayList<>(BioMachineBlocks.CELL_OFFSETS.length);
@@ -197,17 +167,6 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
             cells.add(origin.offset(offset[0], offset[1], offset[2]));
         }
         return cells;
-    }
-
-    @Override
-    public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
-    }
-
-    @Override
-    public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
-        setChanged();
     }
 
     /** 大机器物品能力：物流网络里铜箱子的合并视图；非大型机器返回 null（不暴露能力）。 */
@@ -242,18 +201,6 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
     @Override
     public double maxUsefulFlowRate() {
         return isLargeMachine() ? kind().baseFlowRate() * PARALLEL : 0.0D;
-    }
-
-    /** Jade：工作中的剩余配方时长（刻）—— 非大机器 / 停机 / 待料为 {@code -1}。 */
-    @Override
-    public int remainingRecipeTicks() {
-        return isLargeMachine() && hasWork ? jadeRecipeTicks : -1;
-    }
-
-    /** Jade：当前周期进度 0..1（绿色「配方」槽的填充比例）。 */
-    @Override
-    public double recipeProgress() {
-        return isLargeMachine() ? jadeRecipeProgress : 0.0D;
     }
 
     /**
@@ -327,51 +274,12 @@ public class BioMachineBlockEntity extends BlockEntity implements LargeMachine, 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        // 只存「输出」容器（输入是缺省值），位置按 x,y,z 三个 int 平铺
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
-        output.putBoolean("working", working);
         output.putBoolean("has_fluid", hasFluid);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
-        progress = 0.0D;
-        working = input.getBooleanOr("working", false);
         hasFluid = input.getBooleanOr("has_fluid", false);
-    }
-
-    /** 整份带去客户端：进世界 / 区块加载时同步「是否在工作中」（供动画）。 */
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }

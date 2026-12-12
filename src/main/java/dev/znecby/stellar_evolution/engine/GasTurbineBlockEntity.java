@@ -1,30 +1,22 @@
 package dev.znecby.stellar_evolution.engine;
 
-import dev.znecby.stellar_evolution.large.LargeMachine;
+import dev.znecby.stellar_evolution.large.AbstractLargeMachineBlockEntity;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
-import dev.znecby.stellar_evolution.large.LargeMachineIo;
 import dev.znecby.stellar_evolution.steam.SteamEndpoint;
 import dev.znecby.stellar_evolution.steam.SteamState;
 import dev.znecby.stellar_evolution.thermal.ThermalGenerator;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import org.jetbrains.annotations.Nullable;
 
 /**
  * 联合燃气机组方块实体：<strong>高 HP / 中 DP</strong> 的热压差生成端 + 蒸汽网络生成端。
@@ -40,8 +32,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>出力：DP = 20000（与转速无关，稳定容量），HP/t = 8000 × 转速 × 温度系数。
  */
-public class GasTurbineBlockEntity extends BlockEntity
-        implements ThermalGenerator, SteamEndpoint, LargeMachine, EngineAnimated {
+public class GasTurbineBlockEntity extends AbstractLargeMachineBlockEntity
+        implements ThermalGenerator, SteamEndpoint, EngineAnimated {
     /** 差压容量（DP）。 */
     public static final double CAPACITY = 20_000.0D;
     /** 满转满温时的热流率（HP/t）。 */
@@ -78,9 +70,6 @@ public class GasTurbineBlockEntity extends BlockEntity
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
     /** Jade 用的运行状态（每 tick 结算）。 */
     private EngineMachineSupport.FuelState fuelState = EngineMachineSupport.FuelState.IDLE;
-    /** 可动部件的已运行时长（客户端推进，供渲染器插值）。 */
-    private float age;
-    private float lastAge;
     /** 客户端平滑转速 0..1（起转 / 停机缓入缓出）。 */
     private float spin;
 
@@ -179,12 +168,7 @@ public class GasTurbineBlockEntity extends BlockEntity
     }
 
     private boolean isTurbineFuel(Fluid fluid) {
-        EngineFuels.Fuel fuel = EngineFuels.of(fluid);
-        if (fuel == null) {
-            return false;
-        }
-        return fuel.grade() == EngineFuelGrade.GAS
-                || fuel.grade() == EngineFuelGrade.AERO;
+        return EngineFuels.gasTurbineGrade(EngineFuels.of(fluid));
     }
 
     // ------------------------------------------------------------------ LargeMachine（只借框架做「任意一格接入」）
@@ -195,32 +179,8 @@ public class GasTurbineBlockEntity extends BlockEntity
     }
 
     @Override
-    public Level level() {
-        return level;
-    }
-
-    @Override
-    public BlockPos origin() {
-        return worldPosition;
-    }
-
-    @Override
     public List<BlockPos> occupiedCells() {
         return EngineMachineSupport.cells(worldPosition);
-    }
-
-    @Override
-    public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
-    }
-
-    /** 各物流容器的输入 / 输出方向（剪刀右键切换，按容器坐标记账）。 */
-    private final java.util.Map<BlockPos, LargeMachineIo> ioModes = new java.util.HashMap<>();
-
-    @Override
-    public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
-        setChanged();
     }
 
     // ------------------------------------------------------------------ ThermalGenerator
@@ -247,12 +207,6 @@ public class GasTurbineBlockEntity extends BlockEntity
     /** Jade 运行状态。 */
     public EngineMachineSupport.FuelState fuelState() {
         return fuelState;
-    }
-
-    /** 供渲染器取插值后的运行时长（压气机叶轮转角 = age × 角速度）。 */
-    @Override
-    public float age(float partialTick) {
-        return net.minecraft.util.Mth.lerp(partialTick, lastAge, age);
     }
 
     // ------------------------------------------------------------------ SteamEndpoint
@@ -307,25 +261,6 @@ public class GasTurbineBlockEntity extends BlockEntity
         output.putDouble("temperature", temperature);
         output.putBoolean("running", running);
         output.putBoolean("steaming", steaming);
-        // 只存「输出」容器（输入是缺省值），与生化 / 石化机器同一口径
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (java.util.Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
     }
 
     @Override
@@ -336,21 +271,5 @@ public class GasTurbineBlockEntity extends BlockEntity
         running = input.getBooleanOr("running", false);
         steaming = input.getBooleanOr("steaming", false);
         lastSyncedRpm = rpm;
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
-    }
-
-    @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
-        return saveWithoutMetadata(registries);
-    }
-
-    @Nullable
-    @Override
-    public Packet<ClientGamePacketListener> getUpdatePacket() {
-        return ClientboundBlockEntityDataPacket.create(this);
     }
 }
