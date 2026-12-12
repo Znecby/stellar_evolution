@@ -81,6 +81,16 @@ public enum PetroMachineKind {
         return id;
     }
 
+    /** 按 id 反查机种（配方 JSON 加载用）；未知 id 返回 {@code null}。 */
+    public static PetroMachineKind byId(String id) {
+        for (PetroMachineKind kind : values()) {
+            if (kind.id.equals(id)) {
+                return kind;
+            }
+        }
+        return null;
+    }
+
     /** 基础热阻（DP·t/HP）：占用 = 本值 × 有效热流率；越大同样倍速下越吃容量。 */
     public double thermalResistance() {
         return thermalResistance;

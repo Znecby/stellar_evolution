@@ -2,6 +2,7 @@ package dev.znecby.stellar_evolution.petro;
 
 import com.mojang.brigadier.context.CommandContext;
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
@@ -35,6 +36,7 @@ public final class PetroCommand {
                 Commands.literal("se")
                         .then(Commands.literal("petro")
                                 .then(Commands.literal("recipes").executes(PetroCommand::listRecipes))
+                                .then(Commands.literal("data").executes(PetroCommand::dataStatus))
                                 .then(Commands.literal("machine").executes(PetroCommand::machine))));
     }
 
@@ -48,6 +50,23 @@ public final class PetroCommand {
             for (String line : lines) {
                 source.sendSuccess(() -> Component.literal(" - " + line), false);
             }
+        }
+        return 1;
+    }
+
+    /** {@code /se petro data}：数据包快照的载入情况（条数 / 禁用数 / 错误）。 */
+    private static int dataStatus(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        PetroRecipeData.Snapshot snapshot = PetroRecipeData.server();
+        source.sendSuccess(() -> Component.literal("石化配方数据（服务端）："
+                + snapshot.loaded() + " 条生效，" + snapshot.skipped() + " 条禁用，"
+                + snapshot.errors().size() + " 条错误"), false);
+        for (PetroMachineKind kind : PetroMachineKind.values()) {
+            int count = snapshot.table(kind).entries().size();
+            source.sendSuccess(() -> Component.literal(" - " + kind.id() + ": " + count), false);
+        }
+        for (String error : snapshot.errors()) {
+            source.sendSuccess(() -> Component.literal(" ! " + error), false);
         }
         return 1;
     }
