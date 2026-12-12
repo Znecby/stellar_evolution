@@ -27,10 +27,9 @@ base {
     archivesName = project.archives_base_name
 }
 
-// 发布 jar 命名：0.1.x 保留 alpha 前缀（历史产物 stellar_evolution-alpha0.1.2.jar）；
-// 2026-12-12 决策：0.2.0 起去掉 alpha，届时改为 "${project.archives_base_name}-${project.mod_version}.jar"
+// 发布 jar 命名：0.2.0 起去掉 alpha 前缀（历史产物见 stellar_evolution-alpha0.1.2.jar）
 tasks.named('jar') {
-    archiveFileName = "${project.archives_base_name}-alpha${project.mod_version}.jar"
+    archiveFileName = "${project.archives_base_name}-${project.mod_version}.jar"
 }
 
 tasks.withType(JavaCompile).configureEach {
