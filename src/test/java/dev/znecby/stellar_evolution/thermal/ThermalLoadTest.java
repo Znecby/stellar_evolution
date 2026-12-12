@@ -2,6 +2,7 @@ package dev.znecby.stellar_evolution.thermal;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.DisplayName;
@@ -136,5 +137,55 @@ class ThermalLoadTest {
         assertEquals(0.0D, load.occupancy(), EPSILON);
         assertEquals(0.0D, load.speedFor(8.0D), EPSILON);
         assertFalse(load.overloaded());
+    }
+
+    @Test
+    @DisplayName("限流管下游视图：只压低本机热流率与倍速，账本（容量 / 占用 / 超载）不变")
+    void viewCapsFlowRateOnly() {
+        ThermalLoad network = new ThermalLoad();
+        network.addGenerator(100_000.0D, 8_192.0D);
+        network.addConsumer(2.0D);
+
+        ThermalLoad downstream = network.view(1_024.0D);
+
+        // 同一张账本：容量 / 占用 / 超载都按整张网络算
+        assertEquals(network.capacity(), downstream.capacity(), EPSILON);
+        assertEquals(network.occupancy(), downstream.occupancy(), EPSILON);
+        assertEquals(network.overloaded(), downstream.overloaded());
+        // 只有「本机看得到的热流率」被压低：8192 → 1024
+        assertEquals(1_024.0D, downstream.flowRate(), EPSILON);
+        assertEquals(8.0D, downstream.speedFor(128.0D), EPSILON);
+        assertEquals(64.0D, network.speedFor(128.0D), EPSILON);
+    }
+
+    @Test
+    @DisplayName("限流管不放大：上限高于网络热流率时仍按网络热流率")
+    void viewNeverAmplifies() {
+        ThermalLoad network = new ThermalLoad();
+        network.addGenerator(1_000.0D, 256.0D);
+
+        assertEquals(256.0D, network.view(4_096.0D).flowRate(), EPSILON);
+        assertEquals(2.0D, network.view(4_096.0D).speedFor(128.0D), EPSILON);
+    }
+
+    @Test
+    @DisplayName("非正数上限 = 不限流，直接返回同一个账本对象")
+    void nonPositiveCapKeepsSameLoad() {
+        ThermalLoad network = new ThermalLoad();
+        network.addGenerator(1_000.0D, 256.0D);
+
+        assertSame(network, network.view(0.0D));
+        assertSame(network, network.view(-1.0D));
+    }
+
+    @Test
+    @DisplayName("超载时下游视图同样停转（超载是全网口径）")
+    void viewStopsWhenNetworkOverloaded() {
+        ThermalLoad network = new ThermalLoad();
+        network.addGenerator(10.0D, 8.0D);
+        network.addConsumer(5.0D);
+
+        assertTrue(network.overloaded());
+        assertEquals(0.0D, network.view(1.0D).speedFor(8.0D), EPSILON);
     }
 }
