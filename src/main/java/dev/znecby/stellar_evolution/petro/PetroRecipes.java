@@ -67,13 +67,9 @@ public final class PetroRecipes {
         return false;
     }
 
-    /**
-     * 服务端当前生效的行表：优先数据包快照；快照为空（还没加载 / 数据包缺失）时退回代码表，
-     * 保证换源过程中机器不会突然「无配方停摆」。
-     */
+    /** 服务端当前生效的行表（数据包快照；P5 起代码表已删除）。 */
     private static RecipeTable<Row> serverTable(PetroMachineKind kind) {
-        RecipeTable<Row> data = PetroRecipeData.server().table(kind);
-        return data.entries().isEmpty() ? PetroLine.table(kind) : data;
+        return PetroRecipeData.server().table(kind);
     }
 
     /** 跑一行：抽输入 + 放产出，全在一条根事务里；{@code execute=false} 时事务开完即关（等于回滚）。 */
@@ -100,9 +96,6 @@ public final class PetroRecipes {
      */
     public static List<PetroRecipe> samples() {
         List<Row> rows = PetroRecipeData.client().all();
-        if (rows.isEmpty()) {
-            rows = PetroLine.all();   // 客户端资源还没加载时的兜底
-        }
         List<PetroRecipe> list = new ArrayList<>();
         for (Row row : rows) {
             list.add(new PetroRecipe(row.id(), row.kind(), row.note(),

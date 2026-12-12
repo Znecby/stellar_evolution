@@ -5,7 +5,7 @@ import net.minecraft.world.item.Item;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 一条代码内置配方的公共视图：id + 物品 / 流体输入输出 + 可选催化剂。
+ * 一条运行时配方的公共视图：id + 物品 / 流体输入输出 + 可选催化剂。
  * <p>温度带、热流率门槛、周期等机器专属条件仍留在各自的 recipe 记录里，由调用方先判断。
  */
 public interface MachineRecipe {

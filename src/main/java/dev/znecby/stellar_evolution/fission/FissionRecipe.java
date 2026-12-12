@@ -9,7 +9,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 裂变线的一条<strong>普通配方</strong>（代码内置；照石化线 {@code PetroRecipe} 口径）。
+ * 裂变线的一条<strong>普通配方</strong>（数据包驱动；照石化线 {@code PetroRecipe} 口径）。
  *
  * <p>同一份记录既给机器结算（{@link FissionRecipes}），也给 JEI / 命令展示 —— 不做「机制配方」与「展示配方」两套。
  *

@@ -5,7 +5,7 @@ import java.util.function.Predicate;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 代码内置配方表的公共容器：表序即优先级，{@link #firstMatch} 返回第一条满足条件的配方。
+ * 运行时配方表的公共容器：表序即优先级，{@link #firstMatch} 返回第一条满足条件的配方。
  */
 public final class RecipeTable<T> {
     private final List<T> entries;

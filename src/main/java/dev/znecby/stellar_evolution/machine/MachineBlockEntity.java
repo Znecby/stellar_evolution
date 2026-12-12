@@ -259,7 +259,7 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
         setChanged();
     }
 
-    /** 某格当前配方的匹配结果：钢炉走原版熔炼，其它查内置表（压模机带上模具槽）。 */
+    /** 某格当前配方的匹配结果：钢炉走原版熔炼，其它查数据包配方（压模机带上模具槽）。 */
     @Nullable
     private MachineRecipes.Entry matchFor(Level level, MachineKind kind, ItemStack input) {
         if (kind != MachineKind.STEEL_FURNACE) {

@@ -26,8 +26,9 @@ import net.minecraft.world.level.ItemLike;
  * JEI 联动：把<strong>材料加工机械</strong>的三类配方挂成 3 个分类（催化剂 = 对应机器）——
  * 照石化线 {@code PetroJeiPlugin} / 热室 {@code HotChamberJeiPlugin}。
  *
- * <p>配方是<strong>代码内置</strong>的（{@link MachineRecipes}），所以这里不需要数据包配方类型；
- * JEI 只把同一张表摆出来看 —— 于是「机器真跑的」与「JEI 显示的」永远一致。
+ * <p>配方由数据包提供（{@code recipe/machine/*.json}、{@code recipe/welding/*.json}），JEI 读
+ * <strong>客户端资源包</strong>里的同一份内容（{@link MachineRecipes#clientSamplesFor} /
+ * {@code WeldingRecipes#clientAll}）—— 于是「机器真跑的」与「JEI 显示的」永远一致。
  *
  * <p>分类 uid 直接用机种 id（{@code crusher} / {@code die_press} / {@code rolling_mill}），
  * 标题走语言键 {@code jei.stellar_evolution.<机种 id>}。
