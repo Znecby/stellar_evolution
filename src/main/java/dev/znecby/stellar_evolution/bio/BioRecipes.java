@@ -29,6 +29,7 @@ import dev.znecby.stellar_evolution.ore.TitaniumMaterials;
 import dev.znecby.stellar_evolution.ore.TraceElementDusts;
 import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
+import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
@@ -47,7 +48,6 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -146,41 +146,7 @@ public final class BioRecipes {
      */
     private static boolean apply(BioRecipe recipe, LargeMachineItemHandler items, LargeMachineFluidHandler fluids,
                                  boolean execute) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            // 催化剂：只判定「在不在输入容器里」，不消耗
-            if (recipe.catalyst() != null
-                    && !items.hasInInputs(ItemResource.of(new ItemStack(recipe.catalyst())), 1)) {
-                return false;
-            }
-            for (ItemIngredient input : recipe.itemInputs()) {
-                if (items.extractFromInputs(input.resource(), input.count(), transaction) < input.count()) {
-                    return false;
-                }
-            }
-            for (FluidIngredient input : recipe.fluidInputs()) {
-                if (fluids.extractFromInputs(input.resource(), input.amount(), transaction) < input.amount()) {
-                    return false;
-                }
-            }
-            for (ItemIngredient output : recipe.itemOutputs()) {
-                // 概率产物：真结算时先掷点，不中就不产；干跑（容量校验）按「会产」处理
-                if (execute && output.chance() < 1.0D && RANDOM.nextFloat() >= (float) output.chance()) {
-                    continue;
-                }
-                if (items.insertIntoOutputs(output.resource(), output.count(), transaction) < output.count()) {
-                    return false;
-                }
-            }
-            for (FluidIngredient output : recipe.fluidOutputs()) {
-                if (fluids.insertIntoOutputs(output.resource(), output.amount(), transaction) < output.amount()) {
-                    return false;
-                }
-            }
-            if (execute) {
-                transaction.commit();
-            }
-            return true;
-        }
+        return RecipeCrafting.apply(recipe, items, fluids, execute, RANDOM);
     }
 
     // ------------------------------------------------------------------ 配方链

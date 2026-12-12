@@ -13,6 +13,9 @@ import dev.znecby.stellar_evolution.material.MaterialItems;
 import dev.znecby.stellar_evolution.material.TungstenMaterials;
 import dev.znecby.stellar_evolution.ore.OreMaterials;
 import dev.znecby.stellar_evolution.ore.OreFluids;
+import dev.znecby.stellar_evolution.recipe.FluidIngredient;
+import dev.znecby.stellar_evolution.recipe.ItemIngredient;
+import dev.znecby.stellar_evolution.recipe.MachineRecipe;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
 import dev.znecby.stellar_evolution.wood.WoodMaterials;
@@ -50,22 +53,22 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class PetroLine {
     /** 一行里的流体输入（量为 mB）。 */
-    public record FluidIn(FluidResource resource, int amount) {}
+    public record FluidIn(FluidResource resource, int amount) implements FluidIngredient {}
     /**
      * 一行里的物品输入（量为个数）。
      *
      * @param tag 非空时按<strong>物品标签</strong>匹配（{@code resource} 只作为 JEI 展示代表）
      */
-    public record ItemIn(ItemResource resource, int count, @Nullable TagKey<Item> tag) {
+    public record ItemIn(ItemResource resource, int count, @Nullable TagKey<Item> tag) implements ItemIngredient {
         /** 无标签的普通物品输入。 */
         public ItemIn(ItemResource resource, int count) {
             this(resource, count, null);
         }
     }
     /** 一行里的流体输出（量为 mB）。 */
-    public record FluidOut(FluidResource resource, int amount) {}
+    public record FluidOut(FluidResource resource, int amount) implements FluidIngredient {}
     /** 一行里的物品输出（量为个数）。 */
-    public record ItemOut(ItemResource resource, int count) {}
+    public record ItemOut(ItemResource resource, int count) implements ItemIngredient {}
 
     /**
      * 一行配方。
@@ -78,13 +81,34 @@ public final class PetroLine {
      */
     public record Row(String id, PetroMachineKind kind, String note,
                       List<FluidIn> fluidIn, List<ItemIn> itemIn,
-                      List<FluidOut> fluidOut, List<ItemOut> itemOut, Item catalyst) {
+                      List<FluidOut> fluidOut, List<ItemOut> itemOut, Item catalyst)
+            implements MachineRecipe {
 
         /** 无催化剂的重载（保持旧表行写法不变）。 */
         public Row(String id, PetroMachineKind kind, String note,
                    List<FluidIn> fluidIn, List<ItemIn> itemIn,
                    List<FluidOut> fluidOut, List<ItemOut> itemOut) {
             this(id, kind, note, fluidIn, itemIn, fluidOut, itemOut, null);
+        }
+
+        @Override
+        public List<ItemIn> itemInputs() {
+            return itemIn;
+        }
+
+        @Override
+        public List<FluidIn> fluidInputs() {
+            return fluidIn;
+        }
+
+        @Override
+        public List<ItemOut> itemOutputs() {
+            return itemOut;
+        }
+
+        @Override
+        public List<FluidOut> fluidOutputs() {
+            return fluidOut;
         }
     }
 

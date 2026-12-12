@@ -24,7 +24,7 @@ public record PetroRecipe(String id,
                           List<FluidIngredient> fluidInputs,
                           List<ItemIngredient> itemOutputs,
                           List<FluidIngredient> fluidOutputs,
-                          Item catalyst) {
+                          Item catalyst) implements dev.znecby.stellar_evolution.recipe.MachineRecipe {
 
     /** 无催化剂的重载（旧展示记录写法不变）。 */
     public PetroRecipe(String id, PetroMachineKind kind, String note,
@@ -34,7 +34,8 @@ public record PetroRecipe(String id,
     }
 
     /** 计数的物品原料 / 产物；{@code tag} 非空时 JEI 槽内显示标签全部成员。 */
-    public record ItemIngredient(ItemResource resource, int count, @Nullable TagKey<Item> tag) {
+    public record ItemIngredient(ItemResource resource, int count, @Nullable TagKey<Item> tag)
+            implements dev.znecby.stellar_evolution.recipe.ItemIngredient {
         public ItemIngredient(ItemResource resource, int count) {
             this(resource, count, null);
         }
@@ -46,7 +47,8 @@ public record PetroRecipe(String id,
     }
 
     /** 计量的流体原料 / 产物。 */
-    public record FluidIngredient(FluidResource resource, int amount) {
+    public record FluidIngredient(FluidResource resource, int amount)
+            implements dev.znecby.stellar_evolution.recipe.FluidIngredient {
         /** 给 JEI / 命令看的一格流体堆。 */
         public FluidStack stack() {
             return resource.toStack(amount);

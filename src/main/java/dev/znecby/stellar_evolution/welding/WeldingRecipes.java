@@ -8,6 +8,7 @@ import dev.znecby.stellar_evolution.material.LeadMaterials;
 import dev.znecby.stellar_evolution.material.MaterialItems;
 import dev.znecby.stellar_evolution.material.TungstenMaterials;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
@@ -36,6 +37,7 @@ public final class WeldingRecipes {
     public record Match(Recipe recipe, int[] slots) {}
 
     private static List<Recipe> recipes;
+    private static RecipeTable<Recipe> table;
 
     private static void init() {
         if (recipes != null) {
@@ -97,6 +99,7 @@ public final class WeldingRecipes {
                 new ItemStack(ComponentItems.CIRCUIT_BOARD.get()),
                 200, 128.0D, 128.0D));
         recipes = List.copyOf(list);
+        table = new RecipeTable<>(recipes);
     }
 
     /** 全部配方（JEI / 调试用；输入与产物都是副本）。 */
@@ -124,28 +127,29 @@ public final class WeldingRecipes {
     @Nullable
     public static Match findByItems(NonNullList<ItemStack> slots) {
         init();
-        for (Recipe recipe : recipes) {
-            if (recipe.items().size() > slots.size()) {
-                continue;
-            }
-            boolean matched = true;
-            for (int i = 0; i < slots.size(); i++) {
-                ItemStack want = i < recipe.items().size() ? recipe.items().get(i) : ItemStack.EMPTY;
-                if (!ItemStack.isSameItemSameComponents(slots.get(i), want)
-                        || slots.get(i).getCount() < want.getCount()) {
-                    matched = false;
-                    break;
-                }
-            }
-            if (matched) {
-                int[] order = new int[recipe.items().size()];
-                for (int i = 0; i < order.length; i++) {
-                    order[i] = i;
-                }
-                return new Match(recipe, order);
+        Recipe recipe = table.firstMatch(candidate -> itemsMatch(candidate, slots));
+        if (recipe == null) {
+            return null;
+        }
+        int[] order = new int[recipe.items().size()];
+        for (int i = 0; i < order.length; i++) {
+            order[i] = i;
+        }
+        return new Match(recipe, order);
+    }
+
+    private static boolean itemsMatch(Recipe recipe, NonNullList<ItemStack> slots) {
+        if (recipe.items().size() > slots.size()) {
+            return false;
+        }
+        for (int i = 0; i < slots.size(); i++) {
+            ItemStack want = i < recipe.items().size() ? recipe.items().get(i) : ItemStack.EMPTY;
+            if (!ItemStack.isSameItemSameComponents(slots.get(i), want)
+                    || slots.get(i).getCount() < want.getCount()) {
+                return false;
             }
         }
-        return null;
+        return true;
     }
 
     /** 配方流体需求是否满足（空需求恒满足）。 */

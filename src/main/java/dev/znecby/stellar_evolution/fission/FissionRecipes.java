@@ -29,9 +29,9 @@ import dev.znecby.stellar_evolution.particle.ParticleItems;
 import dev.znecby.stellar_evolution.particle.ParticleType;
 import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
+import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -39,8 +39,6 @@ import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * 裂变线<strong>内置配方表 + 结算器</strong>（唯一事实源）：机器怎么跑、JEI 就怎么显示。
@@ -798,42 +796,7 @@ public final class FissionRecipes {
         if (!recipe.availableIn(band) || !recipe.availableAt(flowRate)) {
             return false;
         }
-        return inTransaction(execute, transaction -> {
-            for (FluidIngredient input : recipe.fluidInputs()) {
-                if (fluids.extractFromInputs(input.resource(), input.amount(), transaction) < input.amount()) {
-                    return false;
-                }
-            }
-            for (ItemIngredient input : recipe.itemInputs()) {
-                if (items.extractFromInputs(input.resource(), input.count(), transaction) < input.count()) {
-                    return false;
-                }
-            }
-            for (FluidIngredient output : recipe.fluidOutputs()) {
-                if (fluids.insertIntoOutputs(output.resource(), output.amount(), transaction) < output.amount()) {
-                    return false;
-                }
-            }
-            for (ItemIngredient output : recipe.itemOutputs()) {
-                if (items.insertIntoOutputs(output.resource(), output.count(), transaction) < output.count()) {
-                    return false;
-                }
-            }
-            return true;
-        });
-    }
-
-    /** 在一条根事务里跑「抽料 + 产出」；{@code execute=false} 时事务开完即关（等于回滚），只当试算。 */
-    private static boolean inTransaction(boolean execute, Predicate<TransactionContext> body) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            if (!body.test(transaction)) {
-                return false;
-            }
-            if (execute) {
-                transaction.commit();
-            }
-            return true;
-        }
+        return RecipeCrafting.apply(recipe, items, fluids, execute);
     }
 
     private FissionRecipes() {}

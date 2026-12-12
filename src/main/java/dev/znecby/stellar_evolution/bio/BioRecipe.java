@@ -30,7 +30,7 @@ public record BioRecipe(String id,
                         int baseTicks,
                         @Nullable FermentationKinetics.Band requiredBand,
                         double minFlowRate,
-                        @Nullable Item catalyst) {
+                        @Nullable Item catalyst) implements dev.znecby.stellar_evolution.recipe.MachineRecipe {
 
     /** 无催化剂的旧签名（保持既有配方写法不变）。 */
     public BioRecipe(String id, BioRecipeType type,
@@ -42,7 +42,8 @@ public record BioRecipe(String id,
     }
 
     /** 计数的物品原料 / 产物；{@code chance} 仅对产物有意义（<1.0 表示概率产出，默认必出）。 */
-    public record ItemIngredient(ItemResource resource, int count, double chance) {
+    public record ItemIngredient(ItemResource resource, int count, double chance)
+            implements dev.znecby.stellar_evolution.recipe.ItemIngredient {
         public ItemIngredient(ItemResource resource, int count) {
             this(resource, count, 1.0D);
         }
@@ -54,7 +55,8 @@ public record BioRecipe(String id,
     }
 
     /** 计量的流体原料 / 产物。 */
-    public record FluidIngredient(FluidResource resource, int amount) {
+    public record FluidIngredient(FluidResource resource, int amount)
+            implements dev.znecby.stellar_evolution.recipe.FluidIngredient {
         /** 给 JEI / 命令看的一格流体堆。 */
         public FluidStack stack() {
             return resource.toStack(amount);

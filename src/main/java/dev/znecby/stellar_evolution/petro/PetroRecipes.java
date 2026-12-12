@@ -9,13 +9,9 @@ import dev.znecby.stellar_evolution.petro.PetroLine.ItemOut;
 import dev.znecby.stellar_evolution.petro.PetroLine.Row;
 import dev.znecby.stellar_evolution.petro.PetroRecipe.FluidIngredient;
 import dev.znecby.stellar_evolution.petro.PetroRecipe.ItemIngredient;
+import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.function.Predicate;
-import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.transfer.item.ItemResource;
-import net.neoforged.neoforge.transfer.transaction.Transaction;
-import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 
 /**
  * 石化线配方<strong>结算器</strong>：把 {@link PetroLine 产线配置表}喂给大机器物流能力，
@@ -72,53 +68,7 @@ public final class PetroRecipes {
     /** 跑一行：抽输入 + 放产出，全在一条根事务里；{@code execute=false} 时事务开完即关（等于回滚）。 */
     private static boolean tryRow(Row row, LargeMachineItemHandler items, LargeMachineFluidHandler fluids,
                                   boolean execute) {
-        return inTransaction(execute, transaction -> {
-            // 催化剂：只检查输入容器里有没有，<strong>不消耗</strong>
-            if (row.catalyst() != null
-                    && !items.hasInInputs(ItemResource.of(new ItemStack(row.catalyst())), 1)) {
-                return false;
-            }
-            for (FluidIn input : row.fluidIn()) {
-                if (fluids.extractFromInputs(input.resource(), input.amount(), transaction) < input.amount()) {
-                    return false;
-                }
-            }
-            for (ItemIn input : row.itemIn()) {
-                int moved = input.tag() == null
-                        ? items.extractFromInputs(input.resource(), input.count(), transaction)
-                        : items.extractTagFromInputs(input.tag(), input.count(), transaction);
-                if (moved < input.count()) {
-                    return false;
-                }
-            }
-            for (FluidOut output : row.fluidOut()) {
-                if (output.amount() <= 0) {
-                    continue;   // 量为 0 的路视为「无需放」
-                }
-                if (fluids.insertIntoOutputs(output.resource(), output.amount(), transaction) < output.amount()) {
-                    return false;
-                }
-            }
-            for (ItemOut output : row.itemOut()) {
-                if (items.insertIntoOutputs(output.resource(), output.count(), transaction) < output.count()) {
-                    return false;
-                }
-            }
-            return true;
-        });
-    }
-
-    /** 在一条根事务里跑「抽料 + 产出」；{@code execute=false} 时事务开完即关（等于回滚），只当试算。 */
-    private static boolean inTransaction(boolean execute, Predicate<TransactionContext> body) {
-        try (Transaction transaction = Transaction.openRoot()) {
-            if (!body.test(transaction)) {
-                return false;
-            }
-            if (execute) {
-                transaction.commit();
-            }
-            return true;
-        }
+        return RecipeCrafting.apply(row, items, fluids, execute);
     }
 
     /**

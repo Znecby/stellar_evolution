@@ -31,7 +31,7 @@ public record FissionRecipe(String id,
                             List<ItemIngredient> itemOutputs,
                             List<FluidIngredient> fluidOutputs,
                             @Nullable FermentationKinetics.Band requiredBand,
-                            double minFlowRate) {
+                            double minFlowRate) implements dev.znecby.stellar_evolution.recipe.MachineRecipe {
 
     /** 旧签名（无热流率门槛）。 */
     public FissionRecipe(String id, FissionMachineKind kind, int ticks,
@@ -52,7 +52,8 @@ public record FissionRecipe(String id,
     }
 
     /** 计数的物品原料 / 产物。 */
-    public record ItemIngredient(ItemResource resource, int count) {
+    public record ItemIngredient(ItemResource resource, int count)
+            implements dev.znecby.stellar_evolution.recipe.ItemIngredient {
         /** 给 JEI / 命令看的一格物品堆。 */
         public ItemStack stack() {
             return resource.toStack(count);
@@ -60,7 +61,8 @@ public record FissionRecipe(String id,
     }
 
     /** 计量的流体原料 / 产物。 */
-    public record FluidIngredient(FluidResource resource, int amount) {
+    public record FluidIngredient(FluidResource resource, int amount)
+            implements dev.znecby.stellar_evolution.recipe.FluidIngredient {
         /** 给 JEI / 命令看的一格流体堆。 */
         public FluidStack stack() {
             return resource.toStack(amount);
