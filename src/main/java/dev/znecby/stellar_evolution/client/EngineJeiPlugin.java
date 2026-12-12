@@ -2,7 +2,6 @@ package dev.znecby.stellar_evolution.client;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.engine.EngineBlocks;
-import dev.znecby.stellar_evolution.engine.EngineFuelGrade;
 import dev.znecby.stellar_evolution.engine.EngineFuels;
 import dev.znecby.stellar_evolution.engine.EngineMachines;
 import java.util.ArrayList;
@@ -40,7 +39,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * <ul>
  *   <li><b>燃烧引擎（固体模式）</b>：列 {@link FuelValues}（= 所有原版熔炉燃料）；</li>
  *   <li><b>燃烧引擎（液体模式）</b>：只列 LOW / MEDIUM / HIGH（往复式内燃机燃料）；</li>
- *   <li><b>工业内燃机组</b>：LOW / MEDIUM / HIGH；</li>
+ *   <li><b>工业内燃机组</b>：MEDIUM / HIGH（LOW 留给早期燃烧引擎）；</li>
  *   <li><b>联合燃气机组</b>：GAS / AERO；</li>
  *   <li><b>航空航天火箭引擎</b>：ROCKET（煤油氧 / 甲烷氧 / 自燃，燃料自带氧化剂）。</li>
  * </ul>
@@ -111,12 +110,11 @@ public final class EngineJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(SOLID, solidFuels());
+        // 每台机器能烧哪些等级只由 EngineFuels 的判定给出（与运行期共用同一份，避免 JEI 与实际不一致）
         registration.addRecipes(LIQUID, liquidFuels(EngineFuels::pistonGrade));
-        registration.addRecipes(INDUSTRIAL, liquidFuels(EngineFuels::pistonGrade));
-        registration.addRecipes(GAS_TURBINE, liquidFuels(fuel -> isGrade(fuel,
-                EngineFuelGrade.GAS, EngineFuelGrade.AERO)));
-        registration.addRecipes(ROCKET, liquidFuels(fuel -> isGrade(fuel,
-                EngineFuelGrade.ROCKET)));
+        registration.addRecipes(INDUSTRIAL, liquidFuels(EngineFuels::industrialGrade));
+        registration.addRecipes(GAS_TURBINE, liquidFuels(EngineFuels::gasTurbineGrade));
+        registration.addRecipes(ROCKET, liquidFuels(EngineFuels::rocketGrade));
     }
 
     @Override
@@ -161,15 +159,6 @@ public final class EngineJeiPlugin implements IModPlugin {
         }
         out.sort((a, b) -> Integer.compare(b.ticksPerMb(), a.ticksPerMb()));
         return out;
-    }
-
-    private static boolean isGrade(EngineFuels.Fuel fuel, EngineFuelGrade... grades) {
-        for (EngineFuelGrade grade : grades) {
-            if (fuel.grade() == grade) {
-                return true;
-            }
-        }
-        return false;
     }
 
     // ------------------------------------------------------------------ 分类

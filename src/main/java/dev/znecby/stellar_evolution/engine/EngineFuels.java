@@ -15,10 +15,13 @@ import org.jetbrains.annotations.Nullable;
  * <p>燃烧引擎（老机器）只烧往复式内燃机能用的等级（LOW / MEDIUM / HIGH）；三台新机器按
  * {@link EngineFuelGrade} 选料：
  * <ul>
- *   <li>工业内燃机组：{@link EngineFuelGrade#LOW} / {@link EngineFuelGrade#MEDIUM} / {@link EngineFuelGrade#HIGH}；</li>
+ *   <li>工业内燃机组：{@link EngineFuelGrade#MEDIUM} / {@link EngineFuelGrade#HIGH}（LOW 留给早期燃烧引擎）；</li>
  *   <li>联合燃气机组：{@link EngineFuelGrade#GAS} / {@link EngineFuelGrade#AERO}；</li>
  *   <li>航空航天火箭引擎：{@link EngineFuelGrade#ROCKET}（煤油氧 / 甲烷氧 / 自燃三级，燃料自带氧化剂）。</li>
  * </ul>
+ * <p>「某台机器能烧哪些等级」只在这里定义（{@link #pistonGrade} / {@link #industrialGrade} /
+ * {@link #gasTurbineGrade} / {@link #rocketGrade}）—— 机器运行判定与 JEI 燃料分类都调同一份，
+ * 避免出现「JEI 显示可用、实际不烧」的漂移。
  *
  * <p>{@code quality}（0.6–1.45）是十六烷值 / 辛烷值的抽象：内燃机效率、燃气轮机的温升都乘它。
  */
@@ -34,11 +37,24 @@ public final class EngineFuels {
         return TABLE.get(fluid);
     }
 
-    /** 是不是往复式内燃机（燃烧引擎 / 工业内燃机组）能烧的等级：LOW / MEDIUM / HIGH。 */
+    /** 是不是往复式内燃机（燃烧引擎）能烧的等级：LOW / MEDIUM / HIGH。 */
     public static boolean pistonGrade(@Nullable Fuel fuel) {
-        return fuel != null && (fuel.grade() == EngineFuelGrade.LOW
-                || fuel.grade() == EngineFuelGrade.MEDIUM
-                || fuel.grade() == EngineFuelGrade.HIGH);
+        return fuel != null && fuel.grade().piston();
+    }
+
+    /** 工业内燃机组能烧的等级：MEDIUM / HIGH（LOW 的丙酮 / 杂酚油留给早期燃烧引擎）。 */
+    public static boolean industrialGrade(@Nullable Fuel fuel) {
+        return fuel != null && fuel.grade().industrial();
+    }
+
+    /** 联合燃气机组能烧的等级：GAS / AERO。 */
+    public static boolean gasTurbineGrade(@Nullable Fuel fuel) {
+        return fuel != null && fuel.grade().gasTurbine();
+    }
+
+    /** 航空航天火箭引擎能烧的等级：ROCKET（自带氧化剂，真空可用）。 */
+    public static boolean rocketGrade(@Nullable Fuel fuel) {
+        return fuel != null && fuel.grade().rocket();
     }
 
     /** 全部流体燃料（JEI 展示用）。 */
