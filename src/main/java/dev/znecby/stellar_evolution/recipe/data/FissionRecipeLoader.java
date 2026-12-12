@@ -51,6 +51,9 @@ public final class FissionRecipeLoader extends SimplePreparableReloadListener<Fi
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, FissionRecipeJson::parse, errors));
+        }
         return FissionRecipeData.build(parsed, errors);
     }
 

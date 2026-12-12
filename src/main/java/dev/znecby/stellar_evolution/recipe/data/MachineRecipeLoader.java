@@ -51,6 +51,9 @@ public final class MachineRecipeLoader extends SimplePreparableReloadListener<Ma
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, MachineRecipeJson::parse, errors));
+        }
         return MachineRecipeData.build(parsed, errors);
     }
 

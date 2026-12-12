@@ -51,6 +51,9 @@ public final class WeldingRecipeLoader extends SimplePreparableReloadListener<We
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, WeldingRecipeJson::parse, errors));
+        }
         return WeldingRecipeData.build(parsed, errors);
     }
 

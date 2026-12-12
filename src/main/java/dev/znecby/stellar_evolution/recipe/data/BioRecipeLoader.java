@@ -52,6 +52,9 @@ public final class BioRecipeLoader extends SimplePreparableReloadListener<BioRec
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, BioRecipeJson::parse, errors));
+        }
         return BioRecipeData.build(parsed, errors);
     }
 

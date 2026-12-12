@@ -51,6 +51,9 @@ public final class CyclotronRecipeLoader extends SimplePreparableReloadListener<
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, CyclotronRecipeJson::parse, errors));
+        }
         return CyclotronRecipeData.build(parsed, errors);
     }
 

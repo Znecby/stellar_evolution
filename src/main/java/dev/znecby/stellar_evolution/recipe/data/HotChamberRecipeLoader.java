@@ -51,6 +51,9 @@ public final class HotChamberRecipeLoader extends SimplePreparableReloadListener
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, HotChamberRecipeJson::parse, errors));
+        }
         return HotChamberRecipeData.build(parsed, errors);
     }
 

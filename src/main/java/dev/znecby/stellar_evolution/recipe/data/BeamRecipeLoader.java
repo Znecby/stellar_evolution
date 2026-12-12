@@ -50,6 +50,9 @@ public final class BeamRecipeLoader extends SimplePreparableReloadListener<BeamR
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, BeamRecipeJson::parse, errors));
+        }
         return BeamRecipeData.build(parsed, errors);
     }
 

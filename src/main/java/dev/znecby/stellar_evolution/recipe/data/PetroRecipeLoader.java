@@ -52,6 +52,9 @@ public final class PetroRecipeLoader extends SimplePreparableReloadListener<Petr
                 errors.add(id + ": " + e.getClass().getSimpleName() + ": " + e.getMessage());
             }
         }
+        if (parsed.isEmpty() && errors.isEmpty()) {
+            parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, PetroRecipeJson::parse, errors));
+        }
         return PetroRecipeData.build(parsed, errors);
     }
 
