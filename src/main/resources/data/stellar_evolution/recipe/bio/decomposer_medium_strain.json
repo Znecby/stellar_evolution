@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 1,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 26,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:lignocellulose",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:cellulose_acetate",
+        "count": 1
+      }
+    ]
+  }
+}

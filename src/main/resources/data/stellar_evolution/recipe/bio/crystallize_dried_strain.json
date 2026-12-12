@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 6,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:fermentation_broth",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:dried_strain",
+        "count": 1
+      }
+    ]
+  }
+}

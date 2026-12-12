@@ -1,0 +1,49 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 25,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:naphthalene",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:mixed_sulfide",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:mercury",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:copper_dust",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:lead_dust",
+        "count": 4
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

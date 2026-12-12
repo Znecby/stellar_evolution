@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 15,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 1
+      },
+      {
+        "item": "minecraft:calcite",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_fluoride",
+        "amount": 1000
+      }
+    ]
+  }
+}

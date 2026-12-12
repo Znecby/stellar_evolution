@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 2,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:amino_acid_solution",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:amino_powder",
+        "count": 1
+      }
+    ]
+  }
+}

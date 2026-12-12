@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 16,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sulfur_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 1000
+      }
+    ]
+  }
+}

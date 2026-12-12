@@ -16,6 +16,8 @@ public final class RecipeDataEvents {
     public static void onAddServerReloadListeners(AddServerReloadListenersEvent event) {
         event.addListener(StellarEvolution.id("petro_recipes"),
                 new PetroRecipeLoader(PetroRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("bio_recipes"),
+                new BioRecipeLoader(BioRecipeData::applyServer));
     }
 
     private RecipeDataEvents() {}

@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 5,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sterile_medium",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:antibiotics",
+        "amount": 400
+      }
+    ]
+  }
+}

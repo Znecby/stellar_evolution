@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 58,
+  "ticks": 1000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:chlorine",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:zircon_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:coal_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:crude_zirconium_powder",
+        "count": 2
+      }
+    ]
+  }
+}

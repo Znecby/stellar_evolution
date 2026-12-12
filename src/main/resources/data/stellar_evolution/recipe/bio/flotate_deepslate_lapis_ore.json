@@ -1,0 +1,38 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 21,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:deepslate_lapis_ore",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:rich_lapis_concentrate_slurry",
+        "amount": 3000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

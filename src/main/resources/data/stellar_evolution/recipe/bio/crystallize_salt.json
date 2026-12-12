@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 0,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 1
+      }
+    ]
+  }
+}

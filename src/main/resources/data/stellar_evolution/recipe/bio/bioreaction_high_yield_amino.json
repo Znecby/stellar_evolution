@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:high_yield_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:amino_acid_solution",
+        "amount": 600
+      },
+      {
+        "fluid": "stellar_evolution:glycerol",
+        "amount": 150
+      }
+    ]
+  }
+}

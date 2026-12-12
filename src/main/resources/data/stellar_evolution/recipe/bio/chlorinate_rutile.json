@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 66,
+  "ticks": 1000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:chlorine",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:rutile_powder",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:coal_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:titanium_tetrachloride",
+        "amount": 1000
+      }
+    ]
+  }
+}

@@ -22,8 +22,8 @@ import net.minecraft.world.level.ItemLike;
 /**
  * JEI 联动：把 <strong>6 类生化配方</strong>挂成 6 个分类（催化剂 = 对应机器）。
  *
- * <p>配方是<strong>代码内置</strong>的（{@link BioRecipes}），所以这里不需要数据包配方类型；
- * JEI 只负责把同一张表摆出来看 —— 于是「机器真跑的」与「JEI 显示的」永远一致。
+ * <p>配方由数据包提供（{@code recipe/bio/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
+ * （{@link BioRecipes#clientForType}）—— 于是「机器真跑的」与「JEI 显示的」永远是同一份数据。
  * 每一类配方在 JEI 里各占一个分类，点机器（或查物品用途）就能翻到对应配方。
  */
 @JeiPlugin
@@ -62,7 +62,7 @@ public final class BioJeiPlugin implements IModPlugin {
     public void registerCategories(IRecipeCategoryRegistration registration) {
         IJeiHelpers helpers = registration.getJeiHelpers();
         for (BioRecipeType type : BioRecipeType.values()) {
-            List<BioRecipe> recipes = BioRecipes.forType(type);
+            List<BioRecipe> recipes = BioRecipes.clientForType(type);
             registration.addRecipeCategories(new RecipePanelCategory<>(
                     helpers,
                     typeOf(type),
@@ -77,7 +77,7 @@ public final class BioJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         for (BioRecipeType type : BioRecipeType.values()) {
-            registration.addRecipes(typeOf(type), BioRecipes.forType(type));
+            registration.addRecipes(typeOf(type), BioRecipes.clientForType(type));
         }
     }
 

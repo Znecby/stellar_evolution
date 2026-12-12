@@ -1,0 +1,25 @@
+{
+  "type": "bio",
+  "machine": "sterilizing",
+  "priority": 4,
+  "ticks": 320,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:protein_solution",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:amino_acid_solution",
+        "amount": 600
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 224.0
+  }
+}

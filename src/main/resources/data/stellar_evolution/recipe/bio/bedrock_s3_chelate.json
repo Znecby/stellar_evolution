@@ -1,0 +1,47 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 73,
+  "ticks": 9600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:chelate_solvent",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s2"
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:loaded_organic",
+        "amount": 2000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s3"
+        }
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 8192.0
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 54,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 125
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:leach_residue_type": "quartz"
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:silicon_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:silicon_dust",
+        "count": 1,
+        "chance": 0.35
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

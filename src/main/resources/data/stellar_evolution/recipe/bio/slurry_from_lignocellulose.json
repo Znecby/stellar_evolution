@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "slurrying",
+  "priority": 1,
+  "ticks": 200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:lignocellulose",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biomass_slurry",
+        "amount": 600
+      }
+    ]
+  }
+}

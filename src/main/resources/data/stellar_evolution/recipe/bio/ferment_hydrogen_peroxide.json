@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 7,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 500
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:mineral_salt",
+  "conditions": {
+    "band": "thermophilic"
+  }
+}

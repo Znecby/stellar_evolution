@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 0,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:fermentation_broth",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethanol",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 1
+      }
+    ]
+  }
+}

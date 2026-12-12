@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 8,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:raffinate",
+        "amount": 250
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:radioactive_sludge",
+        "count": 1
+      }
+    ]
+  }
+}

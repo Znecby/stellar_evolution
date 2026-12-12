@@ -31,14 +31,17 @@ import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
 import dev.znecby.stellar_evolution.recipe.RecipeTable;
+import dev.znecby.stellar_evolution.recipe.data.BioRecipeData;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
 import dev.znecby.stellar_evolution.wood.WoodMaterials;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.RandomSource;
@@ -77,23 +80,51 @@ public final class BioRecipes {
 
     /** 内置配方表（表序 = 优先级，不可变）。 */
     private static final RecipeTable<BioRecipe> TABLE = new RecipeTable<>(build());
+    /** 按类型预切好的内置表（数据包快照为空时的兜底）。 */
+    private static final Map<BioRecipeType, RecipeTable<BioRecipe>> CODE_TABLES = codeTables();
     /** 概率产物的掷点源（只在 execute 结算时用）。 */
     private static final RandomSource RANDOM = RandomSource.create();
 
-    /** 全部配方（JEI / 命令遍历用）。 */
+    /**
+     * 全部配方（命令 / 导出遍历用）。
+     * <p>优先读数据包快照；快照为空（还没加载 / 数据包缺失）时回退内置表，换源期机器不会「无配方停摆」。
+     */
     public static List<BioRecipe> all() {
-        return TABLE.entries();
+        List<BioRecipe> data = BioRecipeData.server().all();
+        return data.isEmpty() ? TABLE.entries() : data;
     }
 
-    /** 某类配方（按表内顺序）。 */
+    /** 某类配方（按表内顺序）；服务端机器结算用，读服务端快照。 */
     public static List<BioRecipe> forType(BioRecipeType type) {
-        List<BioRecipe> result = new ArrayList<>();
+        return serverTable(type).entries();
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方；快照为空时回退内置表。 */
+    public static List<BioRecipe> clientForType(BioRecipeType type) {
+        RecipeTable<BioRecipe> data = BioRecipeData.client().table(type);
+        return data.entries().isEmpty() ? codeTable(type).entries() : data.entries();
+    }
+
+    private static RecipeTable<BioRecipe> serverTable(BioRecipeType type) {
+        RecipeTable<BioRecipe> data = BioRecipeData.server().table(type);
+        return data.entries().isEmpty() ? codeTable(type) : data;
+    }
+
+    private static RecipeTable<BioRecipe> codeTable(BioRecipeType type) {
+        return CODE_TABLES.getOrDefault(type, new RecipeTable<>(List.of()));
+    }
+
+    /** 把内置表按类型切开（只切一次；表序不变）。 */
+    private static Map<BioRecipeType, RecipeTable<BioRecipe>> codeTables() {
+        Map<BioRecipeType, List<BioRecipe>> grouped = new EnumMap<>(BioRecipeType.class);
         for (BioRecipe recipe : TABLE.entries()) {
-            if (recipe.type() == type) {
-                result.add(recipe);
-            }
+            grouped.computeIfAbsent(recipe.type(), type -> new ArrayList<>()).add(recipe);
         }
-        return List.copyOf(result);
+        Map<BioRecipeType, RecipeTable<BioRecipe>> tables = new EnumMap<>(BioRecipeType.class);
+        for (BioRecipeType type : BioRecipeType.values()) {
+            tables.put(type, new RecipeTable<>(grouped.getOrDefault(type, List.of())));
+        }
+        return Map.copyOf(tables);
     }
 
     /**

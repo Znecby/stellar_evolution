@@ -1,0 +1,25 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 0,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biomass_slurry",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:fermentation_broth",
+        "amount": 1000
+      }
+    ]
+  },
+  "conditions": {
+    "band": "mesophilic"
+  }
+}

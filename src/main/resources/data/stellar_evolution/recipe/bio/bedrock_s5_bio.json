@@ -1,0 +1,52 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 76,
+  "ticks": 9600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:antibiotics",
+        "amount": 100
+      },
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:glycerol",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:lubricant",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s4"
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:bioleachate",
+        "amount": 2000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:gravel",
+        "count": 4
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

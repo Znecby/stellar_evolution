@@ -1,0 +1,39 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 71,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:glycerol",
+        "amount": 200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:strontium_90",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:plutonium_238",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:selfheat_solvent",
+        "amount": 1000
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 2048.0
+  }
+}

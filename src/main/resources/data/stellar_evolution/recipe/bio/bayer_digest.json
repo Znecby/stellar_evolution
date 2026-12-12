@@ -1,0 +1,30 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 67,
+  "ticks": 600,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:bauxite_powder",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:alumina",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:red_mud",
+        "count": 1
+      }
+    ]
+  }
+}

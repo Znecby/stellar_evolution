@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 28,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethanol",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:rosin",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:flux",
+        "amount": 250
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 5,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:borax",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:sodium_chloride",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:magnesium_dust",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

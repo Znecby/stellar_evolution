@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 17,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:rich_diamond_concentrate_slurry",
+        "amount": 1500
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 750
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:diamond_concentrate_sand",
+        "count": 1
+      }
+    ]
+  }
+}

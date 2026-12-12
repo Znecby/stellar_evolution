@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "slurrying",
+  "priority": 6,
+  "ticks": 200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:borax",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:flux",
+        "amount": 500
+      }
+    ]
+  }
+}

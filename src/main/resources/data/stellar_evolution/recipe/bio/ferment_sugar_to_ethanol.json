@@ -1,0 +1,29 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 4,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethanol",
+        "amount": 600
+      },
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 100
+      }
+    ]
+  },
+  "conditions": {
+    "band": "mesophilic"
+  }
+}

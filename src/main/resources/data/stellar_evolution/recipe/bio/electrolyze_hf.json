@@ -1,0 +1,30 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 11,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_fluoride",
+        "amount": 2000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:fluorine",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 1000
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 64.0
+  }
+}

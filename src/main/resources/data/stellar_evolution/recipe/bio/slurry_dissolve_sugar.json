@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "slurrying",
+  "priority": 2,
+  "ticks": 200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:sugar",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 900
+      }
+    ]
+  }
+}

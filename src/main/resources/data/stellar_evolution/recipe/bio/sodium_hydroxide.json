@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 19,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 2
+      }
+    ]
+  }
+}

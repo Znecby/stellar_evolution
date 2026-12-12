@@ -1,0 +1,43 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 57,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:monazite_sand",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zircon_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:monazite_concentrate",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:phosphate",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:leach_residue_type": "monazite"
+        }
+      }
+    ]
+  }
+}

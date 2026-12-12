@@ -1,0 +1,33 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 6,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetone",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:butanol",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:ethanol",
+        "amount": 100
+      }
+    ]
+  },
+  "conditions": {
+    "band": "anaerobic"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 29,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:lignocellulose",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:furfural",
+        "amount": 500
+      }
+    ]
+  }
+}

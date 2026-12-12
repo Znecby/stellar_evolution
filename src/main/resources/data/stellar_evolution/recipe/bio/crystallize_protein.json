@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 4,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:protein_solution",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:protein_powder",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 0,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:amino_acid_solution",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 250
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:vitamins",
+        "count": 1
+      }
+    ]
+  }
+}

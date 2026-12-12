@@ -1,0 +1,41 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 23,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:molten_salt_leachate",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:aluminum_dust",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:chromium_dust",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:iron_dust",
+        "count": 10
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

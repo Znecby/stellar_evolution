@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 15,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:rich_debris_concentrate_slurry",
+        "amount": 1500
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 750
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:debris_concentrate_sand",
+        "count": 1
+      }
+    ]
+  }
+}

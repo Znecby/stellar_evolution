@@ -1,0 +1,29 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 3,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biomass_slurry",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 100
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic"
+  }
+}

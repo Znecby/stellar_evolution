@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 30,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:furfural",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 200
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:furfuryl_alcohol",
+        "amount": 800
+      }
+    ]
+  }
+}

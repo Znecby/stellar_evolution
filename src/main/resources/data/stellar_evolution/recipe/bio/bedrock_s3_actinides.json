@@ -1,0 +1,49 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 74,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:loaded_organic",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 200
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:uranium_dust",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:thorium_powder",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:plutonium",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:minor_actinides",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

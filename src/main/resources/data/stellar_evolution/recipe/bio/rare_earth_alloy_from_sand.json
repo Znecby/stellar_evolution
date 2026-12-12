@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 62,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:mercury",
+        "amount": 125
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:monazite_sand",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:rare_earth_alloy_ingot",
+        "count": 1
+      }
+    ]
+  }
+}

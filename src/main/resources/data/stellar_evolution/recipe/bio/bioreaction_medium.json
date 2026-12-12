@@ -1,0 +1,36 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 3,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrolysate",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:enzyme_solution",
+        "amount": 250
+      }
+    ]
+  }
+}

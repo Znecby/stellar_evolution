@@ -1,0 +1,25 @@
+{
+  "type": "bio",
+  "machine": "fermenting",
+  "priority": 5,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sugar_liquor",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:lactic_acid",
+        "amount": 500
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic"
+  }
+}

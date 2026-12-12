@@ -1,0 +1,40 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 68,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:red_mud",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:iron_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:ilmenite_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:gallium_dust",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

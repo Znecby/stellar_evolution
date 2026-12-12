@@ -94,7 +94,7 @@ neoForge {
             server()
             programArgument '--nogui'
             jvmArgument '-Xmx2G'
-            // 临时导出工具（配方数据化 P0，P5 删除）：-PexportRecipes=<目录> 时把内置石化表导出成数据包 JSON
+            // 临时导出工具（配方数据化，P5 删除）：-PexportRecipes=<目录> 时把内置配方表导出成数据包 JSON
             if (project.hasProperty('exportRecipes')) {
                 jvmArgument "-Dstellar_evolution.exportRecipes=${project.property('exportRecipes')}"
             }

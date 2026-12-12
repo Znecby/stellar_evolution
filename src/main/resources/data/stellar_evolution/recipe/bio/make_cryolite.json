@@ -1,0 +1,36 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 24,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_fluoride",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:alumina",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:cryolite",
+        "count": 2
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 512.0
+  }
+}

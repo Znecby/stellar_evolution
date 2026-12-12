@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 2,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrolysate",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:high_yield_enzyme_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:enzyme_solution",
+        "amount": 600
+      },
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 250
+      }
+    ]
+  }
+}

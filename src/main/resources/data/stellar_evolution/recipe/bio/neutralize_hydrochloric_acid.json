@@ -1,0 +1,34 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 22,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_chloride",
+        "count": 2
+      }
+    ]
+  }
+}

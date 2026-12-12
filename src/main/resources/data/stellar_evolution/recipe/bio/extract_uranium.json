@@ -1,0 +1,39 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 10,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:yellowcake",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:loaded_extractant",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:raffinate",
+        "amount": 250
+      }
+    ]
+  },
+  "conditions": {
+    "band": "mesophilic"
+  }
+}

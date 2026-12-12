@@ -1,0 +1,43 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 38,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 125
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:coal_concentrate_sand",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:coal",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:leach_residue_type": "coal"
+        }
+      },
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "chance": 0.35,
+        "components": {
+          "stellar_evolution:leach_residue_type": "coal"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 2,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biomass_slurry",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:organic_fertilizer",
+        "count": 1
+      }
+    ]
+  }
+}

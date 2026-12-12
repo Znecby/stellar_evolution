@@ -1,0 +1,45 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 75,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:loaded_organic",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:neodymium_dust",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:samarium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:gadolinium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:cerium_dust",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:phosphate",
+        "count": 8
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 1,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:enzyme_solution",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:dried_enzyme",
+        "count": 1
+      }
+    ]
+  }
+}

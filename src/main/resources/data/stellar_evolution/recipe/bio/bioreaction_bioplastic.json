@@ -1,0 +1,32 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 8,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:lactic_acid",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:sugar",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:bioplastic_pellets",
+        "count": 1
+      }
+    ]
+  }
+}

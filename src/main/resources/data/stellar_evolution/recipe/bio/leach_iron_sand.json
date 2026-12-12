@@ -1,0 +1,43 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 32,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 125
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:iron_concentrate_sand",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:iron_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:leach_residue_type": "iron"
+        }
+      },
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 1,
+        "chance": 0.35,
+        "components": {
+          "stellar_evolution:leach_residue_type": "iron"
+        }
+      }
+    ]
+  }
+}

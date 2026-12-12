@@ -5,6 +5,7 @@ import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.bio.BioRecipe;
 import dev.znecby.stellar_evolution.bio.BioRecipeType;
 import dev.znecby.stellar_evolution.bio.BioRecipes;
+import dev.znecby.stellar_evolution.recipe.data.BioRecipeData;
 import dev.znecby.stellar_evolution.thermal.ThermalLoad;
 import dev.znecby.stellar_evolution.thermal.ThermalNetwork;
 import java.util.List;
@@ -40,7 +41,9 @@ public final class LargeMachineCommand {
                         .then(Commands.literal("large")
                                 .executes(LargeMachineCommand::report)
                                 .then(Commands.literal("recipes")
-                                        .executes(LargeMachineCommand::listRecipes))));
+                                        .executes(LargeMachineCommand::listRecipes))
+                                .then(Commands.literal("data")
+                                        .executes(LargeMachineCommand::dataStatus))));
     }
 
     /** {@code /se large recipes}：逐类列出正式生化配方链（不依赖世界）。 */
@@ -60,6 +63,23 @@ public final class LargeMachineCommand {
                         + (conditions.isEmpty() ? "" : "   [" + conditions + "]");
                 source.sendSuccess(() -> Component.literal(" - " + line), false);
             }
+        }
+        return 1;
+    }
+
+    /** {@code /se large data}：生化配方数据包快照的载入情况（条数 / 禁用 / 错误）。 */
+    private static int dataStatus(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BioRecipeData.Snapshot snapshot = BioRecipeData.server();
+        source.sendSuccess(() -> Component.literal("生化配方数据（服务端）："
+                + snapshot.loaded() + " 条生效，" + snapshot.skipped() + " 条禁用，"
+                + snapshot.errors().size() + " 条错误"), false);
+        for (BioRecipeType type : BioRecipeType.values()) {
+            int count = snapshot.table(type).entries().size();
+            source.sendSuccess(() -> Component.literal(" - " + type.id() + ": " + count), false);
+        }
+        for (String error : snapshot.errors()) {
+            source.sendSuccess(() -> Component.literal(" ! " + error), false);
         }
         return 1;
     }

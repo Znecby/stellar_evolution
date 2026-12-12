@@ -1,6 +1,8 @@
 package dev.znecby.stellar_evolution.client;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.recipe.data.BioRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.BioRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeLoader;
 import net.neoforged.api.distmarker.Dist;
@@ -20,6 +22,8 @@ public final class ClientRecipeData {
     public static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
         event.addListener(StellarEvolution.id("petro_recipes"),
                 new PetroRecipeLoader(PetroRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("bio_recipes"),
+                new BioRecipeLoader(BioRecipeData::applyClient));
     }
 
     private ClientRecipeData() {}

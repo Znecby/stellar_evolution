@@ -1,6 +1,7 @@
 package dev.znecby.stellar_evolution.bio;
 
 import java.util.Locale;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 生化配方类型（《生化线》§5.3）：<strong>一台机器一种类型</strong>，与 {@link BioMachineKind} 一一对应。
@@ -34,6 +35,17 @@ public enum BioRecipeType {
     /** 配方类型 id（slurrying / fermenting / …）。 */
     public String id() {
         return name().toLowerCase(Locale.ROOT);
+    }
+
+    /** 按 id 反查（数据包 JSON 的 {@code machine} 字段）；未知返回 null。 */
+    @Nullable
+    public static BioRecipeType byId(String id) {
+        for (BioRecipeType type : values()) {
+            if (type.id().equals(id)) {
+                return type;
+            }
+        }
+        return null;
     }
 
     /** 反过来：这台机器用哪类配方。 */

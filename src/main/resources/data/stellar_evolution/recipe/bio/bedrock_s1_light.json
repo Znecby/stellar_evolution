@@ -1,0 +1,41 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": 22,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:volatile_halide_mix",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:titanium_dust",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:silicon_dust",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:tin_dust",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

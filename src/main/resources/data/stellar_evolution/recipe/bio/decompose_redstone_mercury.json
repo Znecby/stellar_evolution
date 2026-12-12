@@ -1,0 +1,38 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 4,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:redstone",
+        "count": 3
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:mercury",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:chromium_dust",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}
