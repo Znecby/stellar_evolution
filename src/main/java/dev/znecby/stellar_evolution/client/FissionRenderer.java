@@ -28,7 +28,7 @@ import org.jspecify.annotations.Nullable;
  *
  * <p>三个方块实体（燃料机器 / 水冷反应堆 / 蒸汽轮机）共用本实现，只是泛型不同。
  */
-public abstract class FissionRenderer<T extends BlockEntity & FissionAnimated>
+public class FissionRenderer<T extends BlockEntity & FissionAnimated>
         implements BlockEntityRenderer<T, FissionMachineRenderState> {
     /** 模型单位 → 方块单位（1px = 1/16）。 */
     private static final float PX = 1.0F / 16.0F;

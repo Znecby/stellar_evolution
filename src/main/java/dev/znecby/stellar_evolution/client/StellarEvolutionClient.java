@@ -30,8 +30,14 @@ import dev.znecby.stellar_evolution.petro.PetroMachineBlocks;
 import dev.znecby.stellar_evolution.tank.TankBlocks;
 import dev.znecby.stellar_evolution.welding.WeldingBlocks;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
+import dev.znecby.stellar_evolution.fission.FissionAnimated;
 import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.neoforge.fluids.BaseFlowingFluid;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.minecraft.client.color.block.BlockTintSources;
 import net.minecraft.client.renderer.block.FluidModel;
 import net.minecraft.client.resources.model.sprite.Material;
@@ -91,72 +97,28 @@ public final class StellarEvolutionClient {
         event.register(MachineBlocks.DIE_PRESS_MENU.get(), DiePressScreen::new);
     }
 
-    /** 自定义流体的外观（26.x 的流体外观走「流体模型」而非客户端扩展）：贴图取自 {@code tools/gen_bio_materials.ps1}。 */
+    /** 自定义流体的外观（26.x 的流体外观走「流体模型」而非客户端扩展）：贴图取自 docs/tools/gen_*_materials.ps1。 */
     @SubscribeEvent
     public static void onRegisterFluidModels(RegisterFluidModelsEvent event) {
-        for (BioFluids.Entry entry : BioFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            // 贴图本身已带最终颜色 → 不额外染色（5 参构造，避免与已废弃的 4 参重载撞 null）
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 石化线流体（贴图取自 tools/gen_petro_materials.ps1）
-        for (PetroFluids.Entry entry : PetroFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 空气分馏线流体（贴图取自 tools/gen_air_materials.ps1）
-        for (AirFluids.Entry entry : AirFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 煤化工线流体（贴图取自 tools/gen_coal_materials.ps1）
-        for (CoalFluids.Entry entry : CoalFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 木化工线流体（贴图取自 tools/gen_wood_materials.ps1）
-        for (WoodFluids.Entry entry : WoodFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 核裂变线流体（贴图取自 tools/gen_fission_materials.ps1）
-        for (FissionFluids.Entry entry : FissionFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 选冶线流体（贴图取自 tools/gen_ore_materials.ps1）
-        for (OreFluids.Entry entry : OreFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 基岩线流体（贴图取自 tools/gen_bedrock_materials.ps1）
-        for (BedrockFluids.Entry entry : BedrockFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
-        // 焊接线流体（贴图取自 tools/gen_welding_assets.ps1）
-        for (WeldingFluids.Entry entry : WeldingFluids.ALL) {
-            Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_still");
-            Identifier flowing = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + entry.name() + "_flow");
-            event.register(new FluidModel.Unbaked(new Material(still), new Material(flowing), null, null, null),
-                    entry.source(), entry.flowing());
-        }
+        BioFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        PetroFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        AirFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        CoalFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        WoodFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        FissionFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        OreFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        BedrockFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        WeldingFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+    }
+
+    /** 单条流体的 still / flow 模型登记：贴图本身已带最终颜色，不额外染色。 */
+    private static void registerFluidModel(RegisterFluidModelsEvent event, String name,
+                                           DeferredHolder<Fluid, BaseFlowingFluid.Source> source,
+                                           DeferredHolder<Fluid, BaseFlowingFluid.Flowing> flowing) {
+        Identifier still = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + name + "_still");
+        Identifier flowingId = Identifier.fromNamespaceAndPath(StellarEvolution.MOD_ID, "block/" + name + "_flow");
+        event.register(new FluidModel.Unbaked(new Material(still), new Material(flowingId), null, null, null),
+                source, flowing);
     }
 
     /** 热力引擎的铁桨叶 / 燃烧引擎的铁曲轴 + 储罐的流体渲染器 + 加工台顶面的静态物品。 */
@@ -175,17 +137,23 @@ public final class StellarEvolutionClient {
         event.registerBlockEntityRenderer(DrillBlocks.DRILL_ENTITY.get(), context -> new DrillRenderer());
         event.registerBlockEntityRenderer(BioMachineBlocks.BIO_MACHINE_ENTITY.get(), context -> new BioMachineRenderer());
         event.registerBlockEntityRenderer(PetroMachineBlocks.PETRO_MACHINE_ENTITY.get(), context -> new PetroMachineRenderer());
-        event.registerBlockEntityRenderer(FissionMachines.MACHINE_ENTITY.get(), context -> new FissionMachineRenderer());
-        event.registerBlockEntityRenderer(FissionMachines.CYCLOTRON_ENTITY.get(), context -> new FissionMachineRenderer());
         // 粒子源 / 辐照仓 / 对撞机各有独立方块实体类型，必须逐个挂渲染器，否则只有静态模型、不显示可动部件
-        event.registerBlockEntityRenderer(FissionMachines.PARTICLE_SOURCE_ENTITY.get(), context -> new FissionMachineRenderer());
-        event.registerBlockEntityRenderer(FissionMachines.IRRADIATION_CHAMBER_ENTITY.get(), context -> new FissionMachineRenderer());
-        event.registerBlockEntityRenderer(FissionMachines.COLLIDER_ENTITY.get(), context -> new FissionMachineRenderer());
+        registerFissionRenderer(event, FissionMachines.MACHINE_ENTITY.get());
+        registerFissionRenderer(event, FissionMachines.CYCLOTRON_ENTITY.get());
+        registerFissionRenderer(event, FissionMachines.PARTICLE_SOURCE_ENTITY.get());
+        registerFissionRenderer(event, FissionMachines.IRRADIATION_CHAMBER_ENTITY.get());
+        registerFissionRenderer(event, FissionMachines.COLLIDER_ENTITY.get());
         event.registerBlockEntityRenderer(FissionMachines.MUON_ENTITY.get(), context -> new MuonFusionRenderer());
-        event.registerBlockEntityRenderer(FissionReactors.REACTOR_ENTITY.get(), context -> new WaterReactorRenderer());
-        event.registerBlockEntityRenderer(FissionReactors.LEGACY_REACTOR_ENTITY.get(), context -> new WaterReactorRenderer());
-        event.registerBlockEntityRenderer(FissionSteam.TURBINE_ENTITY.get(), context -> new SteamTurbineRenderer());
+        registerFissionRenderer(event, FissionReactors.REACTOR_ENTITY.get());
+        registerFissionRenderer(event, FissionReactors.LEGACY_REACTOR_ENTITY.get());
+        registerFissionRenderer(event, FissionSteam.TURBINE_ENTITY.get());
         event.registerBlockEntityRenderer(TankBlocks.TANK_ENTITY.get(), context -> new TankRenderer());
+    }
+
+    /** 裂变线多个方块实体共用同一套可动部件渲染；泛型由方块实体类型推断。 */
+    private static <T extends BlockEntity & FissionAnimated> void registerFissionRenderer(
+            EntityRenderersEvent.RegisterRenderers event, BlockEntityType<T> type) {
+        event.registerBlockEntityRenderer(type, context -> new FissionRenderer<T>());
     }
 
     /** 「高负荷机械方块」的连接材质（CTM）模型加载器。 */
