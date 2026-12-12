@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 6,
+  "note": "氯丁二烯 1000 → 氯丁橡胶 ×1（易获取 / 难量产）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:chloroprene",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:cr",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 13,
+  "note": "净化合成气 1000 + 氢气 300 → 合成天然气 900 + 水 200（甲烷化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:clean_syngas",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 300
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sng",
+        "amount": 900
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 200
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:iron_plate"
+}

@@ -1,0 +1,32 @@
+{
+  "type": "petro",
+  "machine": "coke_oven_controller",
+  "priority": 0,
+  "note": "煤 ×4 → 焦炭 ×2 + 煤焦油 500 + 焦炉煤气 800（绝氧干馏）",
+  "inputs": {
+    "items": [
+      {
+        "item": "minecraft:coal",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:coal_tar",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:coke_oven_gas",
+        "amount": 800
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 2
+      }
+    ]
+  }
+}

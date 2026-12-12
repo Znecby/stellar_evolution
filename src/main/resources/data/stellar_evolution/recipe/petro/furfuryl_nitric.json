@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 23,
+  "note": "糠醇 900 + 硝酸 100 → 糠醇-硝酸 1000（预混）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:furfuryl_alcohol",
+        "amount": 900
+      },
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 100
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:furfuryl_nitric",
+        "amount": 1000
+      }
+    ]
+  }
+}

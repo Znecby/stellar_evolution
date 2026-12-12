@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 13,
+  "note": "铀精砂 ×1 + 石油焦 ×1 → 铀锭 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:uranium_concentrate_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:uranium_ingot",
+        "count": 1
+      }
+    ]
+  }
+}

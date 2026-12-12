@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 3,
+  "note": "氨水 500 + 二氧化碳 500 → 尿素 ×2",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ammonia_solution",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:carbon_dioxide",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:urea",
+        "count": 2
+      }
+    ]
+  }
+}

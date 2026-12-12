@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "distillation_tower",
+  "priority": 4,
+  "note": "木醋液 1000 → 醋酸 400 + 甲醇 300 + 丙酮 150（木醋液分馏）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:wood_vinegar",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 400
+      },
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:acetone",
+        "amount": 150
+      }
+    ]
+  }
+}

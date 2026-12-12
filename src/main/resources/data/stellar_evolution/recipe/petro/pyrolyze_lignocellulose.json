@@ -1,0 +1,36 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 6,
+  "note": "木质纤维 ×4 → 木炭 ×1 + 醋酸 300 + 苯酚 200 + 沼气 300（木醋液 / 木焦油 / 木煤气）",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lignocellulose",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:phenol",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 300
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:charcoal",
+        "count": 1
+      }
+    ]
+  }
+}

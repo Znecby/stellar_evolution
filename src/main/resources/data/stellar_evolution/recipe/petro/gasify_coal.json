@@ -1,0 +1,29 @@
+{
+  "type": "petro",
+  "machine": "gasifier",
+  "priority": 2,
+  "note": "煤炭粉 ×2 + 水 1000 → 合成气 2000（粉煤气化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:coal_dust",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:syngas",
+        "amount": 2000
+      }
+    ]
+  },
+  "catalyst": "minecraft:quartz"
+}

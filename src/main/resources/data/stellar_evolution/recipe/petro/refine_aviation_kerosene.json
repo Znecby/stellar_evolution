@@ -1,0 +1,27 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 14,
+  "note": "煤油 1000 + 氢气 100 → 航空煤油 900（加氢精制）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 100
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:aviation_kerosene",
+        "amount": 900
+      }
+    ]
+  },
+  "catalyst": "minecraft:glass"
+}

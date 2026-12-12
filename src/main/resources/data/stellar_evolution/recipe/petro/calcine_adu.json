@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 9,
+  "note": "重铀酸铵滤饼 ×1 → 二氧化铀粉 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:adu_cake",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:uo2_powder",
+        "count": 1
+      }
+    ]
+  }
+}

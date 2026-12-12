@@ -1,0 +1,28 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 27,
+  "note": "煤油 900 + 铝粉 ×2 → 铝化煤油浆 1000（掺混）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 900
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:aluminum_dust",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:aluminized_kerosene",
+        "amount": 1000
+      }
+    ]
+  }
+}

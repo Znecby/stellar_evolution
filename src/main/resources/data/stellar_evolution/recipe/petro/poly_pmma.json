@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 1,
+  "note": "甲基丙烯酸甲酯 1000 → 有机玻璃 ×2",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:mma",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:pmma",
+        "count": 2
+      }
+    ]
+  }
+}

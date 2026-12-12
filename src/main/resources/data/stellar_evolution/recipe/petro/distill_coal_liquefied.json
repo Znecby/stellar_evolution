@@ -1,0 +1,38 @@
+{
+  "type": "petro",
+  "machine": "distillation_tower",
+  "priority": 5,
+  "note": "煤液化油 1000 → 石脑油 180 + 煤油 160 + 柴油 220 + 重油 300 + 沥青 120（偏重质）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:coal_liquefied_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 180
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 160
+      },
+      {
+        "fluid": "stellar_evolution:diesel",
+        "amount": 220
+      },
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 120
+      }
+    ]
+  }
+}

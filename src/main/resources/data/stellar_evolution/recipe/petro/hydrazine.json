@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 9,
+  "note": "氨水 500 + 过氧化氢 500 → 肼 300 + 水 700（过氧化氢氧化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ammonia_solution",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrazine",
+        "amount": 300
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 700
+      }
+    ]
+  }
+}

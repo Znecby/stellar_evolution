@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 0,
+  "note": "甲醇 1000 + 硫酸 100 → 二甲醚 800 + 水 200（酸催化脱水）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 100
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:dme",
+        "amount": 800
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 200
+      }
+    ]
+  }
+}

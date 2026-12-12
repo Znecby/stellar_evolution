@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 2,
+  "note": "柴油 1000 + 氢气 100 → 低硫油 900 + 酸性气 150（加氢脱硫）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:diesel",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 100
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:low_sulfur_oil",
+        "amount": 900
+      },
+      {
+        "fluid": "stellar_evolution:sour_gas",
+        "amount": 150
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:amino_powder"
+}

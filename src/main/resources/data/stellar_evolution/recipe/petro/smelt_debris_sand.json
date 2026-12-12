@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 16,
+  "note": "残骸精砂 ×1 + 石油焦 ×1 → 下界合金碎片 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:debris_concentrate_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:netherite_scrap",
+        "count": 1
+      }
+    ]
+  }
+}

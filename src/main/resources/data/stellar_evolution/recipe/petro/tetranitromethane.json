@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 4,
+  "note": "硝酸 500 + 醋酸 500 → 四硝基甲烷 400 + 水 300（硝化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:tetranitromethane",
+        "amount": 400
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 300
+      }
+    ]
+  }
+}

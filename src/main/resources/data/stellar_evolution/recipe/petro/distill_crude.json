@@ -1,0 +1,48 @@
+{
+  "type": "petro",
+  "machine": "distillation_tower",
+  "priority": 0,
+  "note": "原油 1000 → 石油气 150 + 石脑油 250 + 煤油 200 + 柴油 250 + 重油 200 + 沥青 75 + 硫粉 1",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:crude_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:petroleum_gas",
+        "amount": 150
+      },
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:diesel",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 75
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:sulfur_dust",
+        "count": 1
+      }
+    ]
+  }
+}

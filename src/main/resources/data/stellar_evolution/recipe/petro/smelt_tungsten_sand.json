@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 14,
+  "note": "钨精砂 ×1 + 石油焦 ×1 → 钨锭 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_concentrate_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_ingot",
+        "count": 1
+      }
+    ]
+  }
+}

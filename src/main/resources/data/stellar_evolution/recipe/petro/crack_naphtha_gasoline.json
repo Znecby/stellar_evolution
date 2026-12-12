@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 1,
+  "note": "石脑油 1000 → 普通汽油 700 + 石油气 150（热裂化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:gasoline",
+        "amount": 700
+      },
+      {
+        "fluid": "stellar_evolution:petroleum_gas",
+        "amount": 150
+      }
+    ]
+  }
+}

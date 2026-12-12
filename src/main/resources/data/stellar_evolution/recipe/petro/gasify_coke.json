@@ -1,0 +1,29 @@
+{
+  "type": "petro",
+  "machine": "gasifier",
+  "priority": 1,
+  "note": "焦炭 ×1 + 水 1000 → 合成气 1800",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:syngas",
+        "amount": 1800
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:iron_plate"
+}

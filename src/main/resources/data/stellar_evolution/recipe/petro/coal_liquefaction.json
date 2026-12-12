@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 25,
+  "note": "煤水浆 1000 + 氢气 2000 → 煤液化油 1000 + 水 400（直接液化，铂催化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:coal_slurry",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 2000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:coal_liquefied_oil",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 400
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:platinum_catalyst"
+}

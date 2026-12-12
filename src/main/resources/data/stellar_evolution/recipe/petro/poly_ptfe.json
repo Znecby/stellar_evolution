@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 2,
+  "note": "四氟乙烯 1000 → 聚四氟乙烯 ×3（难获取 / 易量产）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:tetrafluoroethylene",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ptfe",
+        "count": 3
+      }
+    ]
+  }
+}

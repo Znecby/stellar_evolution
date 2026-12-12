@@ -10,6 +10,8 @@ import dev.znecby.stellar_evolution.petro.PetroLine.Row;
 import dev.znecby.stellar_evolution.petro.PetroRecipe.FluidIngredient;
 import dev.znecby.stellar_evolution.petro.PetroRecipe.ItemIngredient;
 import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
+import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -57,12 +59,21 @@ public final class PetroRecipes {
      */
     private static boolean craftOnce(PetroMachineKind kind, LargeMachineItemHandler items,
                                      LargeMachineFluidHandler fluids, boolean execute) {
-        for (Row row : PetroLine.table(kind).entries()) {
+        for (Row row : serverTable(kind).entries()) {
             if (tryRow(row, items, fluids, execute)) {
                 return true;   // 命中第一行
             }
         }
         return false;
+    }
+
+    /**
+     * 服务端当前生效的行表：优先数据包快照；快照为空（还没加载 / 数据包缺失）时退回代码表，
+     * 保证换源过程中机器不会突然「无配方停摆」。
+     */
+    private static RecipeTable<Row> serverTable(PetroMachineKind kind) {
+        RecipeTable<Row> data = PetroRecipeData.server().table(kind);
+        return data.entries().isEmpty() ? PetroLine.table(kind) : data;
     }
 
     /** 跑一行：抽输入 + 放产出，全在一条根事务里；{@code execute=false} 时事务开完即关（等于回滚）。 */
@@ -77,7 +88,7 @@ public final class PetroRecipes {
      */
     public static List<String> describe(PetroMachineKind kind) {
         List<String> lines = new ArrayList<>();
-        for (Row row : PetroLine.rows(kind)) {
+        for (Row row : serverTable(kind).entries()) {
             lines.add(row.note());
         }
         return List.copyOf(lines);
@@ -88,8 +99,12 @@ public final class PetroRecipes {
      * 与 {@link #craftOnce} 是同一份事实（同一张 {@link PetroLine 表}）。
      */
     public static List<PetroRecipe> samples() {
+        List<Row> rows = PetroRecipeData.client().all();
+        if (rows.isEmpty()) {
+            rows = PetroLine.all();   // 客户端资源还没加载时的兜底
+        }
         List<PetroRecipe> list = new ArrayList<>();
-        for (Row row : PetroLine.all()) {
+        for (Row row : rows) {
             list.add(new PetroRecipe(row.id(), row.kind(), row.note(),
                     items(row.itemIn()), fluids(row.fluidIn()),
                     itemsOut(row.itemOut()), fluidsOut(row.fluidOut()), row.catalyst()));

@@ -1,0 +1,27 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 4,
+  "note": "丁二烯 600 + 苯乙烯 400 → 丁苯橡胶 ×3（难获取 / 易量产）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:butadiene",
+        "amount": 600
+      },
+      {
+        "fluid": "stellar_evolution:styrene",
+        "amount": 400
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:sbr",
+        "count": 3
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:copper_plate"
+}

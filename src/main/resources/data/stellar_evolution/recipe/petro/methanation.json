@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 6,
+  "note": "合成气 800 + 氢气 600 → 液甲烷 600 + 水 400（甲烷化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:syngas",
+        "amount": 800
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 600
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:liquid_methane",
+        "amount": 600
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 400
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:iron_plate"
+}

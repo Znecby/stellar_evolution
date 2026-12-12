@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 3,
+  "note": "己内酰胺 1000 → 尼龙 ×2",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:caprolactam",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:nylon",
+        "count": 2
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 1,
+  "note": "甲醇 1000 → 乙烯 300 + 丙烯 200 + 水 400（MTO）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethylene",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 200
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 400
+      }
+    ]
+  }
+}

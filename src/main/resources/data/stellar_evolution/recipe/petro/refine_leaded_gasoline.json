@@ -1,0 +1,29 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 13,
+  "note": "高辛烷值汽油 1000 + 铅粉 ×1 → 含铅汽油 1000（抗爆添加剂）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:high_octane_gasoline",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:lead_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:leaded_gasoline",
+        "amount": 1000
+      }
+    ]
+  },
+  "catalyst": "minecraft:clay_ball"
+}

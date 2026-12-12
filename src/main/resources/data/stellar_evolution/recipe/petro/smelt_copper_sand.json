@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 11,
+  "note": "铜精砂 ×1 + 石油焦 ×1 → 铜锭 ×1 + 硫粉 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_concentrate_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:copper_ingot",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:sulfur_dust",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "petro",
+  "machine": "distillation_tower",
+  "priority": 3,
+  "note": "木焦油 1000 → 杂酚油 350 + 沥青 350 + 松香 ×1（杂酚油可作低级液体燃料）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:wood_tar",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:creosote",
+        "amount": 350
+      },
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 350
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:rosin",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 15,
+  "note": "铅精砂 ×1 + 石油焦 ×1 → 铅锭 ×1",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lead_concentrate_sand",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lead_ingot",
+        "count": 1
+      }
+    ]
+  }
+}

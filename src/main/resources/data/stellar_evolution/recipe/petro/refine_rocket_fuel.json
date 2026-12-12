@@ -1,0 +1,27 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 7,
+  "note": "航空煤油 1000 + 氧气 600 → 火箭燃料 1600（煤油氧预混）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:aviation_kerosene",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
+        "amount": 600
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:rocket_fuel",
+        "amount": 1600
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:copper_plate"
+}

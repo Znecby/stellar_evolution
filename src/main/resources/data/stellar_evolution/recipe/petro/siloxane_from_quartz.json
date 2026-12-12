@@ -1,0 +1,33 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 10,
+  "note": "石英 ×4 + 沼气 500 → 硅氧烷单体 400 + 水 300",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:quartz",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:siloxane",
+        "amount": 400
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 300
+      }
+    ]
+  },
+  "catalyst": "minecraft:charcoal"
+}

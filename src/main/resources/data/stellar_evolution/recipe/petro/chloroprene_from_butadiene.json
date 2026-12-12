@@ -1,0 +1,32 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 11,
+  "note": "丁二烯 500 + 矿物盐 ×2 → 氯丁二烯 400 + 水 200",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:butadiene",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:chloroprene",
+        "amount": 400
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 200
+      }
+    ]
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 15,
+  "note": "苯 500 + 硝酸 500 → 硝基苯 600 + 水 400（硝化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:benzene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitrobenzene",
+        "amount": 600
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 400
+      }
+    ]
+  }
+}

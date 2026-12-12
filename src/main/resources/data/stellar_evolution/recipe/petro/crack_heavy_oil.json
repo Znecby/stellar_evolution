@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 2,
+  "note": "重油 1000 → 乙烯 330 + 丙烯 220 + 沥青 450",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethylene",
+        "amount": 330
+      },
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 220
+      },
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 450
+      }
+    ]
+  }
+}

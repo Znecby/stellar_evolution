@@ -1,0 +1,28 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 3,
+  "note": "沥青 1000 → 针状焦 ×1 + 轻油 150（延迟焦化，针状焦前驱）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:light_oil",
+        "amount": 150
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:needle_coke",
+        "count": 1
+      }
+    ]
+  }
+}

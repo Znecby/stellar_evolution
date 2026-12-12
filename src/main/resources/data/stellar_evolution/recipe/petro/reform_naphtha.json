@@ -1,0 +1,35 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 0,
+  "note": "石脑油 1000 → 苯 300 + 煤油 200 + 重整油 300 + 氢气 100（铂族催化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:benzene",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:reformate",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 100
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:platinum_catalyst"
+}

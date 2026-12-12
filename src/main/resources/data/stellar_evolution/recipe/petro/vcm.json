@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 18,
+  "note": "乙炔 500 + 盐酸 500 → 氯乙烯 800（加成）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetylene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:vcm",
+        "amount": 800
+      }
+    ]
+  }
+}

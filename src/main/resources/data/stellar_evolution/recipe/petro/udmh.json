@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 10,
+  "note": "肼 500 + 甲醇 300 → 偏二甲肼 400 + 水 200（甲基化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrazine",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 300
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:udmh",
+        "amount": 400
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 200
+      }
+    ]
+  }
+}

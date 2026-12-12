@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "gasifier",
+  "priority": 5,
+  "note": "焦炭 ×1 → 发生炉煤气 2000（空气气化）",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:producer_gas",
+        "amount": 2000
+      }
+    ]
+  }
+}

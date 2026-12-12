@@ -1,0 +1,28 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 4,
+  "note": "沥青 1000 → 轻油 200 + 石油焦 1（焦化，收率参考 HBM 后上调）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:bitumen",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:light_oil",
+        "amount": 200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  }
+}

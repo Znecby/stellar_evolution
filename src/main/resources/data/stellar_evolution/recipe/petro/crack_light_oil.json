@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 5,
+  "note": "轻油 1000 → 石脑油 500 + 丙烯 200 + 乙烯 100（轻油裂化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:light_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:ethylene",
+        "amount": 100
+      }
+    ]
+  }
+}

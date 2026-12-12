@@ -1,0 +1,35 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 21,
+  "note": "石脑油 500 + 原木 ×2 → 松节油 300 + 松香 ×1（GTM 路线，不含菌柄）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "tag": "minecraft:logs_that_burn",
+        "item": "minecraft:oak_log",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:turpentine",
+        "amount": 300
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:rosin",
+        "count": 1
+      }
+    ]
+  }
+}

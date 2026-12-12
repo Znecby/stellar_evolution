@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 0,
+  "note": "石脑油 1000 → 乙烯 330 + 丙烯 220 + 重油 450（锝-99 催化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ethylene",
+        "amount": 330
+      },
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 220
+      },
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 450
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:technetium_99"
+}

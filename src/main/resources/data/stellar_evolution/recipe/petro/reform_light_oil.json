@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 3,
+  "note": "轻油 1000 → 苯 500 + 石脑油 100 + 氢气 150（轻油重整，参考 HBM）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:light_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:benzene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 100
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 150
+      }
+    ]
+  }
+}

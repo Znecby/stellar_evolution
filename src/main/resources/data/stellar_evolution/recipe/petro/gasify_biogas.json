@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "gasifier",
+  "priority": 4,
+  "note": "沼气 1000 + 水 500 → 合成气 1000 + 氢气 200（蒸汽重整）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:syngas",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 200
+      }
+    ]
+  }
+}

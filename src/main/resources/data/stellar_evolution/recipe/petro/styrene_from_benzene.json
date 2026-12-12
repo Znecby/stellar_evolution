@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 6,
+  "note": "苯 500 + 乙烯 500 → 苯乙烯 600 + 氢气 200",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:benzene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:ethylene",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:styrene",
+        "amount": 600
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 200
+      }
+    ]
+  },
+  "catalyst": "minecraft:glass"
+}

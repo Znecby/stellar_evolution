@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 7,
+  "note": "木炭粉 ×2 → 石油焦 ×1（木质碳源，可替代沥青焦化）",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:charcoal_dust",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 1
+      }
+    ]
+  }
+}

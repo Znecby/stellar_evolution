@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 8,
+  "note": "丙烯 500 + 氨水 300 → 丙烯腈 400 + 水 300（氨氧化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:ammonia_solution",
+        "amount": 300
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acrylonitrile",
+        "amount": 400
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 300
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:vitamins"
+}

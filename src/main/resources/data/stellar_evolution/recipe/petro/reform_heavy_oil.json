@@ -1,0 +1,22 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 1,
+  "note": "重油 1000 → 润滑油 500",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:lubricant",
+        "amount": 500
+      }
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 9,
+  "note": "沼气 1000 + 水 500 → 甲醛 500 + 氢气 300（甲烷部分氧化；聚合釜前置）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:biogas",
+        "amount": 1000
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:formaldehyde",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 300
+      }
+    ]
+  },
+  "catalyst": "minecraft:coal"
+}

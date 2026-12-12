@@ -1,0 +1,23 @@
+{
+  "type": "petro",
+  "machine": "synthesis_tower",
+  "priority": 14,
+  "note": "净化合成气 1000 → 甲醇 800",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:clean_syngas",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 800
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:iron_plate"
+}

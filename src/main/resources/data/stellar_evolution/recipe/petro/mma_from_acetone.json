@@ -1,0 +1,35 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 5,
+  "note": "丙酮 500 + 甲醛 500 + 氨水 500 → 甲基丙烯酸甲酯 500 + 水 500",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:acetone",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:formaldehyde",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:ammonia_solution",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:mma",
+        "amount": 500
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:dried_strain"
+}

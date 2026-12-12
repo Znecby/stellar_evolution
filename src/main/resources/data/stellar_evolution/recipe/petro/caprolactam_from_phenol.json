@@ -1,0 +1,35 @@
+{
+  "type": "petro",
+  "machine": "reformer",
+  "priority": 4,
+  "note": "苯酚 500 + 氢气 300 + 氨水 300 → 己内酰胺 500 + 水 300",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:phenol",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:ammonia_solution",
+        "amount": 300
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:caprolactam",
+        "amount": 500
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 300
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:protein_powder"
+}

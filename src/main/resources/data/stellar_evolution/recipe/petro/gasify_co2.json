@@ -1,0 +1,29 @@
+{
+  "type": "petro",
+  "machine": "gasifier",
+  "priority": 0,
+  "note": "焦炭 ×1 + 二氧化碳 1000 → 合成气 2000（CO₂ 回炉）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:carbon_dioxide",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:syngas",
+        "amount": 2000
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:copper_plate"
+}
