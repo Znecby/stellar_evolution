@@ -1,0 +1,49 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 10,
+  "ticks": 9600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sour_gas",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:naphthalene",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s3"
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:mixed_sulfide",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s4"
+        }
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

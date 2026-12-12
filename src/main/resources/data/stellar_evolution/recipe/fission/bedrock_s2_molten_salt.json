@@ -1,0 +1,51 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 9,
+  "ticks": 9600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:selfheat_solvent",
+        "amount": 200
+      },
+      {
+        "fluid": "stellar_evolution:glycerol",
+        "amount": 200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s1"
+        }
+      },
+      {
+        "item": "stellar_evolution:sodium_hydroxide",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:molten_salt_leachate",
+        "amount": 2000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_residue",
+        "count": 1,
+        "components": {
+          "stellar_evolution:bedrock_stage": "s2"
+        }
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

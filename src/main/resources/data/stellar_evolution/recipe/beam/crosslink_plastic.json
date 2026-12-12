@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 18,
+  "stream_demands": [
+    {
+      "stream": "proton",
+      "demand": 4.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:bioplastic_pellets",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:crosslinked_plastic",
+        "count": 2
+      }
+    ]
+  }
+}

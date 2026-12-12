@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 19,
+  "stream_demands": [
+    {
+      "stream": "lead_ion",
+      "demand": 2.0,
+      "required": 6000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ptfe",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:track_etch_membrane",
+        "count": 1
+      }
+    ]
+  }
+}

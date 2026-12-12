@@ -1,0 +1,37 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 26,
+  "ticks": 1200,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:minor_actinides",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:u238",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:zircaloy_tube",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:steel_plate",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ma_transmutation_rod",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic"
+  }
+}

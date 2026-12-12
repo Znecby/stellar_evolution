@@ -1,0 +1,67 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 7,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:antibiotics",
+        "amount": 50
+      },
+      {
+        "fluid": "stellar_evolution:glycerol",
+        "amount": 100
+      },
+      {
+        "fluid": "stellar_evolution:lubricant",
+        "amount": 50
+      },
+      {
+        "fluid": "stellar_evolution:butanol",
+        "amount": 100
+      },
+      {
+        "fluid": "stellar_evolution:low_sulfur_oil",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_powder",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:boron_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:sodium_dust",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:magnesium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:graphite_dust",
+        "count": 4
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 2
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

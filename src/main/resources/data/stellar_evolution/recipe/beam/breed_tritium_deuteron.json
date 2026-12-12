@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 14,
+  "stream_demands": [
+    {
+      "stream": "deuteron",
+      "demand": 4.0,
+      "required": 1200.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:tritium",
+        "amount": 1500
+      }
+    ]
+  }
+}

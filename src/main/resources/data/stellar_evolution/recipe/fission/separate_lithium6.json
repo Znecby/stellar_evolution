@@ -1,0 +1,22 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 13,
+  "ticks": 12000,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 3
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lithium_6",
+        "count": 1
+      }
+    ]
+  }
+}

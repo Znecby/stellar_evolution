@@ -1,0 +1,32 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 26,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 4.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:heavy_oil",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:naphtha",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:light_oil",
+        "amount": 400
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 14,
+  "ticks": 12000,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:boron_carbide_rod",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:boron_11",
+        "count": 1
+      }
+    ]
+  }
+}

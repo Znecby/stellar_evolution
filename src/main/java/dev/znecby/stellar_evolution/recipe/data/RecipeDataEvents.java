@@ -18,6 +18,12 @@ public final class RecipeDataEvents {
                 new PetroRecipeLoader(PetroRecipeData::applyServer));
         event.addListener(StellarEvolution.id("bio_recipes"),
                 new BioRecipeLoader(BioRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("fission_recipes"),
+                new FissionRecipeLoader(FissionRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("beam_recipes"),
+                new BeamRecipeLoader(BeamRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("cyclotron_recipes"),
+                new CyclotronRecipeLoader(CyclotronRecipeData::applyServer));
     }
 
     private RecipeDataEvents() {}

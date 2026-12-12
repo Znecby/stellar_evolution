@@ -1,0 +1,32 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 0,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:uranium_ingot",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:yellowcake",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:radioactive_sludge",
+        "count": 2
+      }
+    ]
+  }
+}

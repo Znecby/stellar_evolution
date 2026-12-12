@@ -2,6 +2,8 @@ package dev.znecby.stellar_evolution.hep;
 
 import com.mojang.brigadier.context.CommandContext;
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.recipe.data.BeamRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.CyclotronRecipeData;
 import java.util.Locale;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -34,6 +36,7 @@ public final class HepCommand {
                 Commands.literal("se")
                         .then(Commands.literal("hep")
                                 .then(Commands.literal("recipes").executes(HepCommand::listRecipes))
+                                .then(Commands.literal("data").executes(HepCommand::dataStatus))
                                 .then(Commands.literal("machine").executes(HepCommand::machine))));
     }
 
@@ -46,6 +49,26 @@ public final class HepCommand {
             source.sendSuccess(() -> Component.translatable("commands.stellar_evolution.hep.recipes.line",
                     Component.translatable(recipe.input().getDescriptionId()), recipe.inputCount(),
                     (long) recipe.demand(), outputs), false);
+        }
+        return 1;
+    }
+
+    /** {@code /se hep data}：束流 / 回旋配方数据包快照的载入情况（条数 / 禁用 / 错误）。 */
+    private static int dataStatus(CommandContext<CommandSourceStack> context) {
+        CommandSourceStack source = context.getSource();
+        BeamRecipeData.Snapshot beam = BeamRecipeData.server();
+        CyclotronRecipeData.Snapshot cyclotron = CyclotronRecipeData.server();
+        source.sendSuccess(() -> Component.literal("束流配方数据（服务端）："
+                + beam.loaded() + " 条生效，" + beam.skipped() + " 条禁用，"
+                + beam.errors().size() + " 条错误"), false);
+        source.sendSuccess(() -> Component.literal("回旋配方数据（服务端）："
+                + cyclotron.loaded() + " 条生效，" + cyclotron.skipped() + " 条禁用，"
+                + cyclotron.errors().size() + " 条错误"), false);
+        for (String error : beam.errors()) {
+            source.sendSuccess(() -> Component.literal(" ! 束流 " + error), false);
+        }
+        for (String error : cyclotron.errors()) {
+            source.sendSuccess(() -> Component.literal(" ! 回旋 " + error), false);
         }
         return 1;
     }

@@ -1,0 +1,40 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 2,
+  "ticks": 12000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 1500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:rare_earth_chloride",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:neodymium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:samarium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:gadolinium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:cerium_dust",
+        "count": 1
+      }
+    ]
+  }
+}

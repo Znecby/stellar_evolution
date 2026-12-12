@@ -1,0 +1,40 @@
+{
+  "type": "beam",
+  "machine": "ads",
+  "priority": 2,
+  "stream_demands": [
+    {
+      "stream": "proton",
+      "demand": 6.0,
+      "required": 12000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:radioactive_tracer",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zr_90",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:mo_95",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:nd_143",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

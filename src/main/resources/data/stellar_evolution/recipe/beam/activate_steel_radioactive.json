@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 17,
+  "stream_demands": [
+    {
+      "stream": "radioactive_ion",
+      "demand": 2.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_plate",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

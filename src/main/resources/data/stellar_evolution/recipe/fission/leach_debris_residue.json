@@ -1,0 +1,43 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 1,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:leach_residue",
+        "count": 2,
+        "components": {
+          "stellar_evolution:leach_residue_type": "debris"
+        }
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:star_ash",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:star_core_slag",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

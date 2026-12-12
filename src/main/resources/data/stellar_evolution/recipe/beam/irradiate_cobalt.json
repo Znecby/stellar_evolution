@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 0,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 2.0,
+      "required": 2000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:cobalt_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:co_60",
+        "count": 1
+      }
+    ]
+  }
+}

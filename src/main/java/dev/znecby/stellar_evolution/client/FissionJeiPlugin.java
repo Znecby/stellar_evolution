@@ -30,7 +30,8 @@ import net.minecraft.world.level.ItemLike;
  * 裂变线 JEI 联动：<strong>每台机器一个分类</strong>（6 个），与生化 / 石化大机器完全同款 ——
  * 版面是两块带边框大板（{@link FissionRecipeUi}），催化剂 = 对应机器。
  *
- * <p>配方来自 {@link FissionRecipes}（机器真跑的就是它），所以 JEI 显示与机器行为永远一致。
+ * <p>配方由数据包提供（{@code recipe/fission/*.json}），JEI 读客户端资源包里的同一份内容
+ * （{@link FissionRecipes#clientForKind}）—— 所以 JEI 显示与机器行为永远一致。
  */
 @JeiPlugin
 public final class FissionJeiPlugin implements IModPlugin {
@@ -67,7 +68,7 @@ public final class FissionJeiPlugin implements IModPlugin {
      * <p>没有配方的展示机（缪子聚变仪等）不会在 JEI 里出现空分类。
      */
     private static boolean hasCategory(FissionMachineKind kind) {
-        return !FissionRecipes.forKind(kind).isEmpty();
+        return !FissionRecipes.clientForKind(kind).isEmpty();
     }
 
     @Override
@@ -93,7 +94,7 @@ public final class FissionJeiPlugin implements IModPlugin {
             if (!hasCategory(kind)) {
                 continue;
             }
-            List<FissionRecipe> recipes = FissionRecipes.forKind(kind);
+            List<FissionRecipe> recipes = FissionRecipes.clientForKind(kind);
             registration.addRecipeCategories(new RecipePanelCategory<>(
                     helpers,
                     typeOf(kind),
@@ -112,7 +113,7 @@ public final class FissionJeiPlugin implements IModPlugin {
             if (!hasCategory(kind)) {
                 continue;
             }
-            List<FissionRecipe> recipes = FissionRecipes.forKind(kind);
+            List<FissionRecipe> recipes = FissionRecipes.clientForKind(kind);
             registration.addRecipes(typeOf(kind), recipes);
         }
         // 基岩线提示：钻头门槛 + 基础层不再产铝 + 铝只在 S2 高性能层

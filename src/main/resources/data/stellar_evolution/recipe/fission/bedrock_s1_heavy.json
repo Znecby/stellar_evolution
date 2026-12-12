@@ -1,0 +1,37 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 15,
+  "ticks": 2400,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:volatile_halide_mix",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zirconium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:hafnium_powder",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:niobium_dust",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

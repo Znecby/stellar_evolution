@@ -1,0 +1,28 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 3,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "cyclotron",
+  "priority": 2,
+  "input": {
+    "item": "stellar_evolution:uranium_dust",
+    "count": 1
+  },
+  "demand": 131072.0,
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:superheavy_precursor",
+        "count": 1
+      }
+    ]
+  }
+}

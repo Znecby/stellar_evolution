@@ -1,0 +1,17 @@
+{
+  "type": "cyclotron",
+  "priority": 0,
+  "input": {
+    "item": "stellar_evolution:lithium_dust",
+    "count": 1
+  },
+  "demand": 115200.0,
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:tritium",
+        "amount": 1000
+      }
+    ]
+  }
+}

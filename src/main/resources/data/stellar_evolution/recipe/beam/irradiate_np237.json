@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 1,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 4.0,
+      "required": 2000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:neptunium_237",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:plutonium_238",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 0,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:star_core_slag",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:star_core_pellet",
+        "count": 1
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  }
+}

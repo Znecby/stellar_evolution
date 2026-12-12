@@ -39,7 +39,7 @@ public final class CyclotronJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        List<CyclotronRecipe> recipes = CyclotronRecipes.all();
+        List<CyclotronRecipe> recipes = CyclotronRecipes.clientAll();
         if (!recipes.isEmpty()) {
             registration.addRecipes(TYPE, recipes);
         }

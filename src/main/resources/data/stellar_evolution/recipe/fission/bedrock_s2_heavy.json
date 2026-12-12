@@ -1,0 +1,49 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 16,
+  "ticks": 2400,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:molten_salt_leachate",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 250
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:nickel_dust",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:cobalt_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:molybdenum_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:tungsten_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:vanadium_dust",
+        "count": 2
+      },
+      {
+        "item": "minecraft:gravel",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

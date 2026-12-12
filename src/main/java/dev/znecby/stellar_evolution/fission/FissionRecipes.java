@@ -31,6 +31,7 @@ import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
 import dev.znecby.stellar_evolution.recipe.RecipeTable;
+import dev.znecby.stellar_evolution.recipe.data.FissionRecipeData;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.Item;
@@ -75,9 +76,13 @@ public final class FissionRecipes {
     /** 废料离心分离周期（刻）：单份废料。 */
     private static final int WASTE_SEPARATION_TICKS = 300;
 
-    /** 全部配方（JEI / 命令遍历用）。 */
+    /**
+     * 全部配方（命令 / 导出遍历用）。
+     * <p>优先读数据包快照；快照为空（还没加载 / 数据包缺失）时回退内置表，换源期机器不会「无配方停摆」。
+     */
     public static List<FissionRecipe> all() {
-        return table().entries();
+        List<FissionRecipe> data = FissionRecipeData.server().all();
+        return data.isEmpty() ? table().entries() : data;
     }
 
     /** 内置配方表（懒加载：物品 / 流体必须在注册表可用后才取；表序 = 优先级）。 */
@@ -748,10 +753,21 @@ public final class FissionRecipes {
         return List.of(entries);
     }
 
-    /** 某个机种的配方（按声明顺序）。 */
+    /** 某个机种的配方（按表内顺序）；服务端机器结算用，读服务端快照。 */
     public static List<FissionRecipe> forKind(FissionMachineKind kind) {
+        RecipeTable<FissionRecipe> data = FissionRecipeData.server().table(kind);
+        return data.entries().isEmpty() ? codeForKind(kind) : data.entries();
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方；快照为空时回退内置表。 */
+    public static List<FissionRecipe> clientForKind(FissionMachineKind kind) {
+        RecipeTable<FissionRecipe> data = FissionRecipeData.client().table(kind);
+        return data.entries().isEmpty() ? codeForKind(kind) : data.entries();
+    }
+
+    private static List<FissionRecipe> codeForKind(FissionMachineKind kind) {
         List<FissionRecipe> list = new ArrayList<>();
-        for (FissionRecipe recipe : all()) {
+        for (FissionRecipe recipe : table().entries()) {
             if (recipe.kind() == kind) {
                 list.add(recipe);
             }
@@ -775,8 +791,8 @@ public final class FissionRecipes {
     public static FissionRecipe find(FissionMachineKind kind, LargeMachineItemHandler items,
                                      LargeMachineFluidHandler fluids, FermentationKinetics.Band band,
                                      double flowRate) {
-        for (FissionRecipe recipe : all()) {
-            if (recipe.kind() == kind && tryRecipe(recipe, items, fluids, false, band, flowRate)) {
+        for (FissionRecipe recipe : forKind(kind)) {
+            if (tryRecipe(recipe, items, fluids, false, band, flowRate)) {
                 return recipe;
             }
         }
@@ -787,8 +803,8 @@ public final class FissionRecipes {
     public static boolean craftOnce(FissionMachineKind kind, LargeMachineItemHandler items,
                                     LargeMachineFluidHandler fluids, FermentationKinetics.Band band,
                                     double flowRate) {
-        for (FissionRecipe recipe : all()) {
-            if (recipe.kind() == kind && tryRecipe(recipe, items, fluids, true, band, flowRate)) {
+        for (FissionRecipe recipe : forKind(kind)) {
+            if (tryRecipe(recipe, items, fluids, true, band, flowRate)) {
                 return true;
             }
         }

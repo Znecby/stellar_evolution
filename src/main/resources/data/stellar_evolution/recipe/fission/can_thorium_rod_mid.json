@@ -1,0 +1,37 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 23,
+  "ticks": 1200,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:thorium_powder",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:u233",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:zircaloy_tube",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:steel_plate",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:thorium_fuel_rod_mid",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "band": "mesophilic"
+  }
+}

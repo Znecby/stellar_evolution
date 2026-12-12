@@ -1,0 +1,26 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 0,
+  "ticks": 1200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:deuterium",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:tritium",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:dt_fuel",
+        "amount": 1000
+      }
+    ]
+  }
+}

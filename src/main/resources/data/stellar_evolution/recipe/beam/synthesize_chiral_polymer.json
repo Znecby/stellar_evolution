@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 28,
+  "stream_demands": [
+    {
+      "stream": "polarized_proton",
+      "demand": 4.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:bakelite",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:chiral_polymer",
+        "count": 1
+      }
+    ]
+  }
+}

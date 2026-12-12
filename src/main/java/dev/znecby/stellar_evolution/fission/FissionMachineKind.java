@@ -1,5 +1,7 @@
 package dev.znecby.stellar_evolution.fission;
 
+import org.jetbrains.annotations.Nullable;
+
 /**
  * 裂变线<strong>机器 / 工艺机种</strong>（《核裂变线预规划蓝图》§6 / §13.2）——决定 id、热压差参数、周期与配方归属。
  *
@@ -56,6 +58,17 @@ public enum FissionMachineKind {
     /** 方块 / 贴图 / 语言键用的 id（如 {@code ore_leacher}）。 */
     public String id() {
         return id;
+    }
+
+    /** 按 id 反查（数据包 JSON 的 {@code machine} 字段）；未知返回 null。 */
+    @Nullable
+    public static FissionMachineKind byId(String id) {
+        for (FissionMachineKind kind : values()) {
+            if (kind.id.equals(id)) {
+                return kind;
+            }
+        }
+        return null;
     }
 
     /** 基础热阻（占用 = 本值 × 有效热流率）；反应堆 / 汽轮机不接热压差消耗端，取 0。 */

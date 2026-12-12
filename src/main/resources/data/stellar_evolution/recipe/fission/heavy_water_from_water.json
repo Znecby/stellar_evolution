@@ -1,0 +1,22 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 10,
+  "ticks": 12000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:heavy_water",
+        "amount": 100
+      }
+    ]
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 22,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 3.0,
+      "required": 3000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:high_yield_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:high_yield_enzyme_strain",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 4,
+  "ticks": 12000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:uranium_hexafluoride",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_fluoride",
+        "amount": 6000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:u235",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:u238",
+        "count": 8
+      }
+    ]
+  }
+}

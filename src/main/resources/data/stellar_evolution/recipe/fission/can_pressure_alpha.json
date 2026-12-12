@@ -1,0 +1,31 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 7,
+  "ticks": 1200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:helium_coolant",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:pressure_tank",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:pressure_tank",
+        "count": 1,
+        "components": {
+          "stellar_evolution:particle_type": "alpha"
+        }
+      }
+    ]
+  }
+}

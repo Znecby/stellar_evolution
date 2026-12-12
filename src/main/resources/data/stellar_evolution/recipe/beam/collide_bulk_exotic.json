@@ -1,0 +1,39 @@
+{
+  "type": "beam",
+  "machine": "collider",
+  "priority": 2,
+  "stream_demands": [
+    {
+      "stream": "muon",
+      "demand": 4.0,
+      "required": 4000.0
+    },
+    {
+      "stream": "uranium_ion",
+      "demand": 5.0,
+      "required": 9000.0
+    },
+    {
+      "stream": "lead_ion",
+      "demand": 3.0,
+      "required": 6000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:superheavy_element",
+        "count": 3
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:exotic_matter",
+        "count": 4
+      }
+    ]
+  },
+  "min_ring_level": 4
+}

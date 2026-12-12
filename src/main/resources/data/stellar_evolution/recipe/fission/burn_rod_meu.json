@@ -1,0 +1,34 @@
+{
+  "type": "fission",
+  "machine": "fission_reactor",
+  "priority": 1,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:fuel_rod_meu",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:steam",
+        "amount": 3200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:spent_fuel_u_mid",
+        "count": 1
+      }
+    ]
+  }
+}

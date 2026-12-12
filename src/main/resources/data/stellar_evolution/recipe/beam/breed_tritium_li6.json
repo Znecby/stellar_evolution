@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 3,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 4.0,
+      "required": 800.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lithium_6",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:tritium",
+        "amount": 2000
+      }
+    ]
+  }
+}

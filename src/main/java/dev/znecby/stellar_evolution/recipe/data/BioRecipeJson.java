@@ -4,8 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.mojang.serialization.Codec;
-import com.mojang.serialization.JsonOps;
 import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.bio.BioRecipe;
 import dev.znecby.stellar_evolution.bio.BioRecipeType;
@@ -14,14 +12,9 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.item.ItemResource;
@@ -292,66 +285,16 @@ public record BioRecipeJson(Identifier id,
     // ------------------------------------------------------------------ 运行时解析
 
     private static ItemResource resolveItem(ItemSpec spec) {
-        Item item = requireItem(spec.item());
-        if (spec.components().isEmpty()) {
-            return ItemResource.of(item);
-        }
-        ItemStack stack = new ItemStack(item);
-        for (Map.Entry<String, String> entry : spec.components().entrySet()) {
-            applyComponent(stack, requireComponent(entry.getKey()), entry.getValue());
-        }
-        return ItemResource.of(stack);
-    }
-
-    private static <T> void applyComponent(ItemStack stack, DataComponentType<T> type, String json) {
-        Codec<T> codec = type.codec();
-        if (codec == null) {
-            throw new RecipeJsonException("数据组件没有持久化编解码器：" + type);
-        }
-        T value = codec.parse(JsonOps.INSTANCE, JsonParser.parseString(json))
-                .getOrThrow(message -> new RecipeJsonException("数据组件解析失败：" + message));
-        stack.set(type, value);
+        return RecipeComponents.resolve(requireItem(spec.item()), spec.components());
     }
 
     private static ItemSpec itemSpec(ItemResource resource, int count, double chance) {
         return new ItemSpec(BuiltInRegistries.ITEM.getKey(resource.getItem()).toString(), count, chance,
-                encodeComponents(resource));
+                RecipeComponents.encode(resource));
     }
 
     private static FluidSpec fluidSpec(FluidResource resource, int amount) {
         return new FluidSpec(BuiltInRegistries.FLUID.getKey(resource.getFluid()).toString(), amount);
-    }
-
-    /** 导出用：把物品上的数据组件补丁编成「组件 id → JSON 文本」；只支持新增组件。 */
-    private static Map<String, String> encodeComponents(ItemResource resource) {
-        DataComponentPatch patch = resource.getComponentsPatch();
-        if (patch.isEmpty()) {
-            return Map.of();
-        }
-        Map<String, String> map = new LinkedHashMap<>();
-        for (Map.Entry<DataComponentType<?>, Optional<?>> entry : patch.entrySet()) {
-            Optional<?> value = entry.getValue();
-            if (value.isEmpty()) {
-                throw new RecipeJsonException("暂不支持「移除数据组件」：" + entry.getKey());
-            }
-            Identifier id = BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(entry.getKey());
-            if (id == null) {
-                throw new RecipeJsonException("未注册的数据组件：" + entry.getKey());
-            }
-            map.put(id.toString(), encodeComponent(entry.getKey(), value.get()));
-        }
-        return Map.copyOf(map);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> String encodeComponent(DataComponentType<T> type, Object value) {
-        Codec<T> codec = type.codec();
-        if (codec == null) {
-            throw new RecipeJsonException("数据组件没有持久化编解码器：" + type);
-        }
-        return codec.encodeStart(JsonOps.INSTANCE, (T) value)
-                .getOrThrow(message -> new RecipeJsonException("数据组件编码失败：" + message))
-                .toString();
     }
 
     // ------------------------------------------------------------------ 基础解析
@@ -418,12 +361,4 @@ public record BioRecipeJson(Identifier id,
                 .orElseThrow(() -> new RecipeJsonException("未知流体：" + raw));
     }
 
-    private static DataComponentType<?> requireComponent(String raw) {
-        Identifier id = parseId(raw);
-        DataComponentType<?> type = BuiltInRegistries.DATA_COMPONENT_TYPE.getValue(id);
-        if (type == null) {
-            throw new RecipeJsonException("未知数据组件：" + raw);
-        }
-        return type;
-    }
 }

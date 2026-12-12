@@ -1,0 +1,36 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 1,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:raw_ember_essence",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ember_essence",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:silent_ash",
+        "count": 1
+      }
+    ]
+  }
+}

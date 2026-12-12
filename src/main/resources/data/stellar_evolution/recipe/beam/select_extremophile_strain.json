@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 23,
+  "stream_demands": [
+    {
+      "stream": "lead_ion",
+      "demand": 2.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:dried_strain",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:extremophile_strain",
+        "count": 1
+      }
+    ]
+  }
+}

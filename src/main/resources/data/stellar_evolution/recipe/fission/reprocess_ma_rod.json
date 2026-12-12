@@ -1,0 +1,48 @@
+{
+  "type": "fission",
+  "machine": "reprocessor",
+  "priority": 10,
+  "ticks": 3000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:spent_ma_rod",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zr_90",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:mo_95",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:zircaloy_tube",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:long_lived_waste",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -53,9 +53,9 @@ public final class BeamJeiPlugin implements IModPlugin {
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(IRRADIATION, BeamRecipes.forMachine(FissionMachineKind.IRRADIATION_CHAMBER));
-        registration.addRecipes(COLLISION, BeamRecipes.forMachine(FissionMachineKind.COLLIDER));
-        registration.addRecipes(ADS, BeamRecipes.forMachine(FissionMachineKind.ADS));
+        registration.addRecipes(IRRADIATION, BeamRecipes.clientForMachine(FissionMachineKind.IRRADIATION_CHAMBER));
+        registration.addRecipes(COLLISION, BeamRecipes.clientForMachine(FissionMachineKind.COLLIDER));
+        registration.addRecipes(ADS, BeamRecipes.clientForMachine(FissionMachineKind.ADS));
     }
 
     @Override
@@ -72,7 +72,7 @@ public final class BeamJeiPlugin implements IModPlugin {
     private static RecipePanelCategory<BeamRecipes.Recipe> category(
             IJeiHelpers helpers, IRecipeType<BeamRecipes.Recipe> type, FissionMachineKind kind,
             String titleKey, Supplier<? extends Item> catalyst) {
-        List<BeamRecipes.Recipe> recipes = BeamRecipes.forMachine(kind);
+        List<BeamRecipes.Recipe> recipes = BeamRecipes.clientForMachine(kind);
         int height = RecipePanelCategory.heightFor(RecipeLayouts.BEAM, recipes);
         return new RecipePanelCategory<>(helpers, type, RecipeLayouts.BEAM,
                 Component.translatable(titleKey), catalyst.get(), height);

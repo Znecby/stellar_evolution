@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 25,
+  "stream_demands": [
+    {
+      "stream": "alpha",
+      "demand": 3.0,
+      "required": 2000.0
+    }
+  ],
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nutrient_medium",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sterile_medium",
+        "amount": 1000
+      }
+    ]
+  }
+}

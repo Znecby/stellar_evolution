@@ -1,0 +1,48 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 6,
+  "ticks": 300,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 1500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:long_lived_waste",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:technetium_99",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:platinum_group",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:neodymium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:samarium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:gadolinium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:cerium_dust",
+        "count": 1
+      }
+    ]
+  }
+}

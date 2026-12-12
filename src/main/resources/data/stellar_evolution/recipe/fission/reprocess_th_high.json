@@ -1,0 +1,48 @@
+{
+  "type": "fission",
+  "machine": "reprocessor",
+  "priority": 8,
+  "ticks": 3000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:spent_fuel_th_high",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:u233",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:zircaloy_tube",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:long_lived_waste",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 1
+      }
+    ]
+  }
+}

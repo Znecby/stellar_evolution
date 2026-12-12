@@ -1,0 +1,21 @@
+{
+  "type": "cyclotron",
+  "priority": 1,
+  "input": {
+    "item": "stellar_evolution:uranium_dust",
+    "count": 1
+  },
+  "demand": 57600.0,
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:long_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

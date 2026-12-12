@@ -1,0 +1,35 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 2,
+  "ticks": 1200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:deuterium",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:zircaloy_tube",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:dd_fusion_core",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic"
+  }
+}

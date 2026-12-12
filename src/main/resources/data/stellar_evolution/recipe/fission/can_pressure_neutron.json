@@ -1,0 +1,29 @@
+{
+  "type": "fission",
+  "machine": "canning_machine",
+  "priority": 8,
+  "ticks": 1200,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:pressure_tank",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:pressure_tank",
+        "count": 1,
+        "components": {
+          "stellar_evolution:particle_type": "neutron"
+        }
+      }
+    ]
+  }
+}

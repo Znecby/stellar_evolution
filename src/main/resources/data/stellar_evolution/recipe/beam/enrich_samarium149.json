@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 8,
+  "stream_demands": [
+    {
+      "stream": "neutron",
+      "demand": 4.0,
+      "required": 4000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:samarium_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:samarium_149",
+        "count": 1
+      }
+    ]
+  }
+}

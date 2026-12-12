@@ -1,0 +1,31 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 5,
+  "ticks": 4800,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:gamma_solvent",
+        "amount": 200
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bedrock_powder",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:activated_bedrock_powder",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 4096.0
+  }
+}

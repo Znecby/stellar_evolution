@@ -1,0 +1,36 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 9,
+  "ticks": 300,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_peroxide",
+        "amount": 1500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:minor_actinides",
+        "count": 3
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:neptunium_237",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:americium_241",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:curium_244",
+        "count": 1
+      }
+    ]
+  }
+}

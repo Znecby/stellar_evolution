@@ -1,0 +1,36 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 4,
+  "ticks": 1000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:hydrogen_fluoride",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:fluorine",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:uo2_powder",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:uranium_hexafluoride",
+        "amount": 500
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  }
+}

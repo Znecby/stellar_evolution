@@ -1,0 +1,22 @@
+{
+  "type": "fission",
+  "machine": "steam_turbine_unit",
+  "priority": 0,
+  "ticks": 40,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:steam",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ]
+  }
+}

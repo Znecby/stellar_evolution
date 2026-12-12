@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 29,
+  "stream_demands": [
+    {
+      "stream": "polarized_proton",
+      "demand": 3.0,
+      "required": 3000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:amino_powder",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:chiral_intermediate",
+        "count": 1
+      }
+    ]
+  }
+}

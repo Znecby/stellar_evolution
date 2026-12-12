@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "collider",
+  "priority": 7,
+  "stream_demands": [
+    {
+      "stream": "proton",
+      "demand": 3.0,
+      "required": 3000.0
+    },
+    {
+      "stream": "lead_ion",
+      "demand": 2.0,
+      "required": 2000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {},
+  "stream_output": "muon",
+  "stream_rate": 1.2
+}

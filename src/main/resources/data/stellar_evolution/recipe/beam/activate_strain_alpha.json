@@ -1,0 +1,28 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 15,
+  "stream_demands": [
+    {
+      "stream": "alpha",
+      "demand": 3.0,
+      "required": 2000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:dried_strain",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:culture_strain",
+        "count": 4
+      }
+    ]
+  }
+}

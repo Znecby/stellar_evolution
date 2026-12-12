@@ -1,0 +1,32 @@
+{
+  "type": "beam",
+  "machine": "irradiation_chamber",
+  "priority": 4,
+  "stream_demands": [
+    {
+      "stream": "proton",
+      "demand": 4.0,
+      "required": 8000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zr_90",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -8,6 +8,8 @@ import dev.znecby.stellar_evolution.material.IntermediateItems;
 import dev.znecby.stellar_evolution.material.LeadMaterials;
 import dev.znecby.stellar_evolution.ore.MonaziteMaterials;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
+import dev.znecby.stellar_evolution.recipe.data.BeamRecipeData;
 import dev.znecby.stellar_evolution.stream.StreamType;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -79,8 +81,17 @@ public final class BeamRecipes {
 
     private static List<Recipe> cache;
 
-    /** 全部配方（JEI / 命令遍历 / 机器匹配用；<strong>表序即优先级</strong>）。 */
+    /**
+     * 全部配方（命令 / 导出遍历用；<strong>表序即优先级</strong>）。
+     * <p>优先读数据包快照；快照为空（还没加载 / 数据包缺失）时回退内置表，换源期机器不会「无配方停摆」。
+     */
     public static List<Recipe> all() {
+        List<Recipe> data = BeamRecipeData.server().all();
+        return data.isEmpty() ? codeAll() : data;
+    }
+
+    /** 内置配方表（懒加载：物品 / 流体必须在注册表可用之后才取；表序 = 优先级）。 */
+    private static List<Recipe> codeAll() {
         if (cache == null) {
             cache = check(List.of(
                     // ================= 辐照仓（单路流）
@@ -335,10 +346,21 @@ public final class BeamRecipes {
         return cache;
     }
 
-    /** 某台机器的配方（按表内顺序）。 */
+    /** 某台机器的配方（按表内顺序）；服务端机器结算用，读服务端快照。 */
     public static List<Recipe> forMachine(FissionMachineKind machine) {
+        RecipeTable<Recipe> data = BeamRecipeData.server().table(machine);
+        return data.entries().isEmpty() ? codeForMachine(machine) : data.entries();
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方；快照为空时回退内置表。 */
+    public static List<Recipe> clientForMachine(FissionMachineKind machine) {
+        RecipeTable<Recipe> data = BeamRecipeData.client().table(machine);
+        return data.entries().isEmpty() ? codeForMachine(machine) : data.entries();
+    }
+
+    private static List<Recipe> codeForMachine(FissionMachineKind machine) {
         List<Recipe> result = new ArrayList<>();
-        for (Recipe recipe : all()) {
+        for (Recipe recipe : codeAll()) {
             if (recipe.machine() == machine) {
                 result.add(recipe);
             }

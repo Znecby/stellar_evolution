@@ -1,8 +1,14 @@
 package dev.znecby.stellar_evolution.client;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.recipe.data.BeamRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.BeamRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.BioRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.BioRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.CyclotronRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.CyclotronRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.FissionRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.FissionRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeLoader;
 import net.neoforged.api.distmarker.Dist;
@@ -24,6 +30,12 @@ public final class ClientRecipeData {
                 new PetroRecipeLoader(PetroRecipeData::applyClient));
         event.addListener(StellarEvolution.id("bio_recipes"),
                 new BioRecipeLoader(BioRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("fission_recipes"),
+                new FissionRecipeLoader(FissionRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("beam_recipes"),
+                new BeamRecipeLoader(BeamRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("cyclotron_recipes"),
+                new CyclotronRecipeLoader(CyclotronRecipeData::applyClient));
     }
 
     private ClientRecipeData() {}

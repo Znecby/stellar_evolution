@@ -1,0 +1,40 @@
+{
+  "type": "fission",
+  "machine": "reprocessor",
+  "priority": 15,
+  "ticks": 3000,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:kerosene",
+        "amount": 250
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:spent_ember_fuel_rod",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:silent_ash",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:star_core_pellet",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:long_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

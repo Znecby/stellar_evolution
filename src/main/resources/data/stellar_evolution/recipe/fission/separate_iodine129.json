@@ -1,0 +1,32 @@
+{
+  "type": "fission",
+  "machine": "fission_centrifuge",
+  "priority": 7,
+  "ticks": 300,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:iodine_129",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:short_lived_waste",
+        "count": 1
+      }
+    ]
+  }
+}

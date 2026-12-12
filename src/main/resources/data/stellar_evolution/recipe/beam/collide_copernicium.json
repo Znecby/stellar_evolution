@@ -1,0 +1,33 @@
+{
+  "type": "beam",
+  "machine": "collider",
+  "priority": 4,
+  "stream_demands": [
+    {
+      "stream": "uranium_ion",
+      "demand": 4.0,
+      "required": 6000.0
+    },
+    {
+      "stream": "lead_ion",
+      "demand": 2.0,
+      "required": 3000.0
+    }
+  ],
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:livermorium_300",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copernicium_304",
+        "count": 1
+      }
+    ]
+  }
+}

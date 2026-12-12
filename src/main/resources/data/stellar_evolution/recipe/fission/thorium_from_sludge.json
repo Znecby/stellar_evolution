@@ -1,0 +1,32 @@
+{
+  "type": "fission",
+  "machine": "ore_leacher",
+  "priority": 2,
+  "ticks": 600,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:radioactive_sludge",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:thorium_powder",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:sulfur_dust",
+        "count": 1
+      }
+    ]
+  }
+}
