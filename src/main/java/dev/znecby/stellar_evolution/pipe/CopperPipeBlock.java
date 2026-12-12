@@ -16,29 +16,15 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * 铜管：纯外观的「6 面自动连接」方块，版式取自存档里的 {@code copper_pipe} 结构
@@ -65,7 +51,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 模型与方块状态见 {@code assets/stellar_evolution/blockstates/copper_pipe.json}：
  * 中心块常驻 + 6 个方向各叠一个「臂」，臂模型只有一个（-Z 方向），其余方向用 {@code y/x} 旋转复用。
  */
-public class CopperPipeBlock extends Block implements ThermalTransmitter {
+public class CopperPipeBlock extends AbstractPipeBlock implements ThermalTransmitter {
     /** 六个方向 → 连接状态属性（与其它管道共用同一份定义，见 {@link PipeParts}）。 */
     public static final Map<Direction, BooleanProperty> CONNECTIONS = PipeParts.CONNECTIONS;
 
@@ -96,15 +82,10 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
             Blocks.WAXED_COPPER_BLOCK, Blocks.WAXED_EXPOSED_COPPER, Blocks.WAXED_WEATHERED_COPPER,
             Blocks.WAXED_OXIDIZED_COPPER);
 
-    /** 4px 管身几何：单根管臂（剪刀瞄准）+ 64 个预合并形状（选择框 / 碰撞箱）。 */
-    private static final PipeParts.ShapeSet SHAPE_SET = PipeParts.shapeSet(6.0, 10.0);
-
+    /** 4px 管身几何（中心 6..10）由基类按尺寸生成。 */
     public CopperPipeBlock(Properties properties) {
-        super(properties);
-        // BooleanProperty 的隐式默认值是 true（BooleanProperty.VALUES = [true, false]，
-        // StateDefinition.any() 取每个属性的第 0 个值）。不显式登记默认态的话，
-        // 新状态的 6 个连接位与 6 个切断位都会是 true；后者会让 updateShape 的切断逻辑
-        // 每次都把连接强制关掉 —— 表现为：刚放下的管子连得上，隔壁那根却永远不接管。
+        super(properties, 6.0, 10.0);
+        // 铜管另有超载 / 闪烁两个状态：默认态要连它们一起登记
         registerDefaultState(PipeParts.allDisconnected(defaultBlockState())
                 .setValue(OVERLOADED, false).setValue(BLINKING, false));
     }
@@ -127,21 +108,9 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
         return cut != null && state.getValue(cut);
     }
 
-    /** 选择框 = 管身形状（中心块 + 已连接的管臂）。 */
-    @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
-    /** 碰撞箱与选择框一致，只按管身占位。 */
-    @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        PipeParts.addProperties(builder);
+        super.createBlockStateDefinition(builder);
         builder.add(OVERLOADED, BLINKING);
     }
 
@@ -191,40 +160,6 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
         }
         level.setBlock(pos, current.setValue(BLINKING, !current.getValue(BLINKING)), Block.UPDATE_ALL);
         level.scheduleTick(pos, current.getBlock(), BLINK_INTERVAL);
-    }
-
-    /** 放置时按「6 个邻居各自是不是可接管方块」定初始连接状态；默认态（全 false）就是一根孤立的短接头。 */
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
-        BlockState state = defaultBlockState();
-        for (Map.Entry<Direction, BooleanProperty> entry : CONNECTIONS.entrySet()) {
-            Direction direction = entry.getKey();
-            BlockPos neighborPos = context.getClickedPos().relative(direction);
-            state = state.setValue(entry.getValue(),
-                    connectsTo(context.getLevel(), context.getClickedPos(),
-                            context.getLevel().getBlockState(neighborPos), direction));
-        }
-        return state;
-    }
-
-    /**
-     * 邻居变化时只改「朝向该邻居」的那一个方向位。
-     * <p>
-     * {@code direction} 是<strong>从本方块指向邻居</strong>的方向（原版约定，与 {@code CrossCollisionBlock} 相同）。
-     * 若邻居已不可接管，则顺手清掉该端的「手动切断」标记，避免标残留导致以后放回管子却不连。
-     */
-    @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
-                                     BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState,
-                                     RandomSource random) {
-        BooleanProperty connection = CONNECTIONS.get(direction);
-        BooleanProperty cut = CUTS.get(direction);
-        if (connection == null || cut == null) {
-            return state;
-        }
-        boolean connectable = connectsTo(level, pos, neighborState, direction);
-        boolean cutValue = state.getValue(cut) && connectable;
-        return state.setValue(cut, cutValue).setValue(connection, connectable && !cutValue);
     }
 
     /**
@@ -295,7 +230,8 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
      * 组成的「热室」结构（见 {@code thermal.HotChamber}），细管贴上去不生管臂。
      * <p>要连别的方块时在这里加判断即可。
      */
-    private boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockState neighborState, Direction direction) {
+    protected boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockPos neighborPos,
+                                 BlockState neighborState, Direction direction) {
         if (neighborState.is(this)) {
             return true;
         }
@@ -312,7 +248,6 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
         }
         if (neighbor instanceof LargeMachineBlock) {
             // 大机器（生成端 / 消耗端）都可经铜管接入；接法与机械管一致：只接底排
-            BlockPos neighborPos = pipePos.relative(direction);
             return LargeMachines.pipeConnectsToMachineBottomRow(level, pipePos, neighborPos, direction);
         }
         Direction engineFacing = null;
@@ -326,66 +261,7 @@ public class CopperPipeBlock extends Block implements ThermalTransmitter {
         }
         // 单方块热压差机器（破碎机 / 基岩钻等）：方块实体实现了消耗端 / 生成端即可接管，
         // 否则会出现「热网已经通了、管臂却不长」的假连接外观。
-        BlockEntity neighborEntity = level.getBlockEntity(pipePos.relative(direction));
+        BlockEntity neighborEntity = level.getBlockEntity(neighborPos);
         return neighborEntity instanceof ThermalConsumer || neighborEntity instanceof ThermalGenerator;
-    }
-
-    /**
-     * 手持剪刀右键：切换「对准的这一端」的连接 —— 切 → 断，再右键 → 复。
-     * <p>
-     * 方向判定优先看命中的<strong>管臂</strong>（细管四周的面法线是垂直的，靠法线分不出是哪根臂）；
-     * 瞄到中心块（或已断端没有臂）时退回用命中面的法线，这样断开后点中心块的对应面即可复原。
-     * 切断会同步作用到对面的同类铜管；非剪刀一律放行。
-     */
-    @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
-                                          InteractionHand hand, BlockHitResult hitResult) {
-        if (!stack.is(Items.SHEARS)) {
-            return InteractionResult.PASS;
-        }
-        Direction direction = aimedDirection(state, pos, hitResult);
-        BooleanProperty connection = CONNECTIONS.get(direction);
-        BooleanProperty cut = CUTS.get(direction);
-        boolean cutNow = !state.getValue(cut);
-        if (cutNow && !state.getValue(connection)) {
-            // 该端既没连上、也没被切过，无从切断
-            return InteractionResult.PASS;
-        }
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockPos neighborPos = pos.relative(direction);
-        BlockState neighborState = level.getBlockState(neighborPos);
-        level.setBlock(pos, state
-                .setValue(cut, cutNow)
-                .setValue(connection, !cutNow && connectsTo(level, pos, neighborState, direction)), Block.UPDATE_ALL);
-        cutNeighbor(level, neighborPos, neighborState, direction.getOpposite(), cutNow);
-        level.playSound(null, pos, SoundEvents.SHEARS_SNIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-        return InteractionResult.SUCCESS;
-    }
-
-    /** 对面若是同类铜管，同步切换它这一端，避免单边断开后管臂插进对方的格子里。 */
-    private static void cutNeighbor(Level level, BlockPos neighborPos, BlockState neighborState, Direction direction,
-                                    boolean cutNow) {
-        if (!(neighborState.getBlock() instanceof CopperPipeBlock neighborPipe)) {
-            return;
-        }
-        boolean connectable = neighborPipe.connectsTo(level, neighborPos,
-                level.getBlockState(neighborPos.relative(direction)), direction);
-        level.setBlock(neighborPos, neighborState
-                .setValue(CUTS.get(direction), cutNow)
-                .setValue(CONNECTIONS.get(direction), !cutNow && connectable), Block.UPDATE_ALL);
-    }
-
-    /** 判定玩家「对准的那一端」：命中管臂用该臂方向，否则退回命中面法线。 */
-    private static Direction aimedDirection(BlockState state, BlockPos pos, BlockHitResult hitResult) {
-        Vec3 local = hitResult.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        for (int i = 0; i < PipeParts.DIRECTIONS.length; i++) {
-            if (state.getValue(CONNECTIONS.get(PipeParts.DIRECTIONS[i]))
-                    && SHAPE_SET.arms()[i].bounds().inflate(0.01).contains(local)) {
-                return PipeParts.DIRECTIONS[i];
-            }
-        }
-        return hitResult.getDirection();
     }
 }

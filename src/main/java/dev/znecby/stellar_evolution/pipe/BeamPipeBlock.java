@@ -32,9 +32,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * <strong>束流管</strong>：<b>粒子流网络的载体</b> —— 外形与压力管完全同口径（6×6 实心，
@@ -52,7 +49,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  *       粒子流数据由 {@code stream.StreamNetwork} 沿束流管做连通聚合。</li>
  * </ul>
  */
-public class BeamPipeBlock extends Block {
+public class BeamPipeBlock extends AbstractPipeBlock {
     /** {@code stream} 属性的「空管」值：还没接到任何流，显示原版安山岩中心。 */
     public static final int EMPTY = StreamType.values().length;
     /** 粒子流类型（存 {@link StreamType#ordinal()}；{@link #EMPTY} = 空管）。 */
@@ -67,11 +64,9 @@ public class BeamPipeBlock extends Block {
     /** 换流类型时最多扫多少根管子（防止误操作扫到巨型管网卡顿）。 */
     private static final int MAX_NETWORK_SCAN = 1_024;
 
-    /** 6px 管身几何：单根管臂（剪刀瞄准）+ 64 个预合并形状（选择框 / 碰撞箱）。 */
-    private static final PipeParts.ShapeSet SHAPE_SET = PipeParts.shapeSet(5.0, 11.0);
-
+    /** 6px 管身几何（中心 5..11）由基类按尺寸生成。 */
     public BeamPipeBlock(Properties properties) {
-        super(properties);
+        super(properties, 5.0, 11.0);
         // 默认「未切断」：同类型 / 同为空的相邻管自动连成一段；类型不同时才必须用剪刀处理
         registerDefaultState(PipeParts.allDisconnected(defaultBlockState().setValue(STREAM, EMPTY)));
     }
@@ -82,19 +77,9 @@ public class BeamPipeBlock extends Block {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
-    @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
-    @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
         builder.add(STREAM);
-        PipeParts.addProperties(builder);
     }
 
     /** 新放的管子一律是<strong>空管 + 全部断开</strong>：类型只在用剪刀接上时继承。 */
@@ -114,16 +99,25 @@ public class BeamPipeBlock extends Block {
             return state;
         }
         boolean connectable = !state.getValue(cut)
-                && connectsTo(level, pos, neighborPos, state.getValue(STREAM), direction);
+                && connectsToStream(level, pos, neighborPos, state.getValue(STREAM), direction);
         return state.setValue(connection, connectable);
+    }
+
+    /** 基类回调（本管的放置 / 更新 / 剪刀交互都自己覆盖了，这里只按当前管身的流类型转调）。 */
+    @Override
+    protected boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockPos neighborPos,
+                                 BlockState neighborState, Direction direction) {
+        BlockState pipeState = level.getBlockState(pipePos);
+        return pipeState.getBlock() instanceof BeamPipeBlock
+                && connectsToStream(level, pipePos, neighborPos, pipeState.getValue(STREAM), direction);
     }
 
     /**
      * 互连规则（只有<strong>未被切断</strong>的端才会连）：同类型束流管，或<strong>接受该类型</strong>的束流节点。
      * <p>束流不是流体：机器<strong>侧面任意一层</strong>都能接（2×2×2 共两层），底面从正下方接上来，顶面不接。
      */
-    private static boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockPos neighborPos, int streamOrdinal,
-                                      Direction direction) {
+    private static boolean connectsToStream(BlockGetter level, BlockPos pipePos, BlockPos neighborPos, int streamOrdinal,
+                                            Direction direction) {
         BlockState neighbor = level.getBlockState(neighborPos);
         if (neighbor.getBlock() instanceof BeamPipeBlock) {
             return neighbor.getValue(STREAM) == streamOrdinal
@@ -209,7 +203,7 @@ public class BeamPipeBlock extends Block {
         if (!(state.getBlock() instanceof BeamPipeBlock)) {
             return;
         }
-        boolean connectable = linked && connectsTo(level, pos, pos.relative(direction),
+        boolean connectable = linked && connectsToStream(level, pos, pos.relative(direction),
                 state.getValue(STREAM), direction);
         level.setBlock(pos, state
                 .setValue(CUTS.get(direction), !linked)
@@ -389,16 +383,5 @@ public class BeamPipeBlock extends Block {
                 level.setBlock(pos, state.setValue(STREAM, next), Block.UPDATE_ALL);
             }
         }
-    }
-
-    private static Direction aimedDirection(BlockState state, BlockPos pos, BlockHitResult hitResult) {
-        Vec3 local = hitResult.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        for (int i = 0; i < PipeParts.DIRECTIONS.length; i++) {
-            if (state.getValue(CONNECTIONS.get(PipeParts.DIRECTIONS[i]))
-                    && SHAPE_SET.arms()[i].bounds().inflate(0.01).contains(local)) {
-                return PipeParts.DIRECTIONS[i];
-            }
-        }
-        return hitResult.getDirection();
     }
 }

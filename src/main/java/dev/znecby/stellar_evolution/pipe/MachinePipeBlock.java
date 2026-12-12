@@ -10,27 +10,12 @@ import dev.znecby.stellar_evolution.thermal.HotChamber;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.sounds.SoundEvents;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * <strong>机械管</strong>：大机器<b>物流网络</b>专用的管子 —— 外形与互连手感照铜管（{@link CopperPipeBlock}），
@@ -53,21 +38,16 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * 模型见 {@code assets/stellar_evolution/blockstates/machine_pipe.json}：中心空腔框常驻 + 6 个方向各叠一个管臂
  * （臂模型只画 -Z 方向，其余方向用 {@code y/x} 旋转复用）。
  */
-public class MachinePipeBlock extends Block {
+public class MachinePipeBlock extends AbstractPipeBlock {
     /** 六个方向 → 连接状态属性（与其它管道共用同一份定义，见 {@link PipeParts}）。 */
     public static final Map<Direction, BooleanProperty> CONNECTIONS = PipeParts.CONNECTIONS;
 
     /** 六个方向 → 「该端被手动切断」属性。为 true 时强制该方向不连接（剪刀右键切换）。 */
     public static final Map<Direction, BooleanProperty> CUTS = PipeParts.CUTS;
 
-    /** 6px 管身几何：单根管臂（剪刀瞄准）+ 64 个预合并形状（选择框 / 碰撞箱）。 */
-    private static final PipeParts.ShapeSet SHAPE_SET = PipeParts.shapeSet(5.0, 11.0);
-
+    /** 6px 管身几何（中心 5..11）由基类按尺寸生成。 */
     public MachinePipeBlock(Properties properties) {
-        super(properties);
-        // BooleanProperty 的隐式默认值是 true（VALUES = [true, false]）—— 不显式登记默认态的话，
-        // 6 个连接位与 6 个切断位都会是 true，后者会让 updateShape 每次都把连接强制关掉。
-        registerDefaultState(PipeParts.allDisconnected(defaultBlockState()));
+        super(properties, 5.0, 11.0);
     }
 
     @Override
@@ -75,40 +55,14 @@ public class MachinePipeBlock extends Block {
         return simpleCodec(MachinePipeBlock::new);
     }
 
-    /** 选择框 = 管身形状（中心框 + 已连接的管臂）。 */
+    /** 放置前先按「六面是否碰到多台机器」定夺，其余交给基类逐面判定。 */
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
-    /** 碰撞箱与选择框一致，只按管身占位（空心只在模型上体现）。 */
-    @Override
-    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE_SET.shapes()[PipeParts.mask(state)];
-    }
-
-    @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        PipeParts.addProperties(builder);
-    }
-
-    /** 放置时按「6 个邻居各自是不是可接管方块」定初始连接状态；默认态（全 false）就是一根孤立的短接头。 */
-    @Override
-    public BlockState getStateForPlacement(BlockPlaceContext context) {
+    protected BlockState placementState(BlockPlaceContext context) {
         // 一台机器一张物流网络：这个位置六面能碰到两台不同的机器时，直接放成孤立短接头，
         // 不允许把两台机器的管系接起来（旧存档里已经连在一起的由 LargeMachines 的归属分区兜底）。
-        if (LargeMachines.nearbyMachineOrigins(context.getLevel(), context.getClickedPos()).size() > 1) {
-            return defaultBlockState();
-        }
-        BlockState state = defaultBlockState();
-        for (Map.Entry<Direction, BooleanProperty> entry : CONNECTIONS.entrySet()) {
-            Direction direction = entry.getKey();
-            BlockPos neighborPos = context.getClickedPos().relative(direction);
-            state = state.setValue(entry.getValue(),
-                    connectsTo(context.getLevel(), context.getClickedPos(),
-                            context.getLevel().getBlockState(neighborPos), direction));
-        }
-        return state;
+        return LargeMachines.nearbyMachineOrigins(context.getLevel(), context.getClickedPos()).size() > 1
+                ? defaultBlockState()
+                : null;
     }
 
     /**
@@ -148,25 +102,6 @@ public class MachinePipeBlock extends Block {
     }
 
     /**
-     * 邻居变化时只改「朝向该邻居」的那一个方向位。
-     * <p>{@code direction} 是<strong>从本方块指向邻居</strong>的方向（原版约定）。若邻居已不可接管，
-     * 则顺手清掉该端的「手动切断」标记，避免标残留导致以后放回管子却不连。
-     */
-    @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
-                                     BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState,
-                                     RandomSource random) {
-        BooleanProperty connection = CONNECTIONS.get(direction);
-        BooleanProperty cut = CUTS.get(direction);
-        if (connection == null || cut == null) {
-            return state;
-        }
-        boolean connectable = connectsTo(level, pos, neighborState, direction);
-        boolean cutValue = state.getValue(cut) && connectable;
-        return state.setValue(cut, cutValue).setValue(connection, connectable && !cutValue);
-    }
-
-    /**
      * 互连规则（机械管 = 纯物流管）：
      * <ul>
      *   <li><strong>同类机械管</strong>：永远互连（<b>不与普通铜管对接</b> —— 两者是两套管子）；</li>
@@ -177,17 +112,19 @@ public class MachinePipeBlock extends Block {
      *   <li>其余一律不接（铜块 / 热力引擎 / 燃烧引擎 / 创造差压 / 普通铜管 都不是本管的对接面）。</li>
      * </ul>
      */
-    private boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockState neighborState, Direction direction) {
+    @Override
+    protected boolean connectsTo(BlockGetter level, BlockPos pipePos, BlockPos neighborPos,
+                                 BlockState neighborState, Direction direction) {
         if (neighborState.getBlock() instanceof MachinePipeBlock) {
             // 管-管：两边若已分别归属不同机器，就不连；这样新放置/邻居更新都会在归属边界自动断开。
             BlockPos myOwner = LargeMachines.pipeOwner(level, pipePos);
-            BlockPos theirOwner = LargeMachines.pipeOwner(level, pipePos.relative(direction));
+            BlockPos theirOwner = LargeMachines.pipeOwner(level, neighborPos);
             return myOwner == null || theirOwner == null || myOwner.equals(theirOwner);
         }
         Block neighbor = neighborState.getBlock();
         if (neighborState.is(CopperHeat.COPPER_CHESTS)) {
             // 物品容器：任意面都能接管 —— 但「热室」（底部垫铜块的热压差结构）不接机械管
-            return HotChamber.stateAt(level, pipePos.relative(direction)) == HotChamber.State.NONE;
+            return HotChamber.stateAt(level, neighborPos) == HotChamber.State.NONE;
         }
         if (neighbor instanceof TankBlock) {
             // 储罐：任意面都可接管（与铜箱子同口径），不再限制上下
@@ -202,18 +139,17 @@ public class MachinePipeBlock extends Block {
         if (neighbor instanceof dev.znecby.stellar_evolution.hatch.HatchBlock) {
             // 机械物流仓：只有正面（铜块覆盖层那一面）能接机械管；且必须已被多方块控制器认领
             Direction facing = neighborState.getValue(dev.znecby.stellar_evolution.hatch.HatchBlock.FACING);
-            BlockPos hatchPos = pipePos.relative(direction);
-            return facing == direction.getOpposite() && LargeMachines.originOf(level, hatchPos) != null;
+            return facing == direction.getOpposite() && LargeMachines.originOf(level, neighborPos) != null;
         }
         if (neighbor instanceof LargeMachineBlock) {
             // 机器-管：若这根管已归属另一台机器，禁止再接第二台。
-            BlockPos candidate = LargeMachines.originOf(level, pipePos.relative(direction));
+            BlockPos candidate = LargeMachines.originOf(level, neighborPos);
             BlockPos owner = LargeMachines.pipeOwner(level, pipePos);
             if (owner != null && candidate != null && !owner.equals(candidate)) {
                 return false;
             }
             // 所有大机器（生化 / 石化 / 裂变……）共用同一套「底排接管」规则
-            return connectsToMachineBottomRow(level, pipePos, pipePos.relative(direction), direction);
+            return connectsToMachineBottomRow(level, pipePos, neighborPos, direction);
         }
         return false;
     }
@@ -227,61 +163,5 @@ public class MachinePipeBlock extends Block {
     private static boolean connectsToMachineBottomRow(BlockGetter level, BlockPos pipePos,
                                                        BlockPos neighborPos, Direction direction) {
         return LargeMachines.pipeConnectsToMachineBottomRow(level, pipePos, neighborPos, direction);
-    }
-
-    /**
-     * 手持剪刀右键：切换「对准的这一端」的连接 —— 切 → 断，再右键 → 复。
-     * <p>方向判定优先看命中的<strong>管臂</strong>（细管四周的面法线是垂直的，靠法线分不出是哪根臂）；
-     * 瞄到中心块（或已断端没有臂）时退回用命中面的法线。切断会同步作用到对面的同类机械管；非剪刀一律放行。
-     */
-    @Override
-    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player,
-                                          InteractionHand hand, BlockHitResult hitResult) {
-        if (!stack.is(Items.SHEARS)) {
-            return InteractionResult.PASS;
-        }
-        Direction direction = aimedDirection(state, pos, hitResult);
-        BooleanProperty connection = CONNECTIONS.get(direction);
-        BooleanProperty cut = CUTS.get(direction);
-        boolean cutNow = !state.getValue(cut);
-        if (cutNow && !state.getValue(connection)) {
-            return InteractionResult.PASS;   // 该端既没连上、也没被切过，无从切断
-        }
-        if (level.isClientSide()) {
-            return InteractionResult.SUCCESS;
-        }
-        BlockPos neighborPos = pos.relative(direction);
-        BlockState neighborState = level.getBlockState(neighborPos);
-        level.setBlock(pos, state
-                .setValue(cut, cutNow)
-                .setValue(connection, !cutNow && connectsTo(level, pos, neighborState, direction)), Block.UPDATE_ALL);
-        cutNeighbor(level, neighborPos, neighborState, direction.getOpposite(), cutNow);
-        level.playSound(null, pos, SoundEvents.SHEARS_SNIP, SoundSource.BLOCKS, 1.0F, 1.0F);
-        return InteractionResult.SUCCESS;
-    }
-
-    /** 对面若是同类机械管，同步切换它这一端，避免单边断开后管臂插进对方的格子里。 */
-    private static void cutNeighbor(Level level, BlockPos neighborPos, BlockState neighborState, Direction direction,
-                                    boolean cutNow) {
-        if (!(neighborState.getBlock() instanceof MachinePipeBlock neighborPipe)) {
-            return;
-        }
-        boolean connectable = neighborPipe.connectsTo(level, neighborPos,
-                level.getBlockState(neighborPos.relative(direction)), direction);
-        level.setBlock(neighborPos, neighborState
-                .setValue(CUTS.get(direction), cutNow)
-                .setValue(CONNECTIONS.get(direction), !cutNow && connectable), Block.UPDATE_ALL);
-    }
-
-    /** 判定玩家「对准的那一端」：命中管臂用该臂方向，否则退回命中面法线。 */
-    private static Direction aimedDirection(BlockState state, BlockPos pos, BlockHitResult hitResult) {
-        Vec3 local = hitResult.getLocation().subtract(pos.getX(), pos.getY(), pos.getZ());
-        for (int i = 0; i < PipeParts.DIRECTIONS.length; i++) {
-            if (state.getValue(CONNECTIONS.get(PipeParts.DIRECTIONS[i]))
-                    && SHAPE_SET.arms()[i].bounds().inflate(0.01).contains(local)) {
-                return PipeParts.DIRECTIONS[i];
-            }
-        }
-        return hitResult.getDirection();
     }
 }
