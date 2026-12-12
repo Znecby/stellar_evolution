@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 66,
+  "input": {
+    "item": "minecraft:emerald_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:emerald_dust",
+    "count": 2
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "hot_chamber",
+  "priority": 40,
+  "duration": 350,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_rod",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:steel_gear",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:drill_bit",
+        "count": 1
+      }
+    ]
+  }
+}

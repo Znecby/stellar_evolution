@@ -1,7 +1,8 @@
 package dev.znecby.stellar_evolution.bio;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -29,7 +30,7 @@ public final class BiomassSources {
     public static final int HAY_BLOCK_BIOMASS = 24;
 
     /** 每 1 个来源物品粉碎出多少生物质（只列「不止 1」的；其余来源一律 1）。 */
-    private static final Map<Item, Integer> YIELDS = new HashMap<>();
+    private static final Map<Item, Integer> YIELDS = new LinkedHashMap<>();
 
     static {
         YIELDS.put(Items.WHEAT, 2);
@@ -53,6 +54,11 @@ public final class BiomassSources {
      */
     public static int biomassPerItem(Item item) {
         return YIELDS.getOrDefault(item, 1);
+    }
+
+    /** 单件产量 &gt; 1 的作物映射（只读，导出 / JEI 用；顺序 = 登记顺序）。 */
+    public static Map<Item, Integer> yields() {
+        return Collections.unmodifiableMap(YIELDS);
     }
 
     private BiomassSources() {}

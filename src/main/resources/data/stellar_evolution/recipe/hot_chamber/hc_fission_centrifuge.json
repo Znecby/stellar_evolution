@@ -1,0 +1,38 @@
+{
+  "type": "hot_chamber",
+  "priority": 48,
+  "duration": 1100,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:centrifuge_rotor",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rare_earth_alloy_rod",
+        "count": 12
+      },
+      {
+        "item": "stellar_evolution:servo",
+        "count": 8
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:fission_centrifuge",
+        "count": 1
+      }
+    ]
+  }
+}

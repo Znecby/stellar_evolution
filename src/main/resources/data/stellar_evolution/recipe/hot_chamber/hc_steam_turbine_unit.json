@@ -1,0 +1,50 @@
+{
+  "type": "hot_chamber",
+  "priority": 52,
+  "duration": 1600,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:turbine_blade",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:steam_valve_manifold",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rugged_stainless_steel_welding_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:nickel_superalloy_gear",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:flux_coil",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:high_frequency_coil",
+        "count": 6
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steam_turbine_unit",
+        "count": 1
+      }
+    ]
+  }
+}

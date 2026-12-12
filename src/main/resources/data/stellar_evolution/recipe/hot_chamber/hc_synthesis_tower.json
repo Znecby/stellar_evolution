@@ -1,0 +1,41 @@
+{
+  "type": "hot_chamber",
+  "priority": 32,
+  "duration": 1200,
+  "pressure": 2,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rugged_stainless_steel_welding_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:pcb",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:high_frequency_coil",
+        "count": 8
+      }
+    ],
+    "tags": [
+      {
+        "tag": "stellar_evolution:plastic/t2",
+        "count": 4,
+        "item": "stellar_evolution:silicone_rubber"
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:synthesis_tower",
+        "count": 1
+      }
+    ]
+  }
+}

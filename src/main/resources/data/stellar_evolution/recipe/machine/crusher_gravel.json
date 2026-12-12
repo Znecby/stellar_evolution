@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 90,
+  "input": {
+    "item": "minecraft:gravel",
+    "count": 1
+  },
+  "output": {
+    "item": "minecraft:sand",
+    "count": 1
+  }
+}

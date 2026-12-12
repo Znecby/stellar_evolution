@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 6,
+  "input": {
+    "item": "minecraft:beetroot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:biomass",
+    "count": 2
+  }
+}

@@ -24,6 +24,12 @@ public final class RecipeDataEvents {
                 new BeamRecipeLoader(BeamRecipeData::applyServer));
         event.addListener(StellarEvolution.id("cyclotron_recipes"),
                 new CyclotronRecipeLoader(CyclotronRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("welding_recipes"),
+                new WeldingRecipeLoader(WeldingRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("hot_chamber_recipes"),
+                new HotChamberRecipeLoader(HotChamberRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("machine_recipes"),
+                new MachineRecipeLoader(MachineRecipeData::applyServer));
     }
 
     private RecipeDataEvents() {}

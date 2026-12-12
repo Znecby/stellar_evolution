@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 34,
+  "input": {
+    "item": "stellar_evolution:moon_glow_titanium_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:glow_titanium_crystal",
+    "count": 3
+  }
+}

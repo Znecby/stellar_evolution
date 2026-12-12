@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 3,
+  "input": {
+    "item": "minecraft:kelp",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:biomass",
+    "count": 2
+  }
+}

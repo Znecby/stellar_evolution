@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 96,
+  "duration": 500,
+  "pressure": 10,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:rugged_support_machine_casing",
+        "count": 1
+      }
+    ]
+  }
+}

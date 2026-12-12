@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 15,
+  "input": {
+    "tag": "minecraft:logs",
+    "item": "minecraft:oak_log",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:lignocellulose",
+    "count": 4
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 71,
+  "duration": 1200,
+  "pressure": 6,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:exotic_matter",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:superheavy_reflector_rod",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:exotic_reflector_rod",
+        "count": 1
+      }
+    ]
+  }
+}

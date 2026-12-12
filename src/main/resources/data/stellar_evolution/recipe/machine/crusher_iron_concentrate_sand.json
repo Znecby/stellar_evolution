@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 75,
+  "input": {
+    "item": "stellar_evolution:iron_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:iron_dust",
+    "count": 1
+  }
+}

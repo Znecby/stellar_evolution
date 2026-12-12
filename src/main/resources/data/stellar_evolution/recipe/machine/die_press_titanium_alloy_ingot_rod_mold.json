@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 23,
+  "input": {
+    "item": "stellar_evolution:titanium_alloy_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:rod_mold",
+  "output": {
+    "item": "stellar_evolution:titanium_alloy_rod",
+    "count": 2
+  }
+}

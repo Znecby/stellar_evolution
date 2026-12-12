@@ -1,0 +1,54 @@
+{
+  "type": "hot_chamber",
+  "priority": 62,
+  "duration": 800,
+  "pressure": 5,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:livermorium_300",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rare_earth_magnet",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:stainless_steel_rod",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:nickel_superalloy_wire",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:high_speed_steel_gear",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:titanium_alloy_wire",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:copper_wire",
+        "count": 8
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:accelerator_ring",
+        "count": 1
+      }
+    ]
+  }
+}

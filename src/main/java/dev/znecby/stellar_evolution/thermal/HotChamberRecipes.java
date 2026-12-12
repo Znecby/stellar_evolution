@@ -41,6 +41,7 @@ import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.petro.PetroMachineBlocks;
 import dev.znecby.stellar_evolution.petro.PlasticTags;
 import dev.znecby.stellar_evolution.pipe.PipeBlocks;
+import dev.znecby.stellar_evolution.recipe.data.HotChamberRecipeData;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.welding.WeldingMaterials;
 import java.util.ArrayList;
@@ -110,8 +111,23 @@ public final class HotChamberRecipes {
 
     private static List<HotChamberRecipe> cache;
 
-    /** 全部配方（懒加载：{@code ItemStack} 必须在注册表可用之后才构造）。 */
+    /**
+     * 全部配方（服务端机器 / 命令用）。
+     * <p>优先读数据包快照；快照为空（还没加载 / 数据包缺失）时回退内置表，换源期机器不会「无配方停摆」。
+     */
     public static List<HotChamberRecipe> all() {
+        List<HotChamberRecipe> data = HotChamberRecipeData.server().all();
+        return data.isEmpty() ? codeAll() : data;
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方；快照为空时回退内置表。 */
+    public static List<HotChamberRecipe> clientAll() {
+        List<HotChamberRecipe> data = HotChamberRecipeData.client().all();
+        return data.isEmpty() ? codeAll() : data;
+    }
+
+    /** 内置配方表（懒加载：{@code ItemStack} 必须在注册表可用之后才构造）。 */
+    private static List<HotChamberRecipe> codeAll() {
         if (cache == null) {
             cache = List.of(
                     // ---------------- ① 钢锭：铁锭渗碳（钢系的源头；钢板 / 钢杆 / 齿轮见切石机 + 工作台配方）

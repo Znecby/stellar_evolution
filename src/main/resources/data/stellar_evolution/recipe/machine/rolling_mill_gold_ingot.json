@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 1,
+  "input": {
+    "item": "minecraft:gold_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:gold_wire",
+    "count": 8
+  }
+}

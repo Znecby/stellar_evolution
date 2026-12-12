@@ -1,0 +1,30 @@
+{
+  "type": "hot_chamber",
+  "priority": 64,
+  "duration": 400,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:strontium_90",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:isotope_generator",
+        "count": 1
+      }
+    ]
+  }
+}

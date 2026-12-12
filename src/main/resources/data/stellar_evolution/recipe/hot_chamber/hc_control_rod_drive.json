@@ -1,0 +1,38 @@
+{
+  "type": "hot_chamber",
+  "priority": 18,
+  "duration": 800,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:boron_carbide_rod",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:servo",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:control_module",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:high_speed_steel_gear",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:control_rod_drive",
+        "count": 1
+      }
+    ]
+  }
+}

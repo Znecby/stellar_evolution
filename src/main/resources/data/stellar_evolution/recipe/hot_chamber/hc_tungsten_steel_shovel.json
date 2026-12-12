@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 5,
+  "duration": 400,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_shovel",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_ingot",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_steel_shovel",
+        "count": 1
+      }
+    ]
+  }
+}

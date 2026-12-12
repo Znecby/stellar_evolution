@@ -1,0 +1,38 @@
+{
+  "type": "hot_chamber",
+  "priority": 29,
+  "duration": 850,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:high_speed_steel_plate",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:rare_earth_alloy_ingot",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:control_module",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:pcb",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:reformer",
+        "count": 1
+      }
+    ]
+  }
+}

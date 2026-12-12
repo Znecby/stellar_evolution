@@ -1,0 +1,22 @@
+{
+  "type": "hot_chamber",
+  "priority": 16,
+  "duration": 300,
+  "pressure": 1,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:quartz_glass",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tempered_glass",
+        "count": 2
+      }
+    ]
+  }
+}

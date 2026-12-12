@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 54,
+  "input": {
+    "item": "minecraft:diamond",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:diamond_dust",
+    "count": 1
+  }
+}

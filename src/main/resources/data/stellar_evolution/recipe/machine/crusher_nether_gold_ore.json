@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 58,
+  "input": {
+    "item": "minecraft:nether_gold_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:gold_dust",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 74,
+  "input": {
+    "item": "stellar_evolution:sulfur_crystal",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:sulfur_dust",
+    "count": 3
+  }
+}

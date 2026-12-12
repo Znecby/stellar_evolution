@@ -21,8 +21,11 @@ import dev.znecby.stellar_evolution.ore.OreMaterials;
 import dev.znecby.stellar_evolution.ore.SulfurBlocks;
 import dev.znecby.stellar_evolution.ore.TitaniumMaterials;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
+import dev.znecby.stellar_evolution.recipe.data.MachineRecipeData;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -71,6 +74,8 @@ public final class MachineRecipes {
     private static List<PressEntry> press;
     /** 轧线表（锭 → 线）。 */
     private static Map<Item, Entry> roll;
+    /** 内置表按机种切成的「有效匹配顺序」行表（懒构造；标签规则在前、精确物品在后）。 */
+    private static final Map<MachineKind, List<MachineRecipe>> CODE_ROWS = new EnumMap<>(MachineKind.class);
 
     /** 三张表一起懒加载：ItemStack 必须等注册表可用之后再构造。 */
     private static void init() {
@@ -171,7 +176,7 @@ public final class MachineRecipes {
         put(crushTable, Items.STONE, Items.COBBLESTONE, 1);
         put(crushTable, Items.COBBLESTONE, Items.GRAVEL, 1);
         put(crushTable, Items.GRAVEL, Items.SAND, 1);
-        crush = Map.copyOf(crushTable);
+        crush = Collections.unmodifiableMap(crushTable);
 
         List<PressEntry> pressTable = new ArrayList<>();
         // ---- 板模具：锭 → 板 ×1 ----
@@ -219,7 +224,7 @@ public final class MachineRecipes {
         for (AlloyMaterials.Alloy alloy : AlloyMaterials.ALL) {
             put(rollTable, alloy.ingot.get(), alloy.wire.get(), 8);
         }
-        roll = Map.copyOf(rollTable);
+        roll = Collections.unmodifiableMap(rollTable);
     }
 
     private static void put(Map<Item, Entry> table, Item input, Item output, int count) {
@@ -240,77 +245,113 @@ public final class MachineRecipes {
     /**
      * 按「机种 + 输入物品 + 当前模具」查一条配方；查不到返回 {@code null}。
      * <p>压模机必须装对应模具（板 / 杆 / 齿轮），其它机种忽略模具。
+     * <p>数据包快照优先（空则回退内置表）；行按 priority 顺序扫，先命中先算。
      */
     @Nullable
     public static Entry find(MachineKind kind, ItemStack input, ItemStack mold) {
         if (input.isEmpty()) {
             return null;
         }
-        init();
-        if (kind == MachineKind.DIE_PRESS) {
-            for (PressEntry entry : press) {
-                if (entry.input() == input.getItem() && !mold.isEmpty() && mold.is(entry.mold())) {
-                    return new Entry(entry.output().copy(), entry.inputCount());
+        for (MachineRecipe row : activeRows(kind)) {
+            if (row.inputTag() != null) {
+                if (!input.is(row.inputTag())) {
+                    continue;
                 }
+            } else if (!input.is(row.input().getItem())) {
+                continue;
             }
-            return null;
+            if (kind == MachineKind.DIE_PRESS && (mold.isEmpty() || !mold.is(row.mold().getItem()))) {
+                continue;
+            }
+            return new Entry(row.output().copy(), row.input().getCount());
         }
-        // 植物类 → 生物质（不同作物产量不同；小麦块单独按 24 计）
-        if (kind == MachineKind.CRUSHER) {
-            if (input.is(Items.HAY_BLOCK)) {
-                return new Entry(new ItemStack(BioMaterials.BIOMASS.get(), BiomassSources.HAY_BLOCK_BIOMASS), 1);
-            }
-            if (input.is(BiomassSources.SOURCES)) {
-                return new Entry(new ItemStack(BioMaterials.BIOMASS.get(), BiomassSources.biomassPerItem(input.getItem())), 1);
-            }
-            // 任意原木 → 木质纤维 ×4（走原版 logs 物品标签，含其它模组的原木）
-            if (input.is(ItemTags.LOGS)) {
-                return new Entry(new ItemStack(BioMaterials.LIGNOCELLULOSE.get(), 4), 1);
-            }
-        }
-        Entry entry = tableFor(kind).get(input.getItem());
-        return entry == null ? null : new Entry(entry.output().copy(), entry.inputCount());
+        return null;
     }
 
-    /** 某机种的全部配方（<strong>JEI 摆表</strong>用；顺序 = 登记顺序，输入 / 产物都是副本，随便改）。 */
-    public static List<MachineRecipe> samplesFor(MachineKind kind) {
-        init();
+    /** 全部配方行（导出 / 诊断用；按机种枚举顺序，机内 = 有效匹配顺序）。 */
+    public static List<MachineRecipe> allRows() {
         List<MachineRecipe> list = new ArrayList<>();
-        if (kind == MachineKind.DIE_PRESS) {
-            for (PressEntry entry : press) {
-                list.add(new MachineRecipe(new ItemStack(entry.input(), entry.inputCount()),
-                        entry.output().copy(), new ItemStack(entry.mold())));
-            }
-            return list;
+        for (MachineKind kind : MachineKind.values()) {
+            list.addAll(activeRows(kind));
         }
-        for (Map.Entry<Item, Entry> entry : tableFor(kind).entrySet()) {
-            list.add(new MachineRecipe(new ItemStack(entry.getKey(), entry.getValue().inputCount()),
-                    entry.getValue().output().copy(), ItemStack.EMPTY));
-        }
-        // 原木 / 作物按标签合并成一条配方，JEI 槽内轮换显示全部成员
-        if (kind == MachineKind.CRUSHER) {
-            list.add(new MachineRecipe(new ItemStack(Items.OAK_LOG),
-                    new ItemStack(BioMaterials.LIGNOCELLULOSE.get(), 4), ItemStack.EMPTY,
-                    ItemTags.LOGS, null));
-            list.add(new MachineRecipe(new ItemStack(Items.WHEAT),
-                    new ItemStack(BioMaterials.BIOMASS.get(), 2), ItemStack.EMPTY,
-                    BiomassSources.SOURCES,
-                    Component.translatable("stellar_evolution.jei.machine.biomass_variable")));
-            list.add(new MachineRecipe(new ItemStack(Items.HAY_BLOCK),
-                    new ItemStack(BioMaterials.BIOMASS.get(), BiomassSources.HAY_BLOCK_BIOMASS)));
-        }
-        return list;
+        return List.copyOf(list);
     }
 
-    /** 机种 → 配方表。 */
-    private static Map<Item, Entry> tableFor(MachineKind kind) {
-        return switch (kind) {
-            case CRUSHER -> crush;
-            case DIE_PRESS -> Map.of();   // 压模走 List<PressEntry>，见 find / samplesFor
-            case ROLLING_MILL -> roll;
+    /** 某机种的全部配方（服务端 JEI / 命令用；数据包快照优先，空则内置）。 */
+    public static List<MachineRecipe> samplesFor(MachineKind kind) {
+        return activeRows(kind);
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方。 */
+    public static List<MachineRecipe> clientSamplesFor(MachineKind kind) {
+        List<MachineRecipe> data = MachineRecipeData.client().rows(kind);
+        return data.isEmpty() ? codeRows(kind) : data;
+    }
+
+    private static List<MachineRecipe> activeRows(MachineKind kind) {
+        List<MachineRecipe> data = MachineRecipeData.server().rows(kind);
+        return data.isEmpty() ? codeRows(kind) : data;
+    }
+
+    /** 内置表按机种切行（懒构造；表序 = 有效匹配顺序）。 */
+    private static List<MachineRecipe> codeRows(MachineKind kind) {
+        List<MachineRecipe> cached = CODE_ROWS.get(kind);
+        if (cached != null) {
+            return cached;
+        }
+        init();
+        List<MachineRecipe> rows = switch (kind) {
+            case CRUSHER -> crusherRows();
+            case DIE_PRESS -> pressRows();
+            case ROLLING_MILL -> mapRows(roll);
             // 钢炉走原版熔炼配方（见 MachineBlockEntity#matchFor），没有内置表
-            case STEEL_FURNACE -> Map.of();
+            case STEEL_FURNACE -> List.of();
         };
+        CODE_ROWS.put(kind, rows);
+        return rows;
+    }
+
+    /**
+     * 粉碎机的内置行：小麦块 → 作物（单件产量表）→ 生物质标签 → 原木标签 → 精确物品。
+     * <p>顺序刻意与旧版 {@code find} 的分支顺序一致：标签规则先于精确物品，产量表先于标签默认 1。
+     */
+    private static List<MachineRecipe> crusherRows() {
+        List<MachineRecipe> rows = new ArrayList<>();
+        rows.add(new MachineRecipe(new ItemStack(Items.HAY_BLOCK),
+                new ItemStack(BioMaterials.BIOMASS.get(), BiomassSources.HAY_BLOCK_BIOMASS)));
+        for (Map.Entry<Item, Integer> entry : BiomassSources.yields().entrySet()) {
+            rows.add(new MachineRecipe(new ItemStack(entry.getKey()),
+                    new ItemStack(BioMaterials.BIOMASS.get(), entry.getValue())));
+        }
+        rows.add(new MachineRecipe(new ItemStack(Items.WHEAT), new ItemStack(BioMaterials.BIOMASS.get(), 1),
+                ItemStack.EMPTY, BiomassSources.SOURCES,
+                Component.translatable("stellar_evolution.jei.machine.biomass_variable")));
+        // 任意原木 → 木质纤维 ×4（走原版 logs 物品标签，含其它模组的原木）
+        rows.add(new MachineRecipe(new ItemStack(Items.OAK_LOG),
+                new ItemStack(BioMaterials.LIGNOCELLULOSE.get(), 4), ItemStack.EMPTY, ItemTags.LOGS, null));
+        for (Map.Entry<Item, Entry> entry : crush.entrySet()) {
+            Entry value = entry.getValue();
+            rows.add(new MachineRecipe(new ItemStack(entry.getKey(), value.inputCount()), value.output().copy()));
+        }
+        return List.copyOf(rows);
+    }
+
+    private static List<MachineRecipe> pressRows() {
+        List<MachineRecipe> rows = new ArrayList<>(press.size());
+        for (PressEntry entry : press) {
+            rows.add(new MachineRecipe(new ItemStack(entry.input(), entry.inputCount()),
+                    entry.output().copy(), new ItemStack(entry.mold())));
+        }
+        return List.copyOf(rows);
+    }
+
+    private static List<MachineRecipe> mapRows(Map<Item, Entry> table) {
+        List<MachineRecipe> rows = new ArrayList<>(table.size());
+        for (Map.Entry<Item, Entry> entry : table.entrySet()) {
+            Entry value = entry.getValue();
+            rows.add(new MachineRecipe(new ItemStack(entry.getKey(), value.inputCount()), value.output().copy()));
+        }
+        return List.copyOf(rows);
     }
 
     private MachineRecipes() {}

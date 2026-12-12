@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 3,
+  "input": {
+    "item": "stellar_evolution:lead_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:lead_wire",
+    "count": 8
+  }
+}

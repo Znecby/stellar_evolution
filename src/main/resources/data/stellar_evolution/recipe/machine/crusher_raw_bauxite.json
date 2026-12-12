@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 39,
+  "input": {
+    "item": "stellar_evolution:raw_bauxite",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:bauxite_powder",
+    "count": 2
+  }
+}

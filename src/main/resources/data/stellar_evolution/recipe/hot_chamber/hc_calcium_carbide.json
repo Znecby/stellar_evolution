@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 99,
+  "duration": 800,
+  "pressure": 4,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 2
+      },
+      {
+        "item": "minecraft:calcite",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:calcium_carbide",
+        "count": 2
+      }
+    ]
+  }
+}

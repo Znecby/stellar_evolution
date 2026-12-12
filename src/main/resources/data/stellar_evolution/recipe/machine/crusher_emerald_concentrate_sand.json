@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 84,
+  "input": {
+    "item": "stellar_evolution:emerald_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:emerald_dust",
+    "count": 1
+  }
+}

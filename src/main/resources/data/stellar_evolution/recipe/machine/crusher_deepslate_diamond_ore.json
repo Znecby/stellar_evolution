@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 65,
+  "input": {
+    "item": "minecraft:deepslate_diamond_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:diamond_dust",
+    "count": 2
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 70,
+  "input": {
+    "item": "minecraft:redstone_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "minecraft:redstone",
+    "count": 2
+  }
+}

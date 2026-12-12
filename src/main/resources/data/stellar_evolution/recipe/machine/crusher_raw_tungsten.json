@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 45,
+  "input": {
+    "item": "stellar_evolution:raw_tungsten",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:tungsten_dust",
+    "count": 2
+  }
+}

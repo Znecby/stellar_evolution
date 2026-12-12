@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 5,
+  "input": {
+    "item": "stellar_evolution:stainless_steel_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:stainless_steel_wire",
+    "count": 8
+  }
+}

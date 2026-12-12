@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 43,
+  "input": {
+    "item": "minecraft:raw_gold",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:gold_dust",
+    "count": 2
+  }
+}

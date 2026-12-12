@@ -1,0 +1,49 @@
+{
+  "type": "hot_chamber",
+  "priority": 14,
+  "duration": 300,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:pcb",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:gold_wire",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:tungsten_wire",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:netherite_plate",
+        "count": 1
+      },
+      {
+        "item": "minecraft:quartz",
+        "count": 4
+      },
+      {
+        "item": "minecraft:redstone",
+        "count": 4
+      }
+    ],
+    "tags": [
+      {
+        "tag": "stellar_evolution:plastic/t1",
+        "count": 1,
+        "item": "stellar_evolution:bioplastic_pellets"
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:chip",
+        "count": 1
+      }
+    ]
+  }
+}

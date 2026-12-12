@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 85,
+  "input": {
+    "item": "stellar_evolution:lapis_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:lapis_dust",
+    "count": 1
+  }
+}

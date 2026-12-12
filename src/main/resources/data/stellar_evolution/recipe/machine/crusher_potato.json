@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 4,
+  "input": {
+    "item": "minecraft:potato",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:biomass",
+    "count": 2
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 17,
+  "input": {
+    "item": "stellar_evolution:lead_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:rod_mold",
+  "output": {
+    "item": "stellar_evolution:lead_rod",
+    "count": 2
+  }
+}

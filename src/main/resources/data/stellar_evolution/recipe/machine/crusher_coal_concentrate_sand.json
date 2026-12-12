@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 82,
+  "input": {
+    "item": "stellar_evolution:coal_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "minecraft:coal",
+    "count": 1
+  }
+}

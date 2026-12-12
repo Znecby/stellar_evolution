@@ -100,9 +100,9 @@ public final class MachineJeiPlugin implements IModPlugin {
                 continue;   // 配方由原版熔炼分类展示
             }
             // 传可变副本：JEI 内部可能对收到的列表排序 / 改写
-            registration.addRecipes(typeOf(kind), new ArrayList<>(MachineRecipes.samplesFor(kind)));
+            registration.addRecipes(typeOf(kind), new ArrayList<>(MachineRecipes.clientSamplesFor(kind)));
         }
-        registration.addRecipes(WELDING, new ArrayList<>(WeldingRecipes.all()));
+        registration.addRecipes(WELDING, new ArrayList<>(WeldingRecipes.clientAll()));
     }
 
     @Override

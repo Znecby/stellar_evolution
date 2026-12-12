@@ -7,10 +7,16 @@ import dev.znecby.stellar_evolution.recipe.data.BioRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.BioRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.CyclotronRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.CyclotronRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.HotChamberRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.HotChamberRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.MachineRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.MachineRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.FissionRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.FissionRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.WeldingRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.WeldingRecipeLoader;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -36,6 +42,12 @@ public final class ClientRecipeData {
                 new BeamRecipeLoader(BeamRecipeData::applyClient));
         event.addListener(StellarEvolution.id("cyclotron_recipes"),
                 new CyclotronRecipeLoader(CyclotronRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("welding_recipes"),
+                new WeldingRecipeLoader(WeldingRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("hot_chamber_recipes"),
+                new HotChamberRecipeLoader(HotChamberRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("machine_recipes"),
+                new MachineRecipeLoader(MachineRecipeData::applyClient));
     }
 
     private ClientRecipeData() {}

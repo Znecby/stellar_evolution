@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 76,
+  "input": {
+    "item": "stellar_evolution:copper_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:copper_dust",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 59,
+  "input": {
+    "item": "minecraft:ancient_debris",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:debris_dust",
+    "count": 2
+  }
+}

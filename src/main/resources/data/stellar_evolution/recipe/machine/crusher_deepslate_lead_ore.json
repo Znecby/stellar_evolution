@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 27,
+  "input": {
+    "item": "stellar_evolution:deepslate_lead_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:raw_lead",
+    "count": 3
+  }
+}

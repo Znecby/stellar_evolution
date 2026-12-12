@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 63,
+  "input": {
+    "item": "minecraft:charcoal",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:charcoal_dust",
+    "count": 1
+  }
+}

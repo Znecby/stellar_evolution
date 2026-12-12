@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 49,
+  "input": {
+    "item": "minecraft:gold_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:gold_dust",
+    "count": 1
+  }
+}

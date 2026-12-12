@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 69,
+  "duration": 400,
+  "pressure": 13,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:zr_90",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:radiation_shielding",
+        "count": 1
+      }
+    ]
+  }
+}

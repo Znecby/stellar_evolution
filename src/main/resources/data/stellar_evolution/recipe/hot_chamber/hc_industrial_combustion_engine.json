@@ -1,0 +1,50 @@
+{
+  "type": "hot_chamber",
+  "priority": 38,
+  "duration": 1200,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rugged_tungsten_welding_plate",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:rugged_high_speed_steel_welding_plate",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:servo",
+        "count": 10
+      },
+      {
+        "item": "stellar_evolution:piston_assembly",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:fluid_cell",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:pcb",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:rare_earth_alloy_plate",
+        "count": 6
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:industrial_combustion_engine",
+        "count": 1
+      }
+    ]
+  }
+}

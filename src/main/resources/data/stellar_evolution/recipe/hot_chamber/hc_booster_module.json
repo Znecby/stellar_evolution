@@ -1,0 +1,38 @@
+{
+  "type": "hot_chamber",
+  "priority": 58,
+  "duration": 800,
+  "pressure": 4,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:rare_earth_magnet",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:chip",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:tungsten_plate",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:gold_wire",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:booster_module",
+        "count": 1
+      }
+    ]
+  }
+}

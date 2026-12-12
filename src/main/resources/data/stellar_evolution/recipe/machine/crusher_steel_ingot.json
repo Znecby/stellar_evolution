@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 53,
+  "input": {
+    "item": "stellar_evolution:steel_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:steel_dust",
+    "count": 1
+  }
+}

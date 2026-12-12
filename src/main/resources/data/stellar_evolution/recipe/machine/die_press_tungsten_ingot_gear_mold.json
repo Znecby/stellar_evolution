@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 27,
+  "input": {
+    "item": "stellar_evolution:tungsten_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:gear_mold",
+  "output": {
+    "item": "stellar_evolution:tungsten_gear",
+    "count": 1
+  }
+}

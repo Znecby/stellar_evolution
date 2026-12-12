@@ -1,0 +1,29 @@
+{
+  "type": "hot_chamber",
+  "priority": 2,
+  "duration": 450,
+  "pressure": 12,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:petroleum_coke",
+        "count": 3
+      }
+    ],
+    "tags": [
+      {
+        "tag": "stellar_evolution:steel_feed",
+        "count": 8,
+        "item": "stellar_evolution:iron_dust"
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_ingot",
+        "count": 8
+      }
+    ]
+  }
+}

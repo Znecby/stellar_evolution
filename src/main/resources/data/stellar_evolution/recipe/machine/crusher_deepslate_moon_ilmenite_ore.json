@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 35,
+  "input": {
+    "item": "stellar_evolution:deepslate_moon_ilmenite_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:raw_ilmenite",
+    "count": 3
+  }
+}

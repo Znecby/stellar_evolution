@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 33,
+  "input": {
+    "item": "stellar_evolution:moon_ice_rock_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:anorthosite",
+    "count": 3
+  }
+}

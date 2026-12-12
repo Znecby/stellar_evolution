@@ -1,0 +1,50 @@
+{
+  "type": "hot_chamber",
+  "priority": 51,
+  "duration": 1800,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:radiation_shielding",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:control_rod_drive",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:reflector_module",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:control_module",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:nickel_superalloy_plate",
+        "count": 12
+      },
+      {
+        "item": "stellar_evolution:rare_earth_alloy_plate",
+        "count": 12
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:fission_reactor",
+        "count": 1
+      }
+    ]
+  }
+}

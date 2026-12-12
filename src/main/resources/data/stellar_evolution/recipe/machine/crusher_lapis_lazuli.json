@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 56,
+  "input": {
+    "item": "minecraft:lapis_lazuli",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:lapis_dust",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 81,
+  "input": {
+    "item": "stellar_evolution:debris_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:debris_dust",
+    "count": 1
+  }
+}

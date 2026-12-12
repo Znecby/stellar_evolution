@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 54,
+  "duration": 400,
+  "pressure": 15,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:nuclear_waste",
+        "count": 1
+      },
+      {
+        "item": "minecraft:glass",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:hlw_glass",
+        "count": 1
+      }
+    ]
+  }
+}

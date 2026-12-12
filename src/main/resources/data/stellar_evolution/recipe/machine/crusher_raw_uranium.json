@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 44,
+  "input": {
+    "item": "stellar_evolution:raw_uranium",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:uranium_dust",
+    "count": 2
+  }
+}

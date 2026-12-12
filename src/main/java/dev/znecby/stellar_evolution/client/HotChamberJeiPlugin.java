@@ -54,14 +54,14 @@ public final class HotChamberJeiPlugin implements IModPlugin {
                 Component.translatable("jei.stellar_evolution.hot_chamber"),
                 Items.COPPER_CHEST,
                 // 按实际配方算高度：最多 9 种输入（3×3 槽位），避免第三行压到面板下边框
-                RecipePanelCategory.heightFor(RecipeLayouts.HOT_CHAMBER, HotChamberRecipes.all())));
+                RecipePanelCategory.heightFor(RecipeLayouts.HOT_CHAMBER, HotChamberRecipes.clientAll())));
         StellarEvolution.LOGGER.info("JEI: registered hot chamber recipe category");
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         // 传可变副本：JEI 内部可能对收到的列表排序 / 改写，而 HotChamberRecipes.all() 是不可变表
-        registration.addRecipes(TYPE, new ArrayList<>(HotChamberRecipes.all()));
+        registration.addRecipes(TYPE, new ArrayList<>(HotChamberRecipes.clientAll()));
     }
 
     @Override

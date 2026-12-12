@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 3,
+  "duration": 400,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_pickaxe",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_ingot",
+        "count": 6
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_steel_pickaxe",
+        "count": 1
+      }
+    ]
+  }
+}

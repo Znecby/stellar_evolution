@@ -1,0 +1,29 @@
+{
+  "type": "welding",
+  "priority": 5,
+  "items": [
+    {
+      "item": "stellar_evolution:capacitor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:resistor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:circuit_substrate",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:flux",
+    "amount": 25
+  },
+  "output": {
+    "item": "stellar_evolution:pcb",
+    "count": 1
+  },
+  "duration": 200,
+  "min_flow_rate": 128.0,
+  "base_flow_rate": 128.0
+}

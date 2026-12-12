@@ -1,0 +1,30 @@
+{
+  "type": "hot_chamber",
+  "priority": 106,
+  "duration": 400,
+  "pressure": 16,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_ingot",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:zircaloy_ingot",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:technetium_steel",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:unquenchable_alloy",
+        "count": 2
+      }
+    ]
+  }
+}

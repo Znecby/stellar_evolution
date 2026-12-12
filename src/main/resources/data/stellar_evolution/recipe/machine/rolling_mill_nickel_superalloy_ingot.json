@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 7,
+  "input": {
+    "item": "stellar_evolution:nickel_superalloy_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:nickel_superalloy_wire",
+    "count": 8
+  }
+}

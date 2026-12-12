@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 13,
+  "input": {
+    "item": "stellar_evolution:rare_earth_alloy_ingot",
+    "count": 1
+  },
+  "mold": "stellar_evolution:plate_mold",
+  "output": {
+    "item": "stellar_evolution:rare_earth_alloy_plate",
+    "count": 1
+  }
+}

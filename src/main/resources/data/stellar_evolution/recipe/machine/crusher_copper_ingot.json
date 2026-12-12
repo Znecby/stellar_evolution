@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 48,
+  "input": {
+    "item": "minecraft:copper_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:copper_dust",
+    "count": 1
+  }
+}

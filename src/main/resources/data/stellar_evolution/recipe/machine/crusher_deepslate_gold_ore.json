@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 19,
+  "input": {
+    "item": "minecraft:deepslate_gold_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "minecraft:raw_gold",
+    "count": 3
+  }
+}

@@ -9,6 +9,7 @@ import dev.znecby.stellar_evolution.material.MaterialItems;
 import dev.znecby.stellar_evolution.material.TungstenMaterials;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.recipe.RecipeTable;
+import dev.znecby.stellar_evolution.recipe.data.WeldingRecipeData;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.NonNullList;
@@ -102,11 +103,29 @@ public final class WeldingRecipes {
         table = new RecipeTable<>(recipes);
     }
 
-    /** 全部配方（JEI / 调试用；输入与产物都是副本）。 */
+    /**
+     * 全部配方（服务端命令 / 导出用；输入与产物都是副本）。
+     * <p>优先读数据包快照；快照为空（还没加载 / 数据包缺失）时回退内置表。
+     */
     public static List<Recipe> all() {
+        RecipeTable<Recipe> data = WeldingRecipeData.server().table();
+        return copies(data.entries().isEmpty() ? codeAll() : data.entries());
+    }
+
+    /** JEI 展示用：读客户端资源包里的同一份配方；快照为空时回退内置表。 */
+    public static List<Recipe> clientAll() {
+        RecipeTable<Recipe> data = WeldingRecipeData.client().table();
+        return copies(data.entries().isEmpty() ? codeAll() : data.entries());
+    }
+
+    private static List<Recipe> codeAll() {
         init();
-        List<Recipe> out = new ArrayList<>(recipes.size());
-        for (Recipe recipe : recipes) {
+        return recipes;
+    }
+
+    private static List<Recipe> copies(List<Recipe> source) {
+        List<Recipe> out = new ArrayList<>(source.size());
+        for (Recipe recipe : source) {
             List<ItemStack> items = new ArrayList<>(recipe.items().size());
             for (ItemStack stack : recipe.items()) {
                 items.add(stack.copy());
@@ -126,8 +145,12 @@ public final class WeldingRecipes {
      */
     @Nullable
     public static Match findByItems(NonNullList<ItemStack> slots) {
-        init();
-        Recipe recipe = table.firstMatch(candidate -> itemsMatch(candidate, slots));
+        RecipeTable<Recipe> active = WeldingRecipeData.server().table();
+        if (active.entries().isEmpty()) {
+            init();
+            active = table;
+        }
+        Recipe recipe = active.firstMatch(candidate -> itemsMatch(candidate, slots));
         if (recipe == null) {
             return null;
         }

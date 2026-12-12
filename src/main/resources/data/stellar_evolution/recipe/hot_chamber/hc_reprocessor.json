@@ -1,0 +1,50 @@
+{
+  "type": "hot_chamber",
+  "priority": 50,
+  "duration": 1400,
+  "pressure": 17,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:radiation_shielding",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:centrifuge_rotor",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:corrosion_liner",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:servo",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:rare_earth_alloy_rod",
+        "count": 12
+      },
+      {
+        "item": "stellar_evolution:rugged_stainless_steel_welding_plate",
+        "count": 6
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:reprocessor",
+        "count": 1
+      }
+    ]
+  }
+}

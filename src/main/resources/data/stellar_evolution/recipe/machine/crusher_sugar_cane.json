@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 2,
+  "input": {
+    "item": "minecraft:sugar_cane",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:biomass",
+    "count": 3
+  }
+}

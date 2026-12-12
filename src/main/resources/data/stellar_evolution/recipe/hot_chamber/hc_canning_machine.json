@@ -1,0 +1,38 @@
+{
+  "type": "hot_chamber",
+  "priority": 49,
+  "duration": 900,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:fuel_loading_head",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:stainless_steel_plate",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:control_module",
+        "count": 8
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:canning_machine",
+        "count": 1
+      }
+    ]
+  }
+}

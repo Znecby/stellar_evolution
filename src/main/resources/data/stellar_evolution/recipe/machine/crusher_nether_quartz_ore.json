@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 72,
+  "input": {
+    "item": "minecraft:nether_quartz_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:quartz_dust",
+    "count": 2
+  }
+}

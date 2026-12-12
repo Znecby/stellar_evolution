@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 37,
+  "input": {
+    "item": "stellar_evolution:raw_monazite",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:monazite_sand",
+    "count": 2
+  }
+}

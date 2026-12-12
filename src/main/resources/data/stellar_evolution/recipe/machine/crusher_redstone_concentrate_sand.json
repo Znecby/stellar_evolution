@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 86,
+  "input": {
+    "item": "stellar_evolution:redstone_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "minecraft:redstone",
+    "count": 1
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 62,
+  "input": {
+    "item": "minecraft:coal",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:coal_dust",
+    "count": 1
+  }
+}

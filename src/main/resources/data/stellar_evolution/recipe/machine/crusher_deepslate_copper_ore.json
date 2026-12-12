@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 21,
+  "input": {
+    "item": "minecraft:deepslate_copper_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "minecraft:raw_copper",
+    "count": 3
+  }
+}

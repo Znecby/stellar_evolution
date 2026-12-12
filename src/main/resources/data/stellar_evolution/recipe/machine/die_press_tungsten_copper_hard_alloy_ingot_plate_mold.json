@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 9,
+  "input": {
+    "item": "stellar_evolution:tungsten_copper_hard_alloy_ingot",
+    "count": 1
+  },
+  "mold": "stellar_evolution:plate_mold",
+  "output": {
+    "item": "stellar_evolution:tungsten_copper_hard_alloy_plate",
+    "count": 1
+  }
+}

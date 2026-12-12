@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 24,
+  "input": {
+    "item": "stellar_evolution:aluminum_magnesium_alloy_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:rod_mold",
+  "output": {
+    "item": "stellar_evolution:aluminum_magnesium_alloy_rod",
+    "count": 2
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "type": "hot_chamber",
+  "priority": 75,
+  "duration": 200,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:emerald_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:emerald",
+        "count": 1
+      }
+    ]
+  }
+}

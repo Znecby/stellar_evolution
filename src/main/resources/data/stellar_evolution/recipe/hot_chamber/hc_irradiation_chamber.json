@@ -1,0 +1,54 @@
+{
+  "type": "hot_chamber",
+  "priority": 59,
+  "duration": 1600,
+  "pressure": 3,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:rare_earth_magnet",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:radiation_shielding",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:chip",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:titanium_alloy_plate",
+        "count": 10
+      },
+      {
+        "item": "stellar_evolution:nickel_superalloy_wire",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:stainless_steel_rod",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_plate",
+        "count": 6
+      },
+      {
+        "item": "stellar_evolution:technetium_steel",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:irradiation_chamber",
+        "count": 1
+      }
+    ]
+  }
+}

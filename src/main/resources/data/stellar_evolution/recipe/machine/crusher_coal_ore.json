@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 60,
+  "input": {
+    "item": "minecraft:coal_ore",
+    "count": 1
+  },
+  "output": {
+    "item": "minecraft:coal",
+    "count": 2
+  }
+}

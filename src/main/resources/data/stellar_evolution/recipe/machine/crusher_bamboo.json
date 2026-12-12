@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 13,
+  "input": {
+    "item": "minecraft:bamboo",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:biomass",
+    "count": 2
+  }
+}

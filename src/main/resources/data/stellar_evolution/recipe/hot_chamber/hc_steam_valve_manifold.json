@@ -1,0 +1,46 @@
+{
+  "type": "hot_chamber",
+  "priority": 20,
+  "duration": 850,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:fluid_cell",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:stainless_steel_plate",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:control_module",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:tempered_glass",
+        "count": 2
+      }
+    ],
+    "tags": [
+      {
+        "tag": "stellar_evolution:plastic/t2",
+        "count": 4,
+        "item": "stellar_evolution:silicone_rubber"
+      },
+      {
+        "tag": "stellar_evolution:plastic/t3",
+        "count": 2,
+        "item": "stellar_evolution:nbr"
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steam_valve_manifold",
+        "count": 1
+      }
+    ]
+  }
+}

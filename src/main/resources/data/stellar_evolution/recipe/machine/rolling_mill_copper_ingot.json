@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 0,
+  "input": {
+    "item": "minecraft:copper_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:copper_wire",
+    "count": 8
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 85,
+  "duration": 400,
+  "pressure": 14,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:hafnium_powder",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:lead_plate",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:radiation_shielding",
+        "count": 1
+      }
+    ]
+  }
+}

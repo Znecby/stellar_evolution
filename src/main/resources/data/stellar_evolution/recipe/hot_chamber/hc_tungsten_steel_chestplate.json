@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 9,
+  "duration": 600,
+  "pressure": 0,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:steel_chestplate",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:tungsten_copper_hard_alloy_ingot",
+        "count": 16
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:tungsten_steel_chestplate",
+        "count": 1
+      }
+    ]
+  }
+}

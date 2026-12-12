@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 80,
+  "input": {
+    "item": "stellar_evolution:lead_concentrate_sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:lead_dust",
+    "count": 1
+  }
+}

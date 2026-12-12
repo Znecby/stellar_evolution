@@ -1,0 +1,29 @@
+{
+  "type": "welding",
+  "priority": 4,
+  "items": [
+    {
+      "item": "stellar_evolution:resistor",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:copper_plate",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:capacitor",
+      "count": 2
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:flux",
+    "amount": 25
+  },
+  "output": {
+    "item": "stellar_evolution:control_module",
+    "count": 1
+  },
+  "duration": 200,
+  "min_flow_rate": 128.0,
+  "base_flow_rate": 128.0
+}

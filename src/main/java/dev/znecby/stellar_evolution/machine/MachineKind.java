@@ -2,6 +2,7 @@ package dev.znecby.stellar_evolution.machine;
 
 import java.util.List;
 import net.minecraft.core.Direction;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 材料加工机械：一台机器一种，决定方块 id 与它的可动部件（动画规格）。
@@ -61,6 +62,17 @@ public enum MachineKind {
     /** 方块 id（如 {@code crusher}）。 */
     public String id() {
         return id;
+    }
+
+    /** 按 id 反查（数据包 JSON 的 {@code machine} 字段）；未知返回 null。 */
+    @Nullable
+    public static MachineKind byId(String id) {
+        for (MachineKind kind : values()) {
+            if (kind.id.equals(id)) {
+                return kind;
+            }
+        }
+        return null;
     }
 
     /** 一个加工周期的基准刻数（1.0 倍速）。 */

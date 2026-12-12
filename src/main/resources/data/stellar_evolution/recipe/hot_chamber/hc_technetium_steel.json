@@ -1,0 +1,26 @@
+{
+  "type": "hot_chamber",
+  "priority": 67,
+  "duration": 500,
+  "pressure": 11,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:technetium_99",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:steel_plate",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:technetium_steel",
+        "count": 2
+      }
+    ]
+  }
+}
