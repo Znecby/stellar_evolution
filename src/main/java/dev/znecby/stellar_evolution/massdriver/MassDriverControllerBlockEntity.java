@@ -7,6 +7,7 @@ import dev.znecby.stellar_evolution.hatch.HatchOwner;
 import dev.znecby.stellar_evolution.large.LargeMachine;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
 import dev.znecby.stellar_evolution.large.LargeMachineIo;
+import dev.znecby.stellar_evolution.large.LargeMachineIoState;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.multiblock.MultiblockCell;
 import dev.znecby.stellar_evolution.multiblock.MultiblockControllerBlockEntity;
@@ -94,7 +95,7 @@ public class MassDriverControllerBlockEntity extends MultiblockControllerBlockEn
     private static final double ZONE_RADIUS = 1.5D;
 
     private final Set<BlockPos> hatchPositions = new HashSet<>();
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
+    private final LargeMachineIoState io = new LargeMachineIoState();
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
 
@@ -705,12 +706,12 @@ public class MassDriverControllerBlockEntity extends MultiblockControllerBlockEn
 
     @Override
     public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
+        return io.mode(container);
     }
 
     @Override
     public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
+        io.set(container, mode);
         setChanged();
     }
 
@@ -737,6 +738,7 @@ public class MassDriverControllerBlockEntity extends MultiblockControllerBlockEn
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        io.save(output);
         output.putDouble("potential", potential);
         output.putInt("pressure", pressure);
     }
@@ -744,6 +746,7 @@ public class MassDriverControllerBlockEntity extends MultiblockControllerBlockEn
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        io.load(input);
         potential = input.getDoubleOr("potential", 0.0D);
         pressure = input.getIntOr("pressure", 0);
     }

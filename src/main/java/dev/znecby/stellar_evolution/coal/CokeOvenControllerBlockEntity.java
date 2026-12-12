@@ -8,6 +8,7 @@ import dev.znecby.stellar_evolution.hatch.HatchOwner;
 import dev.znecby.stellar_evolution.large.LargeMachine;
 import dev.znecby.stellar_evolution.large.LargeMachineFluidHandler;
 import dev.znecby.stellar_evolution.large.LargeMachineIo;
+import dev.znecby.stellar_evolution.large.LargeMachineIoState;
 import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.multiblock.MultiblockCell;
 import dev.znecby.stellar_evolution.multiblock.MultiblockControllerBlockEntity;
@@ -17,7 +18,6 @@ import dev.znecby.stellar_evolution.petro.PetroRecipes;
 import dev.znecby.stellar_evolution.thermal.ThermalLoad;
 import dev.znecby.stellar_evolution.thermal.ThermalNetwork;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -63,7 +63,7 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
     public static final PetroMachineKind KIND = PetroMachineKind.COKE_OVEN;
 
     private final Set<BlockPos> hatchPositions = new HashSet<>();
-    private final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
+    private final LargeMachineIoState io = new LargeMachineIoState();
     private final LargeMachineItemHandler itemHandler = new LargeMachineItemHandler(this);
     private final LargeMachineFluidHandler fluidHandler = new LargeMachineFluidHandler(this);
 
@@ -286,12 +286,12 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
 
     @Override
     public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
+        return io.mode(container);
     }
 
     @Override
     public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
+        io.set(container, mode);
         setChanged();
     }
 
@@ -343,36 +343,14 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        // 只存「输出」容器（输入是缺省值），位置按 x,y,z 三个 int 平铺
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
+        io.save(output);
         output.putBoolean("working", working);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
+        io.load(input);
         progress = 0.0D;
         working = input.getBooleanOr("working", false);
     }

@@ -1,7 +1,5 @@
 package dev.znecby.stellar_evolution.large;
 
-import java.util.HashMap;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -24,7 +22,7 @@ import org.jetbrains.annotations.Nullable;
  */
 public abstract class AbstractLargeMachineBlockEntity extends BlockEntity implements LargeMachine {
     /** 物流容器的方向（只记 {@link LargeMachineIo#OUTPUT}；缺省即输入）。 */
-    protected final Map<BlockPos, LargeMachineIo> ioModes = new HashMap<>();
+    protected final LargeMachineIoState io = new LargeMachineIoState();
 
     /** 已运行时长（tick，供可动部件；只在工作时推进）。 */
     protected float age;
@@ -55,12 +53,12 @@ public abstract class AbstractLargeMachineBlockEntity extends BlockEntity implem
 
     @Override
     public LargeMachineIo ioMode(BlockPos container) {
-        return ioModes.getOrDefault(container, LargeMachineIo.INPUT);
+        return io.mode(container);
     }
 
     @Override
     public void setIoMode(BlockPos container, LargeMachineIo mode) {
-        ioModes.put(container.immutable(), mode);
+        io.set(container, mode);
         setChanged();
     }
 
@@ -89,36 +87,14 @@ public abstract class AbstractLargeMachineBlockEntity extends BlockEntity implem
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        // 只存「输出」容器（输入是缺省值），位置按 x,y,z 三个 int 平铺
-        int count = 0;
-        for (LargeMachineIo mode : ioModes.values()) {
-            if (mode == LargeMachineIo.OUTPUT) {
-                count++;
-            }
-        }
-        int[] outs = new int[count * 3];
-        int index = 0;
-        for (Map.Entry<BlockPos, LargeMachineIo> entry : ioModes.entrySet()) {
-            if (entry.getValue() != LargeMachineIo.OUTPUT) {
-                continue;
-            }
-            BlockPos pos = entry.getKey();
-            outs[index++] = pos.getX();
-            outs[index++] = pos.getY();
-            outs[index++] = pos.getZ();
-        }
-        output.putIntArray("large_io_output", outs);
+        io.save(output);
         output.putBoolean("working", working);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        ioModes.clear();
-        int[] outs = input.getIntArray("large_io_output").orElse(new int[0]);
-        for (int i = 0; i + 2 < outs.length; i += 3) {
-            ioModes.put(new BlockPos(outs[i], outs[i + 1], outs[i + 2]), LargeMachineIo.OUTPUT);
-        }
+        io.load(input);
         progress = 0.0D;
         working = input.getBooleanOr("working", false);
     }
