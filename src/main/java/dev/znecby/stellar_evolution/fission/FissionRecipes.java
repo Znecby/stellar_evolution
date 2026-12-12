@@ -30,6 +30,7 @@ import dev.znecby.stellar_evolution.particle.ParticleType;
 import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.Item;
@@ -59,7 +60,7 @@ import net.neoforged.neoforge.transfer.item.ItemResource;
  * <strong>化学处理槽（ORE_LEACHER）</strong>；中间体 UF4 随之取消。
  */
 public final class FissionRecipes {
-    private static List<FissionRecipe> cache;
+    private static RecipeTable<FissionRecipe> table;
 
     /** 酸浸周期（刻）：前期湿法段。 */
     private static final int LEACH_TICKS = 600;
@@ -74,10 +75,15 @@ public final class FissionRecipes {
     /** 废料离心分离周期（刻）：单份废料。 */
     private static final int WASTE_SEPARATION_TICKS = 300;
 
-    /** 内置配方表（懒加载：物品 / 流体必须在注册表可用后才取）。 */
+    /** 全部配方（JEI / 命令遍历用）。 */
     public static List<FissionRecipe> all() {
-        if (cache == null) {
-            cache = List.of(
+        return table().entries();
+    }
+
+    /** 内置配方表（懒加载：物品 / 流体必须在注册表可用后才取；表序 = 优先级）。 */
+    private static RecipeTable<FissionRecipe> table() {
+        if (table == null) {
+            table = new RecipeTable<>(List.of(
                     // ---- 酸浸槽：选冶线进料（铀锭 ×2 → 黄饼；精砂 ×1 → 粉 ×2）
                     recipe("leach_uranium_ingot", FissionMachineKind.ORE_LEACHER, LEACH_TICKS,
                             items(item(OreMaterials.URANIUM_INGOT.get(), 2)),
@@ -661,9 +667,9 @@ public final class FissionRecipes {
                                     item(ElementDusts.GRAPHITE_DUST.get(), 10),
                                     item(Items.GRAVEL, 1)),
                             fluids(fluid(OreFluids.CHLORINE.source().get(), 1_000)),
-                            BedrockBalance.SEPARATION_MIN_FLOW));
+                            BedrockBalance.SEPARATION_MIN_FLOW)));
         }
-        return cache;
+        return table;
     }
 
     /** 后处理：1 根同一档冷却乏燃料 + 硝酸 250 + 煤油 250 → 回收锕系 / 锆管 / 高放废料。 */

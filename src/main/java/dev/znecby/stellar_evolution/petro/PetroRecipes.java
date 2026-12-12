@@ -57,7 +57,7 @@ public final class PetroRecipes {
      */
     private static boolean craftOnce(PetroMachineKind kind, LargeMachineItemHandler items,
                                      LargeMachineFluidHandler fluids, boolean execute) {
-        for (Row row : PetroLine.rows(kind)) {
+        for (Row row : PetroLine.table(kind).entries()) {
             if (tryRow(row, items, fluids, execute)) {
                 return true;   // 命中第一行
             }

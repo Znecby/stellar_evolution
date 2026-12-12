@@ -30,6 +30,7 @@ import dev.znecby.stellar_evolution.ore.TraceElementDusts;
 import dev.znecby.stellar_evolution.petro.PetroFluids;
 import dev.znecby.stellar_evolution.petro.PetroMaterials;
 import dev.znecby.stellar_evolution.recipe.RecipeCrafting;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
@@ -74,19 +75,20 @@ public final class BioRecipes {
     /** 配方基准时长（刻）的缺省值；机器实际按<strong>结算配方的 {@code baseTicks}</strong> 推进（见 {@code BioMachineBlockEntity#onThermalTick}），这个只当兜底缺省。 */
     public static final int DEFAULT_TICKS = 200;
 
-    private static final List<BioRecipe> ALL = build();
+    /** 内置配方表（表序 = 优先级，不可变）。 */
+    private static final RecipeTable<BioRecipe> TABLE = new RecipeTable<>(build());
     /** 概率产物的掷点源（只在 execute 结算时用）。 */
     private static final RandomSource RANDOM = RandomSource.create();
 
     /** 全部配方（JEI / 命令遍历用）。 */
     public static List<BioRecipe> all() {
-        return ALL;
+        return TABLE.entries();
     }
 
     /** 某类配方（按表内顺序）。 */
     public static List<BioRecipe> forType(BioRecipeType type) {
         List<BioRecipe> result = new ArrayList<>();
-        for (BioRecipe recipe : ALL) {
+        for (BioRecipe recipe : TABLE.entries()) {
             if (recipe.type() == type) {
                 result.add(recipe);
             }

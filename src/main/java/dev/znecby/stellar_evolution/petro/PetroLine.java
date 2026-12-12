@@ -16,6 +16,7 @@ import dev.znecby.stellar_evolution.ore.OreFluids;
 import dev.znecby.stellar_evolution.recipe.FluidIngredient;
 import dev.znecby.stellar_evolution.recipe.ItemIngredient;
 import dev.znecby.stellar_evolution.recipe.MachineRecipe;
+import dev.znecby.stellar_evolution.recipe.RecipeTable;
 import dev.znecby.stellar_evolution.welding.WeldingFluids;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
 import dev.znecby.stellar_evolution.wood.WoodMaterials;
@@ -115,6 +116,9 @@ public final class PetroLine {
     // ------------------------------------------------------------------ 表
 
     private static final Map<PetroMachineKind, List<Row>> TABLES = new EnumMap<>(PetroMachineKind.class);
+
+    /** 静态块末尾冻结的行表（表序 = 优先级）；填表期间还不可用。 */
+    private static final Map<PetroMachineKind, RecipeTable<Row>> FROZEN;
 
     private static void put(PetroMachineKind kind, Row... rows) {
         TABLES.put(kind, List.of(rows));
@@ -662,6 +666,7 @@ public final class PetroLine {
                                 fin(WeldingFluids.OXYGEN.source().get(), 400)), List.of(),
                         List.of(fout(PetroFluids.DINITROGEN_TETROXIDE, 400), fout(Fluids.WATER, 600)),
                         List.of()));
+        FROZEN = freeze();
         auditCatalysts();
     }
 
@@ -685,9 +690,22 @@ public final class PetroLine {
 
     // ------------------------------------------------------------------ 查询
 
-    /** 某机种的行表（按声明顺序）。 */
+    private static Map<PetroMachineKind, RecipeTable<Row>> freeze() {
+        Map<PetroMachineKind, RecipeTable<Row>> frozen = new EnumMap<>(PetroMachineKind.class);
+        for (PetroMachineKind kind : PetroMachineKind.values()) {
+            frozen.put(kind, new RecipeTable<>(TABLES.getOrDefault(kind, List.of())));
+        }
+        return Map.copyOf(frozen);
+    }
+
+    /** 某机种的行表（表序 = 优先级，不可变）。 */
+    public static RecipeTable<Row> table(PetroMachineKind kind) {
+        return FROZEN.get(kind);
+    }
+
+    /** 某机种的行（按声明顺序）。 */
     public static List<Row> rows(PetroMachineKind kind) {
-        return TABLES.getOrDefault(kind, List.of());
+        return table(kind).entries();
     }
 
     /** 全部行（JEI / 命令按机种顺序遍历）。 */
