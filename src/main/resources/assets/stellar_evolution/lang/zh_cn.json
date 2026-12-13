@@ -172,6 +172,7 @@
   "commands.stellar_evolution.thermal.status.overloaded": "状态：超载 —— 消耗端全部停转（加生成端或撤消耗端）",
   "commands.stellar_evolution.thermal.none": "该位置不属于任何热压差网络",
   "config.jade.plugin_stellar_evolution.thermal_network": "热压差网络",
+  "config.jade.plugin_stellar_evolution.me_pattern_link": "ME 样板链接",
   "commands.stellar_evolution.petro.recipes": "%s 配方 %s 条",
   "commands.stellar_evolution.petro.machine.none": "准星没瞄到石化机器",
   "commands.stellar_evolution.petro.machine.header": "石化机器 @ %s",

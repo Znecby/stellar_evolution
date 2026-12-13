@@ -172,6 +172,7 @@
   "commands.stellar_evolution.thermal.status.overloaded": "Status: OVERLOADED - every consumer stops (add generators or remove consumers)",
   "commands.stellar_evolution.thermal.none": "Not part of any heat-pressure network (not a copper pipe, and no machine attached)",
   "config.jade.plugin_stellar_evolution.thermal_network": "Thermal Network",
+  "config.jade.plugin_stellar_evolution.me_pattern_link": "ME Pattern Link",
   "commands.stellar_evolution.petro.recipes": "%s recipes: %s",
   "commands.stellar_evolution.petro.machine.none": "No petrochemical machine targeted",
   "commands.stellar_evolution.petro.machine.header": "Petrochemical machine @ %s",
