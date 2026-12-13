@@ -14,18 +14,11 @@ import net.minecraft.world.level.material.Fluids;
 import org.apache.commons.lang3.mutable.MutableInt;
 
 /**
- * 流体喷泉：完全照 GT 现代版 {@code gtceu:fluid_sprout}（1.20.1 分支）移植。
+ * 地下流体泉：在地表以下灌出一个流体球，并按概率向上打出一根喷泉柱。
  *
- * <p>生成流程：
- * <ol>
- *   <li>以 origin 为球心、{@code size} 为直径灌一个流体球（不筛选目标方块，直接覆盖）；</li>
- *   <li>origin 必须在地表以下（origin.y &lt; WORLD_SURFACE_WG），否则放弃；</li>
- *   <li>以 {@code sprout_chance} 的概率从 origin 向上打一根 1×1 的流体柱，
- *       一直喷到「地表 + surface_offset」；地表以下的部分再加十字形四邻，
- *       于是地表会看到一根 6–9 格高的原油喷泉。</li>
- * </ol>
- *
- * <p>GT 的 {@code raw_oil_sprout} 参数：直径 9–13、喷泉概率 0.4、地表偏移 6–9、Y 10–40、稀有度 1/64。
+ * <p>本类为独立实现：先按球体范围逐格填充，再决定是否从原点向上喷发。
+ * 球体不筛选目标方块（直接覆盖），原点必须位于地表以下；喷发柱会一直升到
+ * 「地表 + 随机偏移」，地表以下的部分额外向四邻扩展，形成地表的十字形泉眼。
  */
 public class FluidSproutFeature extends Feature<FluidSproutConfiguration> {
     public FluidSproutFeature() {
@@ -34,83 +27,111 @@ public class FluidSproutFeature extends Feature<FluidSproutConfiguration> {
 
     @Override
     public boolean place(FeaturePlaceContext<FluidSproutConfiguration> context) {
-        RandomSource random = context.random();
-        BlockPos origin = context.origin();
-        WorldGenLevel level = context.level();
         FluidSproutConfiguration config = context.config();
-        MutableInt placedAmount = new MutableInt(0);
-        int size = config.size().sample(random);
-        int radius = Mth.ceil(size / 2f);
-        int x0 = origin.getX() - radius;
-        int y0 = origin.getY() - radius;
-        int z0 = origin.getZ() - radius;
-        int width = size + 1;
-        int length = size + 1;
-        int height = size + 1;
         if (config.fluid().isSame(Fluids.EMPTY)) {
             return false;
         }
-        int surfaceHeight = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
-        if (origin.getY() >= surfaceHeight) {
+
+        WorldGenLevel level = context.level();
+        BlockPos origin = context.origin();
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, origin.getX(), origin.getZ());
+        if (origin.getY() >= surface) {
             return false;
         }
-        BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
-        try (BulkSectionAccess bulkSectionAccess = new BulkSectionAccess(level)) {
-            for (int x = 0; x < width; x++) {
-                float dx = x * 2f / width - 1;
-                if (dx * dx > 1) {
-                    continue;
-                }
-                for (int y = 0; y < height; y++) {
-                    float dy = y * 2f / height - 1;
-                    if (dx * dx + dy * dy > 1) {
-                        continue;
-                    }
-                    if (level.isOutsideBuildHeight(y0 + y)) {
-                        continue;
-                    }
-                    for (int z = 0; z < length; z++) {
-                        float dz = z * 2f / length - 1;
-                        if (dx * dx + dy * dy + dz * dz > 1) {
-                            continue;
-                        }
-                        setBlock(mutablePos, x0 + x, y0 + y, z0 + z, bulkSectionAccess, level, config, placedAmount);
-                    }
-                }
-            }
-            if (random.nextFloat() <= config.sproutChance()) {
-                int currentX = origin.getX();
-                int currentZ = origin.getZ();
-                int springHeight = surfaceHeight + config.surfaceOffset().sample(random);
-                for (int currentY = origin.getY(); currentY <= springHeight; ++currentY) {
-                    setBlock(mutablePos, currentX, currentY, currentZ, bulkSectionAccess, level, config, placedAmount);
-                    if (currentY <= surfaceHeight) {
-                        setBlock(mutablePos, currentX + 1, currentY, currentZ, bulkSectionAccess, level, config, placedAmount);
-                        setBlock(mutablePos, currentX - 1, currentY, currentZ, bulkSectionAccess, level, config, placedAmount);
-                        setBlock(mutablePos, currentX, currentY, currentZ + 1, bulkSectionAccess, level, config, placedAmount);
-                        setBlock(mutablePos, currentX, currentY, currentZ - 1, bulkSectionAccess, level, config, placedAmount);
-                    }
-                }
-            }
+
+        MutableInt placed = new MutableInt();
+        try (BulkSectionAccess access = new BulkSectionAccess(level)) {
+            fillPocket(level, access, config, context.random(), origin, placed);
+            maybeRaiseSpout(level, access, config, context.random(), origin, surface, placed);
         }
-        return placedAmount.intValue() > 0;
+        return placed.intValue() > 0;
     }
 
-    private static void setBlock(BlockPos.MutableBlockPos mutablePos, int currentX, int currentY, int currentZ,
-                                 BulkSectionAccess access, WorldGenLevel level,
-                                 FluidSproutConfiguration config, MutableInt placedAmount) {
-        mutablePos.set(currentX, currentY, currentZ);
-        if (!level.ensureCanWrite(mutablePos)) {
+    /** 以 origin 为球心灌一个流体球；球体直径由 {@code size} 决定。 */
+    private static void fillPocket(WorldGenLevel level, BulkSectionAccess access,
+                                   FluidSproutConfiguration config, RandomSource random,
+                                   BlockPos origin, MutableInt placed) {
+        int size = config.size().sample(random);
+        int radius = Mth.ceil(size / 2.0F);
+        int span = size + 1;
+        int minX = origin.getX() - radius;
+        int minY = origin.getY() - radius;
+        int minZ = origin.getZ() - radius;
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int dxIndex = 0; dxIndex < span; dxIndex++) {
+            float dx = normalize(dxIndex, span);
+            if (dx * dx > 1.0F) {
+                continue;
+            }
+            for (int dyIndex = 0; dyIndex < span; dyIndex++) {
+                float dy = normalize(dyIndex, span);
+                if (dx * dx + dy * dy > 1.0F) {
+                    continue;
+                }
+                int y = minY + dyIndex;
+                if (level.isOutsideBuildHeight(y)) {
+                    continue;
+                }
+                for (int dzIndex = 0; dzIndex < span; dzIndex++) {
+                    float dz = normalize(dzIndex, span);
+                    if (dx * dx + dy * dy + dz * dz > 1.0F) {
+                        continue;
+                    }
+                    placeFluid(level, access, config, cursor, minX + dxIndex, y, minZ + dzIndex, placed);
+                }
+            }
+        }
+    }
+
+    /** 按概率从 origin 向上打一根喷泉柱；地表以下的部分额外向四邻扩展。 */
+    private static void maybeRaiseSpout(WorldGenLevel level, BulkSectionAccess access,
+                                        FluidSproutConfiguration config, RandomSource random,
+                                        BlockPos origin, int surface, MutableInt placed) {
+        if (random.nextFloat() > config.sproutChance()) {
             return;
         }
-        LevelChunkSection section = access.getSection(mutablePos);
+
+        int top = surface + config.surfaceOffset().sample(random);
+        int x = origin.getX();
+        int z = origin.getZ();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = origin.getY(); y <= top; y++) {
+            placeFluid(level, access, config, cursor, x, y, z, placed);
+            if (y > surface) {
+                continue;
+            }
+            placeFluid(level, access, config, cursor, x + 1, y, z, placed);
+            placeFluid(level, access, config, cursor, x - 1, y, z, placed);
+            placeFluid(level, access, config, cursor, x, y, z + 1, placed);
+            placeFluid(level, access, config, cursor, x, y, z - 1, placed);
+        }
+    }
+
+    /** 把单个位置写成流体方块；越界或区块未加载时跳过。 */
+    private static void placeFluid(WorldGenLevel level, BulkSectionAccess access,
+                                   FluidSproutConfiguration config, BlockPos.MutableBlockPos cursor,
+                                   int x, int y, int z, MutableInt placed) {
+        cursor.set(x, y, z);
+        if (!level.ensureCanWrite(cursor)) {
+            return;
+        }
+        LevelChunkSection section = access.getSection(cursor);
         if (section == null) {
             return;
         }
-        section.setBlockState(SectionPos.sectionRelative(currentX), SectionPos.sectionRelative(currentY),
-                SectionPos.sectionRelative(currentZ),
-                config.fluid().defaultFluidState().createLegacyBlock(), false);
-        level.getChunk(mutablePos).markPosForPostprocessing(mutablePos);
-        placedAmount.add(1);
+        section.setBlockState(
+                SectionPos.sectionRelative(x),
+                SectionPos.sectionRelative(y),
+                SectionPos.sectionRelative(z),
+                config.fluid().defaultFluidState().createLegacyBlock(),
+                false);
+        level.getChunk(cursor).markPosForPostprocessing(cursor);
+        placed.increment();
+    }
+
+    /** 把球体内部的索引映射到 -1..1 的归一化坐标。 */
+    private static float normalize(int index, int span) {
+        return index * 2.0F / span - 1.0F;
     }
 }

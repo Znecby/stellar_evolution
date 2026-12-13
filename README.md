@@ -21,7 +21,7 @@ Stellar Evolution is a work-in-progress tech mod centered on a **thermal pressur
 
 ## Project Status
 
-- **Version:** 0.2.4
+- **Version:** 0.2.5
 - **Minecraft:** 26.1.2
 - **Loader:** NeoForge 26.1.2.114
 - **Java:** 25
@@ -93,7 +93,7 @@ The mod has **no hard dependencies**. The following integrations are optional:
 ## Installation
 
 1. Install NeoForge 26.1.2.114 for Minecraft 26.1.2.
-2. Place `stellar_evolution-0.2.4.jar` into the `mods` folder.
+2. Place `stellar_evolution-0.2.5.jar` into the `mods` folder.
 3. Optionally install JEI, Jade, GuideME, and AE2.
 4. Launch the game.
 
@@ -126,7 +126,7 @@ On Windows:
 .\gradlew.bat build
 ```
 
-The built jar is written to `build/libs/stellar_evolution-0.2.4.jar`.
+The built jar is written to `build/libs/stellar_evolution-0.2.5.jar`.
 
 ## Development
 

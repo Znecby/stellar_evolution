@@ -6,11 +6,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 连接材质（CTM）的连接判定与子图映射，移植自 GT「高负荷机械方块」所用的
- * ConnectedTexturesMod 逻辑（{@code TextureConnections} / {@code OctagonalOrientation}）。
+ * 四象限连接材质的连接判定与子图映射。
  *
  * <p>一张面被拆成 4 个 8 × 8 象限；每个象限根据「左 / 右 / 上 / 下 / 四个对角」共 8 个方向
- * 是否与同种方块相连，从基础贴图（16 × 16，四个外侧角）或 CTM 图集（32 × 32，其余象限）里取图。
+ * 是否与同种方块相连，从基础贴图（16 × 16，四个外侧角）或 32 × 32 图集（其余象限）里取图。
  *
  * <p>连接判定：相邻方块必须是<strong>同一种方块</strong>，且它「再往外」的那格不是同种方块
  * （避免把一条已经连出去的边重复算成内侧）。

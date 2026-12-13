@@ -8,8 +8,7 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 世界生成要素注册：目前只有<strong>原油喷泉</strong>（{@link FluidSproutFeature}，照 GT 现代版
- * {@code gtceu:fluid_sprout} 移植）。
+ * 世界生成要素注册：目前只有<strong>原油喷泉</strong>（{@link FluidSproutFeature}）。
  *
  * <p>矿脉（铀矿）走纯数据包（{@code minecraft:ore}），不需要这里注册。
  */

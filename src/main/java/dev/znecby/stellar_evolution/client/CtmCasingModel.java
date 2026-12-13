@@ -24,11 +24,11 @@ import net.neoforged.neoforge.client.model.quad.MutableQuad;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 「高负荷机械方块」的<strong>连接材质（CTM）模型</strong>：16 × 16 基础贴图（四个外侧角）
- * + 32 × 32 CTM 图集（其余象限），按 8 方向连接情况拼出每个面的 4 个象限。
+ * 「高负荷机械方块」的<strong>四象限连接材质模型</strong>：16 × 16 基础贴图（四个外侧角）
+ * + 32 × 32 图集（其余象限），按 8 方向连接情况拼出每个面的 4 个象限。
  *
- * <p>逻辑照 GT {@code TextureConnections} / {@code CTMMeshBuilder} 移植；因为要在
- * {@link DynamicBlockStateModel#collectParts} 里按世界位置取邻居，所以用 NeoForge 的
+ * <p>模型按世界位置读取邻居并生成连接掩码；因为要在
+ * {@link DynamicBlockStateModel#collectParts} 里按位置取邻居，所以用 NeoForge 的
  * 动态方块状态模型，而不是普通 JSON 模型。
  *
  * <p>方块状态里这样引用：
@@ -137,7 +137,7 @@ public final class CtmCasingModel implements DynamicBlockStateModel {
         }
     }
 
-    /** 把整面四边形裁到某一个 8 × 8 象限（照 GT {@code CTMMeshBuilder#subsect}）。 */
+    /** 把整面四边形裁到某一个 8 × 8 象限。 */
     private static void subsect(MutableQuad quad, Sub submap) {
         Direction normal = quad.direction();
         float[][] xy = new float[4][2];
@@ -213,7 +213,7 @@ public final class CtmCasingModel implements DynamicBlockStateModel {
         }
     }
 
-    /** 把象限内的 0..1 UV 映射到连接子图（照 GT {@code CTMMeshBuilder#remapUVs}）。 */
+    /** 把象限内的 0..1 UV 映射到连接子图。 */
     private static void remapUvs(MutableQuad quad, Sub submap) {
         Sub unit = submap.unit();
         float[] u = new float[4];

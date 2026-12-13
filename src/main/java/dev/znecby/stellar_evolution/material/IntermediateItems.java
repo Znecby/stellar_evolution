@@ -27,7 +27,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  *
  * <p>贴图由 {@code tools/gen_intermediate_items.ps1} 生成：钢系平面件走材料模板上色（灰度模板 + 基色），
  * 8 件 3D 件走 3D 立方体模型（复用原版方块贴图）；压模机模具由
- * {@code tools/gen_die_press_molds.ps1} 生成（GTCEu 模具模板 + 深钢色）；双语名在 lang 里。
+ * {@code tools/gen_die_press_molds.ps1} 生成（外部模具模板 + 深钢色）；双语名在 lang 里。
  */
 public final class IntermediateItems {
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(StellarEvolution.MOD_ID);

@@ -9,8 +9,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfigur
 import net.minecraft.world.level.material.Fluid;
 
 /**
- * 流体喷泉配置：字段与 GT 现代版 {@code gtceu:fluid_sprout} 一一对应
- * （{@code fluid} / {@code size} / {@code surface_offset} / {@code sprout_chance}）。
+ * 地下流体泉配置：流体种类、球体直径、地表偏移与喷发概率。
+ *
+ * <p>{@code size} 是球体直径（1–64），{@code surface_offset} 是喷泉柱高出地表的高度，
+ * {@code sprout_chance} 是原点向上喷发的概率。
  */
 public record FluidSproutConfiguration(Fluid fluid, IntProvider size, IntProvider surfaceOffset, float sproutChance)
         implements FeatureConfiguration {
