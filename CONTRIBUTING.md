@@ -19,6 +19,7 @@ The build uses compile-only API jars for the optional integrations. Create `run/
 | JEI | `jei-26.1.2-neoforge-29.43.0.107.jar` |
 | Jade | `jade-26.1.8-neoforge.jar` |
 | GuideME | `guideme-26.1.17-beta.jar` |
+| AE2 | `appliedenergistics2-26.1.13-beta.jar` |
 
 Then run:
 

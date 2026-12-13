@@ -18,7 +18,7 @@ navigation:
 ## 化工与燃料
 
 - [化工总览](reference/chemistry.md)：煤化工 / 木化工流程
-- [燃料表](reference/fuels.md)：29 种燃料与四类机组
+- [燃料表](reference/fuels.md)：30 种燃料与四类机组
 - [焦化炉](machines/industry/coke-oven.md)：3×3×4 砖块干馏
 
 ## 从哪开始

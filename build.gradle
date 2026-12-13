@@ -117,6 +117,8 @@ processResources {
     filteringCharset = 'UTF-8'
     inputs.property 'version', project.version
     filesMatching('META-INF/neoforge.mods.toml') { expand version: project.version }
+    // 许可证随 jar 分发（平台审核 / 整合包作者会检查）
+    from('LICENSE') { into 'META-INF' }
     // 手册页面随模组打包；开发期由 runGuide 的 systemProperty 直接读取项目根目录的 guidebook/。
     from('guidebook') {
         into 'assets/stellar_evolution/guidebook'

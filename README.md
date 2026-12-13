@@ -21,7 +21,7 @@ Stellar Evolution is a work-in-progress tech mod centered on a **thermal pressur
 
 ## Project Status
 
-- **Version:** 0.2.0
+- **Version:** 0.2.4
 - **Minecraft:** 26.1.2
 - **Loader:** NeoForge 26.1.2.114
 - **Java:** 25
@@ -88,12 +88,13 @@ The mod has **no hard dependencies**. The following integrations are optional:
 - **JEI** — recipe lookup
 - **Jade** — block and machine information overlay
 - **GuideME** — in-game guidebook
+- **AE2** — ME pattern provider and ME interface integration for large-machine logistics
 
 ## Installation
 
 1. Install NeoForge 26.1.2.114 for Minecraft 26.1.2.
-2. Place `stellar_evolution-0.2.0.jar` into the `mods` folder.
-3. Optionally install JEI, Jade, and GuideME.
+2. Place `stellar_evolution-0.2.4.jar` into the `mods` folder.
+3. Optionally install JEI, Jade, GuideME, and AE2.
 4. Launch the game.
 
 ## Building from Source
@@ -107,8 +108,9 @@ The build references compile-only API jars for the optional integrations. Create
 | JEI | `jei-26.1.2-neoforge-29.43.0.107.jar` | [Modrinth versions](https://modrinth.com/mod/jei/versions?g=26.1.2&l=neoforge) |
 | Jade | `jade-26.1.8-neoforge.jar` | [Modrinth versions](https://modrinth.com/mod/jade/versions?g=26.1.2&l=neoforge) |
 | GuideME | `guideme-26.1.17-beta.jar` | [Modrinth versions](https://modrinth.com/mod/guideme/versions?g=26.1.2&l=neoforge) |
+| AE2 | `appliedenergistics2-26.1.13-beta.jar` | [Modrinth versions](https://modrinth.com/mod/ae2/versions?g=26.1.2&l=neoforge) |
 
-`run/` is git-ignored, so these jars are not part of the repository. They are only needed for compilation; the mod itself keeps all three integrations optional at runtime.
+`run/` is git-ignored, so these jars are not part of the repository. They are only needed for compilation; the mod itself keeps all four integrations optional at runtime.
 
 ### Build
 
@@ -124,7 +126,7 @@ On Windows:
 .\gradlew.bat build
 ```
 
-The built jar is written to `build/libs/stellar_evolution-0.2.0.jar`.
+The built jar is written to `build/libs/stellar_evolution-0.2.4.jar`.
 
 ## Development
 
@@ -140,7 +142,7 @@ The built jar is written to `build/libs/stellar_evolution-0.2.0.jar`.
 ## Documentation
 
 - Developer documentation is maintained locally and is not included in this repository.
-- The in-game GuideME guidebook source lives in [`guidebook/`](guidebook/) and is bundled with the mod.
+- The in-game GuideME guidebook source lives in [`guidebook/`](guidebook/) and is bundled with the mod. It is bilingual: `guidebook/` is Simplified Chinese and [`guidebook/_en_us/`](guidebook/_en_us/) is English; GuideME picks the language automatically.
 
 ## Contributing
 
