@@ -98,6 +98,11 @@ public class MachinePipeBlock extends AbstractPipeBlock {
         }
         // 旁边新贴了 / 拆了 AE2 样板供应器：本管的插入口要重新解析（管-管连通性变化也会走这里）
         level.invalidateCapabilities(pos);
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.AE2_LOADED) {
+            // AE2 供应器的方块实体是在 onPlace 之后才创建的：放置当拍的 updateShape 看不到它，
+            // 这个管口会漏掉连接臂（功能正常但看起来没接上）。延迟一拍重算一次。
+            level.scheduleTick(pos, this, 1);
+        }
         boolean topologyChanged = false;
         for (Direction direction : Direction.values()) {
             BlockPos neighbor = pos.relative(direction);
@@ -145,6 +150,25 @@ public class MachinePipeBlock extends AbstractPipeBlock {
             invalidateComponent(level, pos);
         }
         return result;
+    }
+
+    /** 延迟一拍的连接重算（见 {@link #neighborChanged}）：补上 AE2 供应器方块实体晚一拍创建漏掉的管口。 */
+    @Override
+    protected void tick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos,
+                        net.minecraft.util.RandomSource random) {
+        BlockState updated = state;
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = pos.relative(direction);
+            boolean connectable = connectsTo(level, pos, neighbor, level.getBlockState(neighbor), direction);
+            BooleanProperty connection = PipeParts.CONNECTIONS.get(direction);
+            BooleanProperty cut = PipeParts.CUTS.get(direction);
+            boolean cutValue = state.getValue(cut) && connectable;
+            updated = updated.setValue(cut, cutValue).setValue(connection, connectable && !cutValue);
+        }
+        if (updated != state) {
+            level.setBlock(pos, updated, Block.UPDATE_ALL);
+            level.invalidateCapabilities(pos);
+        }
     }
 
     /** 把这根管所在连通片里每根管的物品能力缓存清掉（只影响机械管，开销 = 一次 BFS）。 */
@@ -199,6 +223,10 @@ public class MachinePipeBlock extends AbstractPipeBlock {
         }
         if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isPatternProviderAt(level, neighborPos)) {
             // AE2 样板供应器：直接贴机械管即可接入（管网内虚拟缓冲，见 MePatternLinkManager）
+            return true;
+        }
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, neighborPos)) {
+            // AE2 ME 接口：贴机械管即接入（双向按资源直连），管口要画连接臂
             return true;
         }
         if (neighbor instanceof LargeMachineBlock) {

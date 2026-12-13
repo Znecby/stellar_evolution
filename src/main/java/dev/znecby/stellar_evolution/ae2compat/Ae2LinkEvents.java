@@ -34,11 +34,16 @@ public final class Ae2LinkEvents {
         }
     }
 
-    /** 机械管对外能力：样板供应器贴管推料走虚拟输入缓冲；管子没接机器 / 没装 AE2 时返回 null。 */
+    /** 机械管对外能力：样板供应器贴管推料（物品 / 流体）走虚拟输入缓冲；管子没接机器 / 没装 AE2 时返回 null。 */
     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
         event.registerBlock(Capabilities.Item.BLOCK,
                 (level, pos, state, blockEntity, side) -> level instanceof ServerLevel serverLevel
                         ? MePatternLinkManager.get(serverLevel).externalInputFor(serverLevel, pos)
+                        : null,
+                PipeBlocks.MACHINE_PIPE.get());
+        event.registerBlock(Capabilities.Fluid.BLOCK,
+                (level, pos, state, blockEntity, side) -> level instanceof ServerLevel serverLevel
+                        ? MePatternLinkManager.get(serverLevel).externalFluidInputFor(serverLevel, pos)
                         : null,
                 PipeBlocks.MACHINE_PIPE.get());
     }

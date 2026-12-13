@@ -19,7 +19,10 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.TransactionContext;
@@ -47,6 +50,8 @@ import org.jetbrains.annotations.Nullable;
 public final class MePatternLinkManager extends SavedData {
     /** 虚拟缓冲槽数（输入 / 输出各一份）。 */
     public static final int SLOTS = 18;
+    /** 流体虚拟缓冲每格容量（mB）：一次合成的流体输入 / 产物通常 ≤ 几桶。 */
+    public static final int FLUID_SLOT_CAPACITY = 8000;
     /** 输入缓冲静置多少 tick 后把剩料回推供应器。 */
     public static final int IDLE_RETURN_TICKS = 600;
     /** 管网供应器重扫间隔（tick）。 */
@@ -74,6 +79,12 @@ public final class MePatternLinkManager extends SavedData {
         private final ItemStacksResourceHandler input = new ItemStacksResourceHandler(SLOTS);
         private final ItemStacksResourceHandler output = new ItemStacksResourceHandler(SLOTS);
         private final ResourceHandler<ItemResource> externalInput = new ExternalInput();
+        /** 流体缓冲：样板里的流体输入 / 机器的流体产物同样回推供应器返回槽。 */
+        private final FluidStacksResourceHandler fluidInput =
+                new FluidStacksResourceHandler(SLOTS, FLUID_SLOT_CAPACITY);
+        private final FluidStacksResourceHandler fluidOutput =
+                new FluidStacksResourceHandler(SLOTS, FLUID_SLOT_CAPACITY);
+        private final ResourceHandler<FluidResource> externalFluidInput = new ExternalFluidInput();
         @Nullable
         private BlockPos providerPos;
         private Status status = Status.NO_PROVIDER;
@@ -81,6 +92,8 @@ public final class MePatternLinkManager extends SavedData {
         private boolean active = true;
         private long lastInputChange;
         private long inputStamp;
+        private long lastFluidInputChange;
+        private long fluidInputStamp;
         private long savedStamp;
         /** 上次扫描时刻；初始为 {@code -SCAN_INTERVAL}，让新链接 / 刚读档的链接在下一 tick 立刻重扫。 */
         private long lastScan = -SCAN_INTERVAL;
@@ -113,6 +126,27 @@ public final class MePatternLinkManager extends SavedData {
 
         public long outputAmount() {
             return amount(output);
+        }
+
+        public FluidStacksResourceHandler fluidInput() {
+            return fluidInput;
+        }
+
+        public FluidStacksResourceHandler fluidOutput() {
+            return fluidOutput;
+        }
+
+        /** 机械管对外暴露的<strong>流体</strong>句柄：只可插入，状态不是 OK 时拒绝。 */
+        public ResourceHandler<FluidResource> externalFluidInput() {
+            return externalFluidInput;
+        }
+
+        public long fluidInputAmount() {
+            return amount(fluidInput);
+        }
+
+        public long fluidOutputAmount() {
+            return amount(fluidOutput);
         }
 
         /** 只可插入的管道句柄：AE2 供应器贴管推料走这里。 */
@@ -155,6 +189,47 @@ public final class MePatternLinkManager extends SavedData {
                 return 0;   // 管道只是入口：别的管道不能从这里抽料
             }
         }
+
+        /** 流体的只可插入句柄：AE2 样板里的流体输入走这里。 */
+        private final class ExternalFluidInput implements ResourceHandler<FluidResource> {
+            @Override
+            public int size() {
+                return fluidInput.size();
+            }
+
+            @Override
+            public FluidResource getResource(int index) {
+                return fluidInput.getResource(index);
+            }
+
+            @Override
+            public long getAmountAsLong(int index) {
+                return fluidInput.getAmountAsLong(index);
+            }
+
+            @Override
+            public long getCapacityAsLong(int index, FluidResource resource) {
+                return fluidInput.getCapacityAsLong(index, resource);
+            }
+
+            @Override
+            public boolean isValid(int index, FluidResource resource) {
+                return fluidInput.isValid(index, resource);
+            }
+
+            @Override
+            public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                if (!active || status != Status.OK) {
+                    return 0;
+                }
+                return fluidInput.insert(index, resource, amount, transaction);
+            }
+
+            @Override
+            public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+                return 0;
+            }
+        }
     }
 
     private final Map<Long, Link> links = new HashMap<>();
@@ -176,9 +251,14 @@ public final class MePatternLinkManager extends SavedData {
             }
             readStacks(link.input, tag.getListOrEmpty("Input"));
             readStacks(link.output, tag.getListOrEmpty("Output"));
+            readFluids(link.fluidInput, tag.getListOrEmpty("FluidInput"));
+            readFluids(link.fluidOutput, tag.getListOrEmpty("FluidOutput"));
             link.lastInputChange = tag.getLongOr("Idle", 0L);
+            link.lastFluidInputChange = tag.getLongOr("FluidIdle", 0L);
             link.inputStamp = stamp(link.input);
-            link.savedStamp = link.inputStamp * 31L + stamp(link.output);
+            link.fluidInputStamp = stamp(link.fluidInput);
+            link.savedStamp = link.inputStamp * 31L + stamp(link.output)
+                    + link.fluidInputStamp * 31L + stamp(link.fluidOutput);
             links.put(originKey, link);
         }
     }
@@ -196,7 +276,10 @@ public final class MePatternLinkManager extends SavedData {
             }
             tag.put("Input", encodeStacks(link.input));
             tag.put("Output", encodeStacks(link.output));
+            tag.put("FluidInput", encodeFluids(link.fluidInput));
+            tag.put("FluidOutput", encodeFluids(link.fluidOutput));
             tag.putLong("Idle", link.lastInputChange);
+            tag.putLong("FluidIdle", link.lastFluidInputChange);
             root.put(Long.toString(entry.getKey()), tag);
         }
         return root;
@@ -227,7 +310,24 @@ public final class MePatternLinkManager extends SavedData {
         if (origin == null) {
             return null;
         }
-        return linkFor(level, origin).externalInput();
+        ResourceHandler<ItemResource> handler = linkFor(level, origin).externalInput();
+        return handler;
+    }
+
+    /**
+     * 机械管对外<strong>流体</strong>能力的入口：样板里的流体输入（水 / 酸等）推进管网虚拟流体缓冲。
+     * <p>与物品入口同口径：管子不属于机器 / 未装 AE2 时返回 null。
+     */
+    @Nullable
+    public ResourceHandler<FluidResource> externalFluidInputFor(ServerLevel level, BlockPos pipePos) {
+        if (!Ae2LinkHooks.AE2_LOADED) {
+            return null;
+        }
+        BlockPos origin = LargeMachines.pipeOwner(level, pipePos);
+        if (origin == null) {
+            return null;
+        }
+        return linkFor(level, origin).externalFluidInput();
     }
 
     /**
@@ -284,6 +384,9 @@ public final class MePatternLinkManager extends SavedData {
                 if (amount(link.output) > 0L) {
                     Ae2LinkHooks.pushToReturn(level, link.providerPos, link.output);
                 }
+                if (amount(link.fluidOutput) > 0L) {
+                    Ae2LinkHooks.pushFluidsToReturn(level, link.providerPos, link.fluidOutput);
+                }
                 long inputStamp = stamp(link.input);
                 if (inputStamp != link.inputStamp) {
                     link.inputStamp = inputStamp;
@@ -291,9 +394,17 @@ public final class MePatternLinkManager extends SavedData {
                 } else if (now - link.lastInputChange > IDLE_RETURN_TICKS && amount(link.input) > 0L) {
                     Ae2LinkHooks.pushToReturn(level, link.providerPos, link.input);
                 }
+                long fluidStamp = stamp(link.fluidInput);
+                if (fluidStamp != link.fluidInputStamp) {
+                    link.fluidInputStamp = fluidStamp;
+                    link.lastFluidInputChange = now;
+                } else if (now - link.lastFluidInputChange > IDLE_RETURN_TICKS && amount(link.fluidInput) > 0L) {
+                    Ae2LinkHooks.pushFluidsToReturn(level, link.providerPos, link.fluidInput);
+                }
             }
 
-            long savedStamp = stamp(link.input) * 31L + stamp(link.output);
+            long savedStamp = stamp(link.input) * 31L + stamp(link.output)
+                    + stamp(link.fluidInput) * 31L + stamp(link.fluidOutput);
             if (savedStamp != link.savedStamp) {
                 link.savedStamp = savedStamp;
                 setDirty();
@@ -365,6 +476,53 @@ public final class MePatternLinkManager extends SavedData {
         long stamp = 1L;
         for (int i = 0; i < handler.size(); i++) {
             ItemResource resource = handler.getResource(i);
+            long amount = handler.getAmountAsLong(i);
+            stamp = stamp * 31L + (resource.isEmpty() ? 0L : resource.hashCode());
+            stamp = stamp * 31L + amount;
+        }
+        return stamp;
+    }
+
+    // ---- 流体缓冲（与物品同口径：逐格编码，空槽存空 CompoundTag）
+
+    private static ListTag encodeFluids(FluidStacksResourceHandler handler) {
+        ListTag list = new ListTag();
+        for (int i = 0; i < handler.size(); i++) {
+            FluidResource resource = handler.getResource(i);
+            long amount = handler.getAmountAsLong(i);
+            Tag tag = resource.isEmpty() || amount <= 0L
+                    ? new CompoundTag()
+                    : FluidStack.CODEC.encodeStart(NbtOps.INSTANCE,
+                            resource.toStack((int) Math.min(amount, Integer.MAX_VALUE)))
+                            .result().orElseGet(CompoundTag::new);
+            list.add(tag);
+        }
+        return list;
+    }
+
+    private static void readFluids(FluidStacksResourceHandler handler, ListTag list) {
+        for (int i = 0; i < handler.size() && i < list.size(); i++) {
+            Optional<FluidStack> parsed = FluidStack.CODEC.parse(NbtOps.INSTANCE, list.get(i)).result();
+            if (parsed.isEmpty() || parsed.get().isEmpty()) {
+                continue;
+            }
+            FluidStack stack = parsed.get();
+            handler.set(i, FluidResource.of(stack), stack.getAmount());
+        }
+    }
+
+    private static long amount(FluidStacksResourceHandler handler) {
+        long total = 0L;
+        for (int i = 0; i < handler.size(); i++) {
+            total += handler.getAmountAsLong(i);
+        }
+        return total;
+    }
+
+    private static long stamp(FluidStacksResourceHandler handler) {
+        long stamp = 1L;
+        for (int i = 0; i < handler.size(); i++) {
+            FluidResource resource = handler.getResource(i);
             long amount = handler.getAmountAsLong(i);
             stamp = stamp * 31L + (resource.isEmpty() ? 0L : resource.hashCode());
             stamp = stamp * 31L + amount;

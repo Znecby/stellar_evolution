@@ -72,6 +72,12 @@ public class BioMachineBlockEntity extends AbstractLargeMachineBlockEntity imple
     /** 本机是否<strong>有活可干</strong>（条件满足 + 料够 + 放得下）—— 没活就停在这一刻：进度清零、Jade 不画配方槽、可动部件也停。 */
     private boolean hasWork;
 
+    /** 当前匹配到的配方（切换时进度清零、按新配方重新计时）。 */
+    @Nullable
+    private BioRecipe currentRecipe;
+    /** 当前配方的刻数（0 = 无配方 → 按基础占用显示 / 计 DP）。 */
+    private double recipeTicks;
+
     public BioMachineBlockEntity(BlockPos pos, BlockState state) {
         super(BioMachineBlocks.BIO_MACHINE_ENTITY.get(), pos, state);
     }
@@ -200,7 +206,8 @@ public class BioMachineBlockEntity extends AbstractLargeMachineBlockEntity imple
      */
     @Override
     public double maxUsefulFlowRate() {
-        return isLargeMachine() ? kind().baseFlowRate() * PARALLEL : 0.0D;
+        // 无配方：按 1× 基准占用；有配方：按「把该配方压到 1t 所需热流率」占用（超频越大占用越高）
+        return isLargeMachine() ? kind().baseFlowRate() * (recipeTicks > 0.0D ? recipeTicks : 1.0D) : 0.0D;
     }
 
     /**
@@ -208,8 +215,12 @@ public class BioMachineBlockEntity extends AbstractLargeMachineBlockEntity imple
      * 断电 / 超载 / 条件不满足 / <strong>待料</strong>则停转并清零（见 {@link #stall()} —— 没活就不空转）。
      * <p>周期完成时按本机的配方类型（{@link BioRecipeType}）尝试结算一次：条件（温度带 / 热流率门槛）+
      * 原料（物品 / 流体，从输入容器取）+ 产物（进输出容器），全部走 {@link BioRecipes#craftOnce} 的事务。
-     * <p><strong>并行</strong>：机器固定 {@link #PARALLEL} 条并行，每条要 {@link #BASE_FLOW_RATE}（正好一台热力引擎）；
-     * 每刻推进的「配方刻」= min(热流率 ÷ 基准, 并行数)，所以热流率越低越慢，8 条全开时每刻最多结算 {@link #PARALLEL} 次。
+     * <p><strong>超频 + 并行（GT 口径）</strong>：
+     * <ul>
+     *   <li><strong>超频</strong>：超频倍率 = 热流率 ÷ 本机基准（不设上限），单件时长 = max(1t, 配方刻数 ÷ 超频倍率)；</li>
+     *   <li><strong>并行</strong>：最多 {@link #PARALLEL} 件<strong>同时</strong>推进，并行<strong>不压缩</strong>配方时长，
+     *       只决定每刻最多结算几件 → 每刻产出 = 并行数 ÷ 单件时长（满超频 + 满并行 = 每刻 8 件）。</li>
+     * </ul>
      * <p><strong>温度带看机器上的供能铜块数量</strong>（{@link #currentBand()}），与快慢（网络热流率）解耦。
      */
     @Override
@@ -220,30 +231,45 @@ public class BioMachineBlockEntity extends AbstractLargeMachineBlockEntity imple
         double flowRate = load.flowRate();
         BioRecipeType type = BioRecipeType.of(BioMachineBlocks.kindOf(getBlockState().getBlock()));
         FermentationKinetics.Band band = currentBand();
+        // 先认配方：即使超载也要按配方算占用（否则占用一降一升会来回抖动）
+        BioRecipe recipe = flowRate > 0.0D
+                ? BioRecipes.find(type, itemHandler, fluidHandler, band, flowRate) : null;
+        if (recipe != null) {
+            if (recipe != currentRecipe) {
+                currentRecipe = recipe;
+                progress = 0.0D;   // 切换配方：按新配方重新计时
+            }
+            cycleTicks = recipe.baseTicks();
+            recipeTicks = recipe.baseTicks();
+        } else {
+            currentRecipe = null;
+            recipeTicks = 0.0D;    // 无配方：按 1× 基准占用
+        }
         // 断电 / 超载 / 条件不满足 / 待料（料不够、输出放不下）→ 停在这一刻：不推进进度、Jade 不画配方槽
-        if (load.overloaded() || flowRate <= 0.0D
-                || !BioRecipes.canCraft(type, itemHandler, fluidHandler, band, flowRate)) {
+        if (load.overloaded() || flowRate <= 0.0D || recipe == null) {
             stall();
             return;
         }
         hasWork = true;
-        // 并行条数：每条并行要一份基准热流率（按机种），最多 PARALLEL 条；每刻推进「条数」刻配方进度
-        double speed = Math.min(flowRate / baseFlowRate(), PARALLEL);
-        progress += speed;
+        // GT 口径：超频压缩单件时长（最小 1t）；并行只限制「同时推进几件」，不参与压缩配方时长
+        double overclock = Math.max(1.0D, flowRate / baseFlowRate());
+        double duration = Math.max(1.0D, cycleTicks / overclock);
+        double rate = PARALLEL / duration;
+        progress = Math.min(PARALLEL, progress + rate);
         int done = 0;
-        while (done < PARALLEL && progress >= cycleTicks) {
+        while (done < PARALLEL && progress >= 1.0D) {
             BioRecipe crafted = BioRecipes.craftOnce(type, itemHandler, fluidHandler, band, flowRate);
             if (crafted == null) {
                 break;   // 这一 tick 里料被前几条吃完了，剩下的留给下一 tick（不扣进度）
             }
-            progress -= cycleTicks;
+            progress -= 1.0D;
             done++;
             // 周期跟随配方：下个周期按刚结算那条的 baseTicks 走
             cycleTicks = crafted.baseTicks();
         }
-        // Jade：剩余配方时长 = (本周期总刻数 − 已完成刻) ÷ 每刻推进刻数；8 条并行全开（speed ≥ 并行数）即「满速」
-        jadeRecipeProgress = Math.min(1.0D, progress / cycleTicks);
-        jadeRecipeTicks = speed >= PARALLEL ? 0 : (int) Math.ceil((cycleTicks - progress) / speed);
+        // Jade：进度 = 距离下一件的完成度；剩余时长 = 下一件还差多少 tick
+        jadeRecipeProgress = Math.min(1.0D, progress);
+        jadeRecipeTicks = rate <= 0.0D ? 0 : (int) Math.ceil((1.0D - progress) / rate);
     }
 
     /** 没活可干（断电 / 超载 / 待料）：进度清零、Jade 不画配方槽、可动部件停。 */

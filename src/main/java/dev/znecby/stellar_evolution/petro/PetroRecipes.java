@@ -14,6 +14,7 @@ import dev.znecby.stellar_evolution.recipe.RecipeTable;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import java.util.ArrayList;
 import java.util.List;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 石化线配方<strong>结算器</strong>：把 {@link PetroLine 产线配置表}喂给大机器物流能力，
@@ -46,12 +47,26 @@ public final class PetroRecipes {
     }
 
     /**
+     * 找出当前<strong>第一条</strong>能结算的配方行（干跑不落）。
+     * <p>机器用它拿「当前配方」并在切换配方时重置进度。
+     */
+    @Nullable
+    public static Row find(PetroMachineKind kind, LargeMachineItemHandler items, LargeMachineFluidHandler fluids) {
+        for (Row row : serverTable(kind).entries()) {
+            if (tryRow(row, items, fluids, false)) {
+                return row;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 只试不落：当前料情下本机种能不能结算一次（事务开完就关，等于整体回滚）。
      * <p>机器用它判断<strong>「有没有活干」</strong> —— 没活就停在这一刻（进度清零、Jade 不画配方槽、可动部件也停）。
      */
     public static boolean canCraft(PetroMachineKind kind, LargeMachineItemHandler items,
                                    LargeMachineFluidHandler fluids) {
-        return craftOnce(kind, items, fluids, false);
+        return find(kind, items, fluids) != null;
     }
 
     /**

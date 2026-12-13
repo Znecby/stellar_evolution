@@ -55,6 +55,11 @@ public class FissionMachineBlockEntity extends AbstractLargeMachineBlockEntity
 
     /** 当前配方的基准周期（刻）：按配方走，允许同机不同时长。 */
     private int currentCycleTicks = 1;
+    /** 当前匹配到的配方（切换时进度清零、按新配方重新计时）。 */
+    @Nullable
+    private FissionRecipe currentRecipe;
+    /** 当前配方的刻数（0 = 无配方 → 按基础占用显示 / 计 DP）。 */
+    private double recipeTicks;
     /** 客户端平滑转速 0..1（起转 / 停机时缓入缓出，避免瞬间跳变）。 */
     private float spin;
     /** 本次载入后是否已强制刷新过一次光照 / 填充格（不存盘）。 */
@@ -354,7 +359,8 @@ public class FissionMachineBlockEntity extends AbstractLargeMachineBlockEntity
 
     @Override
     public double maxUsefulFlowRate() {
-        return kind().baseFlowRate() * PARALLEL;
+        // 无配方按 1× 基准；有配方按「该配方压到 1t 所需热流率」占用（超频越大占用越高）
+        return kind().baseFlowRate() * (recipeTicks > 0.0D ? recipeTicks : 1.0D);
     }
 
     /**
@@ -368,30 +374,41 @@ public class FissionMachineBlockEntity extends AbstractLargeMachineBlockEntity
             return;
         }
         double flowRate = load.flowRate();
-        if (load.overloaded() || flowRate <= 0.0D) {
+        // 先认配方：即使超载也要按配方算占用（否则占用一降一升会来回抖动）
+        FissionRecipe recipe = flowRate > 0.0D
+                ? FissionRecipes.find(kind(), itemHandler, fluidHandler, currentBand(), flowRate) : null;
+        if (recipe != null) {
+            currentCycleTicks = Math.max(1, recipe.ticks());
+            if (recipe != currentRecipe) {
+                currentRecipe = recipe;
+                progress = 0.0D;   // 切换配方：按新配方重新计时
+            }
+            recipeTicks = currentCycleTicks;
+        } else {
+            currentRecipe = null;
+            recipeTicks = 0.0D;    // 无配方：按 1× 基准占用
+        }
+        if (load.overloaded() || flowRate <= 0.0D || recipe == null) {
             stall();
             return;
         }
-        FissionRecipe recipe = FissionRecipes.find(kind(), itemHandler, fluidHandler, currentBand(), flowRate);
-        if (recipe == null) {
-            stall();
-            return;
-        }
-        currentCycleTicks = Math.max(1, recipe.ticks());
         int cycle = currentCycleTicks;
-        double speed = Math.min(flowRate / baseFlowRate(), PARALLEL);
-        progress += speed;
+        // GT 口径：超频压缩单件时长（最小 1t）；并行只限制「同时推进几件」，不压缩配方时长
+        double overclock = Math.max(1.0D, flowRate / baseFlowRate());
+        double duration = Math.max(1.0D, cycle / overclock);
+        double rate = PARALLEL / duration;
+        progress = Math.min(PARALLEL, progress + rate);
         int done = 0;
-        while (done < PARALLEL && progress >= cycle) {
+        while (done < PARALLEL && progress >= 1.0D) {
             // 先结算再扣进度：输出放不下时整笔回滚，不能白白吃掉进度。
             if (!FissionRecipes.craftOnce(kind(), itemHandler, fluidHandler, currentBand(), flowRate)) {
                 break;
             }
-            progress -= cycle;
+            progress -= 1.0D;
             done++;
         }
-        jadeRecipeProgress = Math.min(1.0D, progress / cycle);
-        jadeRecipeTicks = speed >= PARALLEL ? 0 : (int) Math.ceil((cycle - progress) / speed);
+        jadeRecipeProgress = Math.min(1.0D, progress);
+        jadeRecipeTicks = rate <= 0.0D ? 0 : (int) Math.ceil((1.0D - progress) / rate);
     }
 
     /** 没活可干：进度清零、Jade 不画配方槽、可动部件停。 */

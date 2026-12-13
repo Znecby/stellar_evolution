@@ -394,6 +394,10 @@ public final class LargeMachines {
                 || GrateSource.isGrate(state)) {
             return false;
         }
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, pos)) {
+            // AE2 ME 接口：不注册标准物品能力，但按资源直连（见 LargeMachineItemHandler#extraInputCount 等）
+            return true;
+        }
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         // 只接「外部模组」的物品容器：原版与本体方块已由上面的白名单 / 各专属分支处理，
         // 否则本体的机器（同样注册了物品能力）会被误判成物流容器。
@@ -649,6 +653,19 @@ public final class LargeMachines {
                             found.add(new Connected(tankPos, true));
                         }
                     }
+                } else if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, neighbor)) {
+                    // AE2 ME 接口：同时按物品与流体接入（不摊平进 refs，走「按资源直连」通道）
+                    if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                        // 旧存档 / 先放管后放接口：管口连接臂可能漏了，补一次延迟重算让它接上
+                        BlockState pipeState = level.getBlockState(member);
+                        var connection = MachinePipeBlock.CONNECTIONS.get(direction);
+                        if (connection != null && pipeState.hasProperty(connection)
+                                && !pipeState.getValue(connection)) {
+                            serverLevel.scheduleTick(member, pipeState.getBlock(), 1);
+                        }
+                    }
+                    found.add(new Connected(neighbor.immutable(), false));
+                    found.add(new Connected(neighbor.immutable(), true));
                 } else if (isItemContainer(level, neighbor)) {
                     // 其它模组物品容器（精妙存储 / 背包等）：任意一面贴着机械管即接入
                     found.add(new Connected(neighbor.immutable(), false));

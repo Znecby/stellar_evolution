@@ -6,8 +6,11 @@ import appeng.api.config.Actionable;
 import appeng.api.networking.IGridNode;
 import appeng.api.networking.IInWorldGridNodeHost;
 import appeng.api.networking.crafting.ICraftingProvider;
+import appeng.api.stacks.AEFluidKey;
 import appeng.api.stacks.AEItemKey;
+import appeng.api.stacks.AEKey;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
+import dev.znecby.stellar_evolution.pipe.MachinePipeBlock;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -16,11 +19,16 @@ import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ItemResource;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
@@ -55,16 +63,34 @@ public final class Ae2PatternPortIntegration {
 
     /**
      * 沿整张机械管网找贴着的<strong>全部</strong>样板供应器（去重，按坐标稳定排序）。
-     * <p>管网里允许接 1 个；多于 1 个由调用方报错并停止工作。
+     * <p>只看<strong>真正接通的管口</strong>（{@code CONNECTIONS} 为 true）：剪刀切断的面不算接入，
+     * 视觉上的管臂与功能保持一致。
+     * <p>若供应器明明贴着、但该管口的连接臂漏了（AE2 方块实体晚一拍创建），顺手给它排一次延迟重算，
+     * 下一 tick 连接臂就会补上（旧存档 / 先放管后放供应器的场景）。
      */
     public static List<BlockPos> findProviders(BlockGetter level, Collection<BlockPos> pipes) {
         List<BlockPos> found = new ArrayList<>();
         Set<BlockPos> seen = new HashSet<>();
         for (BlockPos pipe : pipes) {
+            BlockState state = level.getBlockState(pipe);
+            if (!(state.getBlock() instanceof MachinePipeBlock pipeBlock)) {
+                continue;
+            }
             for (Direction side : Direction.values()) {
                 BlockPos pos = pipe.relative(side);
-                if (seen.add(pos) && isPatternProviderAt(level, pos)) {
+                if (!seen.add(pos) || !isPatternProviderAt(level, pos)) {
+                    continue;
+                }
+                BooleanProperty connection = MachinePipeBlock.CONNECTIONS.get(side);
+                BooleanProperty cut = MachinePipeBlock.CUTS.get(side);
+                if (connection == null) {
+                    continue;
+                }
+                if (state.getValue(connection)) {
                     found.add(pos.immutable());
+                } else if (level instanceof ServerLevel serverLevel && cut != null && !state.getValue(cut)) {
+                    // 不是被剪刀切断、只是没连上：补一次延迟重算，把管口接上
+                    serverLevel.scheduleTick(pipe, pipeBlock, 1);
                 }
             }
         }
@@ -78,23 +104,14 @@ public final class Ae2PatternPortIntegration {
         if (be == null) {
             return 0;
         }
-        GenericInternalInventory generic = null;
-        ResourceHandler<ItemResource> items = null;
-        if (be instanceof PatternProviderLogicHost host) {
-            generic = host.getLogic().getReturnInv();
-        } else {
-            generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, null);
-            items = level.getCapability(Capabilities.Item.BLOCK, providerPos, null);
-            if (generic == null && items == null) {
-                for (Direction side : Direction.values()) {
-                    generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, side);
-                    if (generic != null) {
-                        break;
-                    }
-                    items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side);
-                    if (items != null) {
-                        break;
-                    }
+        GenericInternalInventory generic = resolveGeneric(level, be, providerPos);
+        ResourceHandler<ItemResource> items = generic == null
+                ? level.getCapability(Capabilities.Item.BLOCK, providerPos, null) : null;
+        if (generic == null && items == null) {
+            for (Direction side : Direction.values()) {
+                items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side);
+                if (items != null) {
+                    break;
                 }
             }
         }
@@ -111,7 +128,7 @@ public final class Ae2PatternPortIntegration {
             }
             int amount = (int) Math.min(amountLong, Integer.MAX_VALUE);
             int moved = generic != null
-                    ? insertIntoGeneric(generic, resource, amount)
+                    ? insertIntoGeneric(generic, AEItemKey.of(resource), amount)
                     : insertIntoItems(items, resource, amount);
             if (moved > 0) {
                 buffer.set(slot, resource, amount - moved);
@@ -119,6 +136,53 @@ public final class Ae2PatternPortIntegration {
             }
         }
         return total;
+    }
+
+    /** 把缓冲里的<strong>流体</strong>推进指定供应器的返回槽；返回实际移动数量（mB）。 */
+    public static int pushFluidsToReturn(Level level, BlockPos providerPos, FluidStacksResourceHandler buffer) {
+        BlockEntity be = level.getBlockEntity(providerPos);
+        if (be == null) {
+            return 0;
+        }
+        GenericInternalInventory generic = resolveGeneric(level, be, providerPos);
+        if (generic == null) {
+            return 0;
+        }
+        int total = 0;
+        for (int slot = 0; slot < buffer.size(); slot++) {
+            FluidResource resource = buffer.getResource(slot);
+            long amountLong = buffer.getAmountAsLong(slot);
+            if (resource.isEmpty() || amountLong <= 0L) {
+                continue;
+            }
+            int amount = (int) Math.min(amountLong, Integer.MAX_VALUE);
+            int moved = insertIntoGeneric(generic, AEFluidKey.of(resource), amount);
+            if (moved > 0) {
+                buffer.set(slot, resource, amount - moved);
+                total += moved;
+            }
+        }
+        return total;
+    }
+
+    /** 供应器返回槽：本体走 Logic 的返回库存，其它附属按 GENERIC_INTERNAL_INV 能力找。 */
+    @Nullable
+    private static GenericInternalInventory resolveGeneric(Level level, BlockEntity be, BlockPos providerPos) {
+        if (be instanceof PatternProviderLogicHost host) {
+            return host.getLogic().getReturnInv();
+        }
+        GenericInternalInventory generic =
+                level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, null);
+        if (generic != null) {
+            return generic;
+        }
+        for (Direction side : Direction.values()) {
+            generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, side);
+            if (generic != null) {
+                return generic;
+            }
+        }
+        return null;
     }
 
     private static boolean isPatternProvider(@Nullable BlockEntity be) {
@@ -140,8 +204,7 @@ public final class Ae2PatternPortIntegration {
     }
 
     /** AE2 通用内部库存：逐槽先模拟后执行，返回实际插入量。 */
-    private static int insertIntoGeneric(GenericInternalInventory inventory, ItemResource resource, int amount) {
-        AEItemKey key = AEItemKey.of(resource);
+    private static int insertIntoGeneric(GenericInternalInventory inventory, AEKey key, int amount) {
         long remaining = amount;
         int moved = 0;
         for (int slot = 0; slot < inventory.size() && remaining > 0L; slot++) {

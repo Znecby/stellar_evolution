@@ -13,6 +13,7 @@ import dev.znecby.stellar_evolution.large.LargeMachineItemHandler;
 import dev.znecby.stellar_evolution.multiblock.MultiblockCell;
 import dev.znecby.stellar_evolution.multiblock.MultiblockControllerBlockEntity;
 import dev.znecby.stellar_evolution.multiblock.MultiblockPattern;
+import dev.znecby.stellar_evolution.petro.PetroLine;
 import dev.znecby.stellar_evolution.petro.PetroMachineKind;
 import dev.znecby.stellar_evolution.petro.PetroRecipes;
 import dev.znecby.stellar_evolution.thermal.ThermalLoad;
@@ -73,6 +74,11 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
     private boolean working;
     /** 本机是否<strong>有活可干</strong>（料够 + 放得下）。 */
     private boolean hasWork;
+    /** 当前匹配到的配方行（切换时进度清零、按新配方重新计时）。 */
+    @Nullable
+    private PetroLine.Row currentRow;
+    /** 当前配方的刻数（0 = 无配方 → 按基础占用显示 / 计 DP）。 */
+    private double recipeTicks;
     /** Jade：工作中的「剩余配方时长」（刻）；{@code -1} 没在工作 / {@code 0} 已饱和。 */
     private int jadeRecipeTicks = -1;
     /** Jade：当前周期进度 0..1。 */
@@ -211,29 +217,40 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
 
     /** 按网络热流率推进干馏周期；断电 / 超载 / 待料则停转（不推进、不发光）。 */
     private void tickCoking(ServerLevel level, @Nullable ThermalLoad load) {
-        if (load == null || load.overloaded() || load.flowRate() <= 0.0D) {
-            stall();
-            setLit(false);
-            return;
+        double flowRate = load == null ? 0.0D : load.flowRate();
+        // 先认配方：即使超载也要按配方算占用（否则占用一降一升会来回抖动）
+        PetroLine.Row row = flowRate > 0.0D ? PetroRecipes.find(KIND, itemHandler, fluidHandler) : null;
+        if (row != null) {
+            if (row != currentRow) {
+                currentRow = row;
+                progress = 0.0D;   // 切换配方：按新配方重新计时
+            }
+            recipeTicks = CYCLE_TICKS;
+        } else {
+            currentRow = null;
+            recipeTicks = 0.0D;    // 无配方：按 1× 基准占用
         }
-        if (!PetroRecipes.canCraft(KIND, itemHandler, fluidHandler)) {
+        if (load == null || load.overloaded() || flowRate <= 0.0D || row == null) {
             stall();
             setLit(false);
             return;
         }
         hasWork = true;
-        double speed = Math.min(load.flowRate() / BASE_FLOW_RATE, PARALLEL);
-        progress += speed;
+        // GT 口径：超频压缩单件时长（最小 1t）；并行只限制「同时推进几件」，不压缩配方时长
+        double overclock = Math.max(1.0D, load.flowRate() / BASE_FLOW_RATE);
+        double duration = Math.max(1.0D, CYCLE_TICKS / overclock);
+        double rate = PARALLEL / duration;
+        progress = Math.min(PARALLEL, progress + rate);
         int done = 0;
-        while (done < PARALLEL && progress >= CYCLE_TICKS) {
+        while (done < PARALLEL && progress >= 1.0D) {
             if (!PetroRecipes.craftOnce(KIND, itemHandler, fluidHandler)) {
                 break;   // 这一 tick 里料被前面的并行吃完了，剩下的留给下一 tick
             }
-            progress -= CYCLE_TICKS;
+            progress -= 1.0D;
             done++;
         }
-        jadeRecipeProgress = Math.min(1.0D, progress / CYCLE_TICKS);
-        jadeRecipeTicks = speed >= PARALLEL ? 0 : (int) Math.ceil((CYCLE_TICKS - progress) / speed);
+        jadeRecipeProgress = Math.min(1.0D, progress);
+        jadeRecipeTicks = rate <= 0.0D ? 0 : (int) Math.ceil((1.0D - progress) / rate);
         setLit(true);
     }
 
@@ -329,7 +346,7 @@ public class CokeOvenControllerBlockEntity extends MultiblockControllerBlockEnti
 
     @Override
     public double maxUsefulFlowRate() {
-        return BASE_FLOW_RATE * PARALLEL;
+        return BASE_FLOW_RATE * (recipeTicks > 0.0D ? recipeTicks : 1.0D);
     }
 
     /** 炉体是红砖，成型后物流仓基底也切成红砖块。 */

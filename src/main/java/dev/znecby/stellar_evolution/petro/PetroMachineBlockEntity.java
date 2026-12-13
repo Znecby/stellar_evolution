@@ -59,6 +59,11 @@ public class PetroMachineBlockEntity extends AbstractLargeMachineBlockEntity imp
     private boolean lightRefreshed;
     /** 当前周期的刻数（1.0 倍速）——跟随<strong>结算配方</strong>走，缺省 {@link PetroRecipes#DEFAULT_TICKS}。 */
     private double cycleTicks = PetroRecipes.DEFAULT_TICKS;
+    /** 当前匹配到的配方行（切换时进度清零、按新配方重新计时）。 */
+    @Nullable
+    private PetroLine.Row currentRow;
+    /** 当前配方的刻数（0 = 无配方 → 按基础占用显示 / 计 DP）。 */
+    private double recipeTicks;
     /** 状态码（供命令）：0 无热压差 / 超载 · 1 待料 · 2 工作中。 */
     private int status;
     /** 本机是否<strong>有活可干</strong>（料够 + 放得下）—— 没活就停在这一刻：进度清零、Jade 不画配方槽、可动部件也停。 */
@@ -173,12 +178,12 @@ public class PetroMachineBlockEntity extends AbstractLargeMachineBlockEntity imp
     }
 
     /**
-     * 大机器「有效热流率」上限 = 并行数 × 单条并行的基准热流率（{@code PARALLEL × kind.baseFlowRate()}）；
-     * 超过它 HP 对本机再无效果，占用 DP 也不再计。
+     * 大机器「有效热流率」上限：无配方按 1× 基准；有配方按「把该配方压到 1t 所需热流率」
+     * （{@code 基准 × 配方刻数}），超频越大占用越高。
      */
     @Override
     public double maxUsefulFlowRate() {
-        return kind().baseFlowRate() * PARALLEL;
+        return kind().baseFlowRate() * (recipeTicks > 0.0D ? recipeTicks : 1.0D);
     }
 
     /**
@@ -192,36 +197,45 @@ public class PetroMachineBlockEntity extends AbstractLargeMachineBlockEntity imp
     public void onThermalTick(ThermalLoad load) {
         double flowRate = load.flowRate();
         PetroMachineKind kind = kind();
-        if (load.overloaded() || flowRate <= 0.0D) {
-            stall();
-            status = 0;
-            return;
+        // 先认配方：即使超载也要按配方算占用（否则占用一降一升会来回抖动）
+        PetroLine.Row row = flowRate > 0.0D ? PetroRecipes.find(kind, itemHandler, fluidHandler) : null;
+        if (row != null) {
+            if (row != currentRow) {
+                currentRow = row;
+                progress = 0.0D;   // 切换配方：按新配方重新计时
+            }
+            cycleTicks = kind.cycleTicks();
+            recipeTicks = cycleTicks;
+        } else {
+            currentRow = null;
+            recipeTicks = 0.0D;    // 无配方：按 1× 基准占用
         }
-        // 待料（料不够 / 输出放不下）→ 停在这一刻：不推进进度、Jade 不画配方槽、可动部件也停
-        if (!PetroRecipes.canCraft(kind, itemHandler, fluidHandler)) {
+        // 断电 / 超载 / 待料（料不够、输出放不下）→ 停在这一刻：不推进进度、Jade 不画配方槽、可动部件也停
+        if (load.overloaded() || flowRate <= 0.0D || row == null) {
             stall();
-            status = 1;
+            status = load.overloaded() || flowRate <= 0.0D ? 0 : 1;
             return;
         }
         hasWork = true;
-        cycleTicks = kind.cycleTicks();
-        // 并行条数：每条并行要一份基准热流率（按机种），最多 PARALLEL 条；每刻推进「条数」刻配方进度
-        double speed = Math.min(flowRate / baseFlowRate(), PARALLEL);
-        progress += speed;
+        // GT 口径：超频压缩单件时长（最小 1t）；并行只限制「同时推进几件」，不压缩配方时长
+        double overclock = Math.max(1.0D, flowRate / baseFlowRate());
+        double duration = Math.max(1.0D, cycleTicks / overclock);
+        double rate = PARALLEL / duration;
+        progress = Math.min(PARALLEL, progress + rate);
         int done = 0;
         boolean crafted = false;
-        while (done < PARALLEL && progress >= cycleTicks) {
+        while (done < PARALLEL && progress >= 1.0D) {
             if (!PetroRecipes.craftOnce(kind, itemHandler, fluidHandler)) {
                 break;   // 这一 tick 里料被前几条吃完了，剩下的留给下一 tick（不扣进度）
             }
-            progress -= cycleTicks;
+            progress -= 1.0D;
             done++;
             crafted = true;
         }
         status = crafted ? 2 : 1;
-        // Jade：剩余配方时长 = (本周期总刻数 − 已完成刻) ÷ 每刻推进刻数；8 条并行全开（speed ≥ 并行数）即「满速」
-        jadeRecipeProgress = Math.min(1.0D, progress / cycleTicks);
-        jadeRecipeTicks = speed >= PARALLEL ? 0 : (int) Math.ceil((cycleTicks - progress) / speed);
+        // Jade：进度 = 距离下一件的完成度；剩余时长 = 下一件还差多少 tick
+        jadeRecipeProgress = Math.min(1.0D, progress);
+        jadeRecipeTicks = rate <= 0.0D ? 0 : (int) Math.ceil((1.0D - progress) / rate);
     }
 
     /** 没活可干（断电 / 超载 / 待料）：进度清零、Jade 不画配方槽、可动部件停。 */

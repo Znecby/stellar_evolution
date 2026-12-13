@@ -57,6 +57,34 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
     /** 子类可追加额外槽位（例如 AE2 样板链接的虚拟输入 / 输出缓冲）。 */
     protected void appendExtraRefs(Level level, List<Ref<T>> list) {}
 
+    // ---- 按资源直连的外部源 / 汇（AE2 ME 接口：背后是整张网络，不能摊平成 refs 枚举全部键）
+
+    /** 子类可追加「按资源直接计数」的输入源（只看不取）。 */
+    protected long extraInputCount(Level level, T resource) {
+        return 0L;
+    }
+
+    /** 子类可追加「按资源直接抽取」的输入源。 */
+    protected int extractExtraInput(Level level, T resource, int amount, TransactionContext transaction) {
+        return 0;
+    }
+
+    /** 子类可追加「按谓词找第一个匹配资源」的输入源（标签 / 燃料匹配用）。 */
+    @Nullable
+    protected T firstExtraInput(Level level, Predicate<T> predicate) {
+        return null;
+    }
+
+    /** 子类可追加「按谓词直接抽取」的输入源。 */
+    protected int extractExtraInput(Level level, Predicate<T> predicate, int amount, TransactionContext transaction) {
+        return 0;
+    }
+
+    /** 子类可追加「按资源直接写入」的输出汇（AE2 ME 接口）。 */
+    protected int insertExtraOutputs(Level level, T resource, int amount, TransactionContext transaction) {
+        return 0;
+    }
+
     private List<Ref<T>> refs() {
         return refs(false);
     }
@@ -193,7 +221,8 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
                 return resource;
             }
         }
-        return null;
+        Level level = machine.level();
+        return level == null ? null : firstExtraInput(level, predicate);
     }
 
     /** 机器自己：输入容器里当前有货的资源（每个槽一条，可能重复）。 */
@@ -238,6 +267,10 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
                 break;
             }
         }
+        Level level = machine.level();
+        if (moved < amount && level != null) {
+            moved += extractExtraInput(level, resource, amount - moved, transaction);
+        }
         return moved;
     }
 
@@ -260,6 +293,10 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
                 break;
             }
         }
+        Level level = machine.level();
+        if (moved < amount && level != null) {
+            moved += extractExtraInput(level, predicate, amount - moved, transaction);
+        }
         return moved;
     }
 
@@ -279,7 +316,8 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
                 total += ref.handler().getAmountAsLong(ref.slot());
             }
         }
-        return total;
+        Level level = machine.level();
+        return level == null ? total : total + extraInputCount(level, resource);
     }
 
     /** 机器自己：把产物放进<strong>输出容器</strong>。 */
@@ -293,6 +331,10 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
             if (moved >= amount) {
                 break;
             }
+        }
+        Level level = machine.level();
+        if (moved < amount && level != null) {
+            moved += insertExtraOutputs(level, resource, amount - moved, transaction);
         }
         return moved;
     }

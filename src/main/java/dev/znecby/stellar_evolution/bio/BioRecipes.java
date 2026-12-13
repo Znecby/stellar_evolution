@@ -66,17 +66,27 @@ public final class BioRecipes {
     }
 
     /**
+     * 找出当前<strong>第一条</strong>能结算的配方（干跑不落）。
+     * <p>机器用它拿「当前配方」的时长（Jade 占用显示 / 超频计算），并在切换配方时重置进度。
+     */
+    @Nullable
+    public static BioRecipe find(BioRecipeType type, LargeMachineItemHandler items, LargeMachineFluidHandler fluids,
+                                 FermentationKinetics.Band band, double flowRate) {
+        for (BioRecipe recipe : forType(type)) {
+            if (recipe.conditionsMet(band, flowRate) && apply(recipe, items, fluids, false)) {
+                return recipe;
+            }
+        }
+        return null;
+    }
+
+    /**
      * 只试不落：当前条件 / 料情下有没有一条配方能结算（事务开完就关，等于整体回滚）。
      * <p>机器用它判断<strong>「有没有活干」</strong> —— 没活就停在这一刻（进度清零、Jade 不画配方槽、可动部件也停）。
      */
     public static boolean canCraft(BioRecipeType type, LargeMachineItemHandler items, LargeMachineFluidHandler fluids,
                                    FermentationKinetics.Band band, double flowRate) {
-        for (BioRecipe recipe : forType(type)) {
-            if (recipe.conditionsMet(band, flowRate) && apply(recipe, items, fluids, false)) {
-                return true;
-            }
-        }
-        return false;
+        return find(type, items, fluids, band, flowRate) != null;
     }
 
     /** 该类配方里是否有一条带「温度带」条件（Jade 据此决定显示「XX 模式」还是通用状态行）。 */

@@ -30,6 +30,10 @@ public final class MePatternLinkJadeData implements IServerDataProvider<BlockAcc
     public static final String INPUT = "MeIn";
     /** 虚拟输出缓冲里的物品总数（0 不写）。 */
     public static final String OUTPUT = "MeOut";
+    /** 虚拟流体输入缓冲总量（mB，0 不写）。 */
+    public static final String FLUID_INPUT = "MeFin";
+    /** 虚拟流体输出缓冲总量（mB，0 不写）。 */
+    public static final String FLUID_OUTPUT = "MeFout";
     /** 已连接供应器的方块名（翻译键）；没有供应器时不写。 */
     public static final String PROVIDER = "MeProv";
 
@@ -60,6 +64,14 @@ public final class MePatternLinkJadeData implements IServerDataProvider<BlockAcc
         }
         if (output > 0L) {
             data.putLong(OUTPUT, output);
+        }
+        long fluidInput = link.fluidInputAmount();
+        long fluidOutput = link.fluidOutputAmount();
+        if (fluidInput > 0L) {
+            data.putLong(FLUID_INPUT, fluidInput);
+        }
+        if (fluidOutput > 0L) {
+            data.putLong(FLUID_OUTPUT, fluidOutput);
         }
         if (link.providerPos() != null) {
             data.putString(PROVIDER, level.getBlockState(link.providerPos()).getBlock().getDescriptionId());

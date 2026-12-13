@@ -42,6 +42,9 @@ public final class LargeMachineEvents {
         if (!container) {
             return;
         }
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, pos)) {
+            return;   // AE2 ME 接口固定双向（输入 / 输出同时生效），没有可切换的方向
+        }
         LargeMachine machine = LargeMachines.containerMachine(level, pos);
         if (machine == null) {
             return;   // 没接在大机器上：不拦截，交还原版

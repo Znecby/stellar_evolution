@@ -878,7 +878,8 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
         //    也**不含细铜管**：细铜管只服务热压差网络（第 4 类）。
         boolean pipe = state.getBlock() instanceof MachinePipeBlock;
         boolean container = state.is(CopperHeat.COPPER_CHESTS) || state.getBlock() instanceof TankBlock
-                || state.getBlock() instanceof ReactionChamberBlock || GrateSource.isGrate(state);
+                || state.getBlock() instanceof ReactionChamberBlock || GrateSource.isGrate(state)
+                || dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, pos);
         if (pipe || container) {
             // 机械管**不能**只看「贴着机器」就算接入：必须管臂真的接着机器（剪刀切断后不再挂机器名）。
             // 容器沿用「贴着机器 / 贴着机器管」两种口径。
@@ -949,7 +950,8 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
         boolean container = state.is(CopperHeat.COPPER_CHESTS)
                 || state.getBlock() instanceof TankBlock
                 || state.getBlock() instanceof ReactionChamberBlock
-                || GrateSource.isGrate(state);
+                || GrateSource.isGrate(state)
+                || dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, pos);
         if (!container) {
             return;
         }
@@ -958,7 +960,9 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
             return;
         }
         BlockPos anchor = LargeMachines.containerAnchor(level, pos);
-        data.putInt(LARGE_IO, machine.ioMode(anchor).ordinal());
+        // AE2 ME 接口固定双向（输入 / 输出同时生效），不跟随剪刀切换的方向
+        data.putInt(LARGE_IO, dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isInterfaceAt(level, pos)
+                ? 2 : machine.ioMode(anchor).ordinal());
         data.putString(LARGE_NAME, machineName(level, machine.origin()));
     }
 

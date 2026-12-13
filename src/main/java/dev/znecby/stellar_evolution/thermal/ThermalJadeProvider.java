@@ -433,12 +433,19 @@ public final class ThermalJadeProvider implements IBlockComponentProvider {
         }
     }
 
-    /** 大机器物流容器的物流方向：输入（蓝）/ 输出（金）。 */
+    /** 大机器物流容器的物流方向：输入（蓝）/ 输出（金）/ 双向（紫，AE2 ME 接口）。 */
     private static void appendLargeIo(ITooltip tooltip, CompoundTag data) {
         if (!data.contains(ThermalJadeData.LARGE_IO)) {
             return;
         }
-        boolean output = data.getIntOr(ThermalJadeData.LARGE_IO, 0) == 1;
+        int io = data.getIntOr(ThermalJadeData.LARGE_IO, 0);
+        if (io == 2) {
+            tooltip.add(Component.translatable("stellar_evolution.large.io.set",
+                            Component.translatable("stellar_evolution.large.io.both"))
+                    .withStyle(ChatFormatting.LIGHT_PURPLE));
+            return;
+        }
+        boolean output = io == 1;
         tooltip.add(Component.translatable("stellar_evolution.large.io.set",
                         Component.translatable(output
                                 ? "stellar_evolution.large.io.output"

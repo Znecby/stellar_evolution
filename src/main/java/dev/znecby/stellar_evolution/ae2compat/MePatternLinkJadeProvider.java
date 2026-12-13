@@ -51,6 +51,12 @@ public final class MePatternLinkJadeProvider implements IBlockComponentProvider 
             tooltip.add(Component.translatable("stellar_evolution.jade.me_link.buffer", input, output)
                     .withStyle(ChatFormatting.GRAY));
         }
+        long fluidInput = data.getLongOr(MePatternLinkJadeData.FLUID_INPUT, 0L);
+        long fluidOutput = data.getLongOr(MePatternLinkJadeData.FLUID_OUTPUT, 0L);
+        if (fluidInput > 0L || fluidOutput > 0L) {
+            tooltip.add(Component.translatable("stellar_evolution.jade.me_link.fluid_buffer", fluidInput, fluidOutput)
+                    .withStyle(ChatFormatting.GRAY));
+        }
     }
 
     private MePatternLinkJadeProvider() {}

@@ -1,7 +1,10 @@
 package dev.znecby.stellar_evolution.large;
 
+import dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks;
 import dev.znecby.stellar_evolution.ae2compat.MePatternLinkManager;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -51,6 +54,86 @@ public final class LargeMachineItemHandler extends LargeMachineHandler<ItemResou
     @Override
     protected ResourceHandler<ItemResource> handlerAt(Level level, BlockPos pos) {
         return LargeMachines.itemHandlerAt(level, pos);
+    }
+
+    // ------------------------------------------------------------------ AE2 ME 接口（按资源直连）
+
+    @Override
+    protected long extraInputCount(Level level, ItemResource resource) {
+        long total = 0L;
+        for (BlockPos pos : meInterfaces(level)) {
+            total += Ae2LinkHooks.interfaceItemCount(level, pos, resource);
+        }
+        return total;
+    }
+
+    @Override
+    protected int extractExtraInput(Level level, ItemResource resource, int amount, TransactionContext transaction) {
+        int moved = 0;
+        for (BlockPos pos : meInterfaces(level)) {
+            moved += Ae2LinkHooks.interfaceItemExtract(level, pos, resource, amount - moved, transaction);
+            if (moved >= amount) {
+                break;
+            }
+        }
+        return moved;
+    }
+
+    @Nullable
+    @Override
+    protected ItemResource firstExtraInput(Level level, Predicate<ItemResource> predicate) {
+        for (BlockPos pos : meInterfaces(level)) {
+            ItemResource found = Ae2LinkHooks.interfaceFirstItem(level, pos, predicate);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    protected int extractExtraInput(Level level, Predicate<ItemResource> predicate, int amount,
+                                    TransactionContext transaction) {
+        int moved = 0;
+        for (BlockPos pos : meInterfaces(level)) {
+            moved += Ae2LinkHooks.interfaceItemExtract(level, pos, predicate, amount - moved, transaction);
+            if (moved >= amount) {
+                break;
+            }
+        }
+        return moved;
+    }
+
+    @Override
+    protected int insertExtraOutputs(Level level, ItemResource resource, int amount,
+                                     TransactionContext transaction) {
+        int moved = 0;
+        for (BlockPos pos : meInterfaces(level)) {
+            moved += Ae2LinkHooks.interfaceItemInsert(level, pos, resource, amount - moved, transaction);
+            if (moved >= amount) {
+                break;
+            }
+        }
+        return moved;
+    }
+
+    /**
+     * 机械管网里的 AE2 ME 接口位置。
+     * <p>接口<strong>固定双向</strong>（输入 / 输出同时生效），不跟随剪刀切换的方向：
+     * 机器可按配方取料，产物也能写回同一接口（AE2 会把多出的库存推回网络）。
+     */
+    private List<BlockPos> meInterfaces(Level level) {
+        if (!(level instanceof ServerLevel) || !Ae2LinkHooks.AE2_LOADED) {
+            return List.of();
+        }
+        List<BlockPos> out = new ArrayList<>();
+        for (LargeMachines.Connected connected : LargeMachines.connectedContainers(level, machine)) {
+            if (connected.fluid() || !Ae2LinkHooks.isInterfaceAt(level, connected.pos())) {
+                continue;
+            }
+            out.add(connected.pos());
+        }
+        return out;
     }
 
     @Override
