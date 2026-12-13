@@ -35,12 +35,15 @@ public final class LargeMachineItemHandler extends LargeMachineHandler<ItemResou
         if (link == null) {
             return;
         }
-        // AE2 样板链接的虚拟缓冲：输入只进（供应器推料）、输出只出（产物回推供应器返回槽）
+        // AE2 样板链接的虚拟缓冲：输入只进（供应器推料）、输出只出（产物回推供应器返回槽）。
+        // 放在最前：有样板供应器时，机器的取料 / 放料优先走 AE2 缓冲（自动合成的产物必须先回 AE2，
+        // 否则合成任务会一直等不到产物；输出箱只在缓冲满 / 无链接时才接手）。
+        int index = 0;
         for (int i = 0; i < link.input().size(); i++) {
-            list.add(new Ref<>(link.input(), i, true, false));
+            list.add(index++, new Ref<>(link.input(), i, true, false));
         }
         for (int i = 0; i < link.output().size(); i++) {
-            list.add(new Ref<>(link.output(), i, false, true));
+            list.add(index++, new Ref<>(link.output(), i, false, true));
         }
     }
 
