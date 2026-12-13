@@ -40,6 +40,7 @@ jobs:
           download jei "jei-26.1.2-neoforge-29.43.0.107.jar"
           download jade "jade-26.1.8-neoforge.jar"
           download guideme "guideme-26.1.17-beta.jar"
+          download ae2 "appliedenergistics2-26.1.13-beta.jar"
       - name: Build and test
         run: |
           chmod +x gradlew
