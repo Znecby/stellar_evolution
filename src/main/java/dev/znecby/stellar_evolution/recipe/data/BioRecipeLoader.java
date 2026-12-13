@@ -15,7 +15,7 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * 生化配方 JSON 的加载器：扫描 {@code data/<ns>/recipe/bio/*.json}，解析成 {@link BioRecipeData.Snapshot}。
+ * 生化配方 JSON 的加载器：扫描 {@code data/<ns>/recipe_data/bio/*.json}，解析成 {@link BioRecipeData.Snapshot}。
  *
  * <p>服务端与客户端各注册一个实例（服务端给机器用、客户端给 JEI 用），都通过构造时的回调写入同一套快照模型；
  * 单条解析失败只跳过该条并记录错误，不影响整包加载。
@@ -23,7 +23,7 @@ import net.minecraft.util.profiling.ProfilerFiller;
  * <p>目录固定为 {@value #DIRECTORY}；文件名（去掉 {@code .json}）就是配方 id。
  */
 public final class BioRecipeLoader extends SimplePreparableReloadListener<BioRecipeData.Snapshot> {
-    public static final String DIRECTORY = "recipe/bio";
+    public static final String DIRECTORY = "recipe_data/bio";
 
     private static final FileToIdConverter FILES = FileToIdConverter.json(DIRECTORY);
 

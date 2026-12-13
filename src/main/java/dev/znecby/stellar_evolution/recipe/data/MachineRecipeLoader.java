@@ -15,14 +15,14 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * 材料机配方 JSON 的加载器：扫描 {@code data/<ns>/recipe/machine/*.json}，
+ * 材料机配方 JSON 的加载器：扫描 {@code data/<ns>/recipe_data/machine/*.json}，
  * 解析成 {@link MachineRecipeData.Snapshot}。
  *
  * <p>服务端与客户端各注册一个实例；单条解析失败只跳过该条并记录错误。
  * 文件名（去掉 {@code .json}）就是配方 id。
  */
 public final class MachineRecipeLoader extends SimplePreparableReloadListener<MachineRecipeData.Snapshot> {
-    public static final String DIRECTORY = "recipe/machine";
+    public static final String DIRECTORY = "recipe_data/machine";
 
     private static final FileToIdConverter FILES = FileToIdConverter.json(DIRECTORY);
 

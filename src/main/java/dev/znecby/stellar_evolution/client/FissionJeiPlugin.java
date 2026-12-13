@@ -30,7 +30,7 @@ import net.minecraft.world.level.ItemLike;
  * 裂变线 JEI 联动：<strong>每台机器一个分类</strong>（6 个），与生化 / 石化大机器完全同款 ——
  * 版面是两块带边框大板（{@link FissionRecipeUi}），催化剂 = 对应机器。
  *
- * <p>配方由数据包提供（{@code recipe/fission/*.json}），JEI 读客户端资源包里的同一份内容
+ * <p>配方由数据包提供（{@code recipe_data/fission/*.json}），JEI 读客户端资源包里的同一份内容
  * （{@link FissionRecipes#clientForKind}）—— 所以 JEI 显示与机器行为永远一致。
  */
 @JeiPlugin

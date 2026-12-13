@@ -22,7 +22,7 @@ import net.minecraft.world.level.ItemLike;
  * <p>为什么催化剂是「铜箱子」：热室不是一个方块，而是<strong>铜箱子底部垫铜块</strong>组成的结构
  * （见 {@code thermal.HotChamber}）—— 认到的那个方块就是铜箱子。
  *
- * <p>配方由数据包提供（{@code recipe/hot_chamber/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
+ * <p>配方由数据包提供（{@code recipe_data/hot_chamber/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
  * （{@link HotChamberRecipes#clientAll}）—— 「机器真跑的」与「JEI 显示的」永远一致。
  */
 @JeiPlugin

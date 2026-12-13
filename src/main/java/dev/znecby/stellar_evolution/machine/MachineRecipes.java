@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li><strong>轧线</strong>（线材轧机）：锭 → 对应<strong>线 ×8</strong>。</li>
  * </ul>
  *
- * <p>JSON 在 {@code data/stellar_evolution/recipe/machine/*.json}；行按 {@code priority} 顺序扫，先命中先算。
+ * <p>JSON 在 {@code data/stellar_evolution/recipe_data/machine/*.json}；行按 {@code priority} 顺序扫，先命中先算。
  * 钢炉没有内置表（执行原版熔炼配方），因此没有对应 JSON。
  */
 public final class MachineRecipes {

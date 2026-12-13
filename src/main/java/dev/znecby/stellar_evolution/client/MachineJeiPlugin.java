@@ -26,7 +26,7 @@ import net.minecraft.world.level.ItemLike;
  * JEI 联动：把<strong>材料加工机械</strong>的三类配方挂成 3 个分类（催化剂 = 对应机器）——
  * 照石化线 {@code PetroJeiPlugin} / 热室 {@code HotChamberJeiPlugin}。
  *
- * <p>配方由数据包提供（{@code recipe/machine/*.json}、{@code recipe/welding/*.json}），JEI 读
+ * <p>配方由数据包提供（{@code recipe_data/machine/*.json}、{@code recipe_data/welding/*.json}），JEI 读
  * <strong>客户端资源包</strong>里的同一份内容（{@link MachineRecipes#clientSamplesFor} /
  * {@code WeldingRecipes#clientAll}）—— 于是「机器真跑的」与「JEI 显示的」永远一致。
  *

@@ -15,7 +15,7 @@ import net.minecraft.world.item.enchantment.Enchantments;
 /**
  * <strong>热室</strong>的配方入口（P5 起<strong>数据包驱动</strong>，代码表已删除）。
  *
- * <p>配方在 {@code data/stellar_evolution/recipe/hot_chamber/*.json}（P4 已整体迁入）：
+ * <p>配方在 {@code data/stellar_evolution/recipe_data/hot_chamber/*.json}（P4 已整体迁入）：
  * 只吃物品（精确物品 + 可选标签输入）、能源走热压差网络，网络热流率<strong>只决定倍速</strong>。
  *
  * <p><strong>命中策略 = 「输入最具体优先」</strong>：先比<strong>输入种类数</strong>（越多越优先），

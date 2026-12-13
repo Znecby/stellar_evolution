@@ -18,7 +18,7 @@ import net.minecraft.world.item.Item;
  *       （次级粒子），由 {@code StreamEndpoint} 侧输出。</li>
  * </ul>
  *
- * <p>JSON 在 {@code data/stellar_evolution/recipe/beam/*.json}；机器按「接了哪些管」得到可用流集合，
+ * <p>JSON 在 {@code data/stellar_evolution/recipe_data/beam/*.json}；机器按「接了哪些管」得到可用流集合，
  * 再按<strong>表序（priority）</strong>挑第一条「输入够 + 所有需求流都接着」的配方并粘住它
  * （见 {@link BeamMachineBlockEntity}）。
  */

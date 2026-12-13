@@ -12,7 +12,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 一条生化配方（《生化线》§5.3）：<strong>配方类型 + 物品 / 流体输入 + 物品 / 流体输出 + 条件</strong>。
  *
- * <p>配方来自<strong>数据包</strong>（{@code recipe/bio/*.json}，见 {@code BioRecipeJson}）；JEI 直接读同一份快照（见
+ * <p>配方来自<strong>数据包</strong>（{@code recipe_data/bio/*.json}，见 {@code BioRecipeJson}）；JEI 直接读同一份快照（见
  * {@code BioJeiPlugin}），所以「机器真跑的」与「JEI 显示的」永远是同一份数据。
  *
  * <p>条件（{@link #conditionsMet}）：

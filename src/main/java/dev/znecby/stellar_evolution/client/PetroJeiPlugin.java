@@ -25,7 +25,7 @@ import net.minecraft.world.level.ItemLike;
 /**
  * JEI 联动：把每个机种的配方挂成独立分类（催化剂 = 对应机器）—— 照生化线 {@code BioJeiPlugin}。
  *
- * <p>配方由数据包提供（{@code recipe/petro/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
+ * <p>配方由数据包提供（{@code recipe_data/petro/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
  * （{@link PetroRecipes#samples()}）—— 于是「机器真跑的」与「JEI 显示的」永远一致。
  */
 @JeiPlugin

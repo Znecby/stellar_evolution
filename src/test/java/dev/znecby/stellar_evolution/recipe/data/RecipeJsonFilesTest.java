@@ -35,7 +35,7 @@ import org.junit.jupiter.api.Test;
  * 「X 条生效，0 条错误」就是那一层（见 {@code docs/design/配方全量数据化方案.md}）。
  */
 class RecipeJsonFilesTest {
-    private static final Path ROOT = Path.of("src/main/resources/data/stellar_evolution/recipe");
+    private static final Path ROOT = Path.of("src/main/resources/data/stellar_evolution/recipe_data");
 
     /** 值为「注册名」的字段（离线只能验语法，验不了注册表里有没有）。 */
     private static final Set<String> ID_KEYS =

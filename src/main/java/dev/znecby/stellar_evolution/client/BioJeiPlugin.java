@@ -22,7 +22,7 @@ import net.minecraft.world.level.ItemLike;
 /**
  * JEI 联动：把 <strong>6 类生化配方</strong>挂成 6 个分类（催化剂 = 对应机器）。
  *
- * <p>配方由数据包提供（{@code recipe/bio/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
+ * <p>配方由数据包提供（{@code recipe_data/bio/*.json}），JEI 读<strong>客户端资源包</strong>里的同一份内容
  * （{@link BioRecipes#clientForType}）—— 于是「机器真跑的」与「JEI 显示的」永远是同一份数据。
  * 每一类配方在 JEI 里各占一个分类，点机器（或查物品用途）就能翻到对应配方。
  */

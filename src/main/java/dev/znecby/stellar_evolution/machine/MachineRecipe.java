@@ -8,7 +8,7 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * 材料加工机械的一条<strong>运行时配方</strong>（输入 → 产物，数量已含在 {@link ItemStack} 里）——
- * 既是机器匹配的行，也是 <strong>JEI 摆表</strong>的形状：配方真值在数据包（{@code recipe/machine/*.json}），
+ * 既是机器匹配的行，也是 <strong>JEI 摆表</strong>的形状：配方真值在数据包（{@code recipe_data/machine/*.json}），
  * 这里只是把它们翻成 JEI 认的形状，于是「机器真跑的」与「JEI 显示的」永远一致。
  *
  * @param mold     压模机必需的模具；其它机器为 {@link ItemStack#EMPTY}

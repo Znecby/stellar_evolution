@@ -19,7 +19,7 @@ import org.jetbrains.annotations.Nullable;
  *   <li>产物固定 1 份，放进<strong>正上方容器</strong>；</li>
  *   <li>{@code duration} 为 1.0 倍速下的周期刻数。</li>
  * </ul>
- * JSON 在 {@code data/stellar_evolution/recipe/welding/*.json}。
+ * JSON 在 {@code data/stellar_evolution/recipe_data/welding/*.json}。
  */
 public final class WeldingRecipes {
     /** 一条焊接配方：物品输入 + 可选流体 + 产物 + 周期 + 最低 / 基准热流率。 */

@@ -6,7 +6,7 @@ import java.util.List;
 /**
  * 回旋加速器的配方入口（P5 起<strong>数据包驱动</strong>，代码表已删除）。
  *
- * <p>配方在 {@code data/stellar_evolution/recipe/cyclotron/*.json}；行按<strong>差速需求从低到高</strong>排列：
+ * <p>配方在 {@code data/stellar_evolution/recipe_data/cyclotron/*.json}；行按<strong>差速需求从低到高</strong>排列：
  * 同一轮里先做便宜的行，剩余预算再给贵的行。
  * <p>时间口径：{@code 秒数 = 3.2 × 需求 ÷ 网络 HP}。以 2048 HP 为基准，115,200 ≈ 180 秒、57,600 ≈ 90 秒。
  */

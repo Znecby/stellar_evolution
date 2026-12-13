@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 生化线的配方入口（P5 起<strong>数据包驱动</strong>，代码表已删除）。
  *
- * <p>配方在 {@code data/stellar_evolution/recipe/bio/*.json}（P2 已整体迁入），六类配方按
+ * <p>配方在 {@code data/stellar_evolution/recipe_data/bio/*.json}（P2 已整体迁入），六类配方按
  * {@link BioRecipeType} 分组；机器结算与 JEI 读同一份内容（服务端 / 客户端各一份快照）。
  *
  * <p>匹配口径：

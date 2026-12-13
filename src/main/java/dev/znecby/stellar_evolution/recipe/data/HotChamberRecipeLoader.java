@@ -15,14 +15,14 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * 热室配方 JSON 的加载器：扫描 {@code data/<ns>/recipe/hot_chamber/*.json}，
+ * 热室配方 JSON 的加载器：扫描 {@code data/<ns>/recipe_data/hot_chamber/*.json}，
  * 解析成 {@link HotChamberRecipeData.Snapshot}。
  *
  * <p>服务端与客户端各注册一个实例；单条解析失败只跳过该条并记录错误。
  * 文件名（去掉 {@code .json}）就是配方 id。
  */
 public final class HotChamberRecipeLoader extends SimplePreparableReloadListener<HotChamberRecipeData.Snapshot> {
-    public static final String DIRECTORY = "recipe/hot_chamber";
+    public static final String DIRECTORY = "recipe_data/hot_chamber";
 
     private static final FileToIdConverter FILES = FileToIdConverter.json(DIRECTORY);
 

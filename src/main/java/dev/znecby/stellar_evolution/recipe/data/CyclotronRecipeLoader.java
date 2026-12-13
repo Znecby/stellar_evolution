@@ -15,14 +15,14 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * 回旋加速器配方 JSON 的加载器：扫描 {@code data/<ns>/recipe/cyclotron/*.json}，
+ * 回旋加速器配方 JSON 的加载器：扫描 {@code data/<ns>/recipe_data/cyclotron/*.json}，
  * 解析成 {@link CyclotronRecipeData.Snapshot}。
  *
  * <p>服务端与客户端各注册一个实例；单条解析失败只跳过该条并记录错误。
  * 文件名（去掉 {@code .json}）就是配方 id。
  */
 public final class CyclotronRecipeLoader extends SimplePreparableReloadListener<CyclotronRecipeData.Snapshot> {
-    public static final String DIRECTORY = "recipe/cyclotron";
+    public static final String DIRECTORY = "recipe_data/cyclotron";
 
     private static final FileToIdConverter FILES = FileToIdConverter.json(DIRECTORY);
 

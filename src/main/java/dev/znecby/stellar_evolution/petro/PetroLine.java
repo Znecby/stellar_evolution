@@ -13,7 +13,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 石化线的一行配方<strong>数据结构</strong>（P5 起代码表已删除，只剩记录定义）。
  *
- * <p>实际配方在 {@code data/stellar_evolution/recipe/petro/*.json}，由 {@code PetroRecipeJson#toRow()}
+ * <p>实际配方在 {@code data/stellar_evolution/recipe_data/petro/*.json}，由 {@code PetroRecipeJson#toRow()}
  * 构造成 {@link Row}；机器结算与 JEI 都读同一份快照（见 {@code PetroRecipes}）。
  *
  * <p>结构：

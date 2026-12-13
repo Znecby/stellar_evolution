@@ -15,13 +15,13 @@ import net.minecraft.server.packs.resources.SimplePreparableReloadListener;
 import net.minecraft.util.profiling.ProfilerFiller;
 
 /**
- * 束流配方 JSON 的加载器：扫描 {@code data/<ns>/recipe/beam/*.json}，解析成 {@link BeamRecipeData.Snapshot}。
+ * 束流配方 JSON 的加载器：扫描 {@code data/<ns>/recipe_data/beam/*.json}，解析成 {@link BeamRecipeData.Snapshot}。
  *
  * <p>服务端与客户端各注册一个实例；单条解析失败只跳过该条并记录错误。
  * 文件名（去掉 {@code .json}）就是配方 id。
  */
 public final class BeamRecipeLoader extends SimplePreparableReloadListener<BeamRecipeData.Snapshot> {
-    public static final String DIRECTORY = "recipe/beam";
+    public static final String DIRECTORY = "recipe_data/beam";
 
     private static final FileToIdConverter FILES = FileToIdConverter.json(DIRECTORY);
 

@@ -10,7 +10,7 @@ import java.util.List;
 /**
  * 裂变线普通配方的入口（P5 起<strong>数据包驱动</strong>，代码表已删除）。
  *
- * <p>配方在 {@code data/stellar_evolution/recipe/fission/*.json}（P3 已整体迁入）；
+ * <p>配方在 {@code data/stellar_evolution/recipe_data/fission/*.json}（P3 已整体迁入）；
  * 表序 = {@code priority}，机器结算与 JEI 读同一份内容（服务端 / 客户端各一份快照）。
  *
  * <p><strong>2026-11-06</strong>：选冶线 / 矿石线的酸浸与氟化已整体迁到 {@code bio.BioRecipes} 的
