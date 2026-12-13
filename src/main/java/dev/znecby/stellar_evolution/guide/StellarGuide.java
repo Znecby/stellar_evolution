@@ -23,7 +23,7 @@ public final class StellarGuide {
     public static void register() {
         Guide.builder(GUIDE_ID)
                 .folder("guidebook")
-                // 底本为中文：让全文搜索按中文分词索引；英文以后放 _en_us/。
+                // 底本为中文；英文页放在 _en_us/，GuideME 按客户端语言自动选择。
                 .defaultLanguage("zh_cn")
                 .startPage(START_PAGE)
                 .build();
