@@ -17,6 +17,7 @@ import dev.znecby.stellar_evolution.dev.DevConfig;
 import dev.znecby.stellar_evolution.dev.QuickRecipeItems;
 import dev.znecby.stellar_evolution.dev.QuickRecipeMenus;
 import dev.znecby.stellar_evolution.drill.DrillBlocks;
+import dev.znecby.stellar_evolution.ae2compat.MePatternPortBlocks;
 import dev.znecby.stellar_evolution.engine.EngineBlocks;
 import dev.znecby.stellar_evolution.engine.EngineMachines;
 import dev.znecby.stellar_evolution.electric.ElectricBlocks;
@@ -144,6 +145,8 @@ public final class StellarEvolution {
         ThermalBlocks.register(modEventBus);
         // FE 双向桥接：温差模块（热 → FE）/ 电热模块（FE → 热）
         ElectricBlocks.register(modEventBus);
+        // AE2 样板端口：样板供应器 → 机械管网（无 AE2 时端口不工作）
+        MePatternPortBlocks.register(modEventBus);
         FarmlandBlocks.register(modEventBus);
         BioMachineBlocks.register(modEventBus);
         BioMaterials.register(modEventBus);

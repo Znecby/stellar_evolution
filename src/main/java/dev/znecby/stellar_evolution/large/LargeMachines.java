@@ -394,6 +394,10 @@ public final class LargeMachines {
                 || GrateSource.isGrate(state)) {
             return false;
         }
+        // 外部物流端口（ME 样板端口等）：库存是端口自己的虚拟缓冲，按物品容器处理
+        if (state.getBlock() instanceof LogisticsPortBlock) {
+            return true;
+        }
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         // 只接「外部模组」的物品容器：原版与本体方块已由上面的白名单 / 各专属分支处理，
         // 否则本体的机器（同样注册了物品能力）会被误判成物流容器。

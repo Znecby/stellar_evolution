@@ -23,6 +23,11 @@ public final class LargeMachineItemHandler extends LargeMachineHandler<ItemResou
         return extractFromInputs(resource -> resource.toStack(1).is(tag), amount, transaction);
     }
 
+    @Override
+    protected boolean supportsVirtualPorts() {
+        return true;
+    }
+
     @Nullable
     @Override
     protected ResourceHandler<ItemResource> handlerAt(Level level, BlockPos pos) {

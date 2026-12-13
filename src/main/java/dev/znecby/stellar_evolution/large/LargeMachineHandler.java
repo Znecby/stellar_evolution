@@ -54,6 +54,11 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
         return true;
     }
 
+    /** 是否把 {@link VirtualLogisticsPort} 摊平进本能力（只有物品能力为 true；流体能力必须忽略）。 */
+    protected boolean supportsVirtualPorts() {
+        return false;
+    }
+
     private List<Ref<T>> refs() {
         return refs(false);
     }
@@ -91,6 +96,24 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
         Set<ResourceHandler<T>> seenHandlers = Collections.newSetFromMap(new IdentityHashMap<>());
         for (LargeMachines.Connected connected : LargeMachines.connectedContainers(level, machine)) {
             if (external && !showExternally(level, connected.pos())) {
+                continue;
+            }
+            // 虚拟物流端口（ME 样板端口）：对外隐藏，内部拆成「输入缓冲 + 输出缓冲」两条通道。
+            // 端口本身只应被样板供应器和本机访问，其他管道从对外能力里看不到它。
+            if (supportsVirtualPorts() && level.getBlockEntity(connected.pos()) instanceof VirtualLogisticsPort port) {
+                if (external) {
+                    continue;
+                }
+                @SuppressWarnings("unchecked")
+                ResourceHandler<T> input = (ResourceHandler<T>) port.portInputHandler();
+                @SuppressWarnings("unchecked")
+                ResourceHandler<T> output = (ResourceHandler<T>) port.portOutputHandler();
+                for (int i = 0; i < input.size(); i++) {
+                    list.add(new Ref<>(input, i, true, false));
+                }
+                for (int i = 0; i < output.size(); i++) {
+                    list.add(new Ref<>(output, i, false, true));
+                }
                 continue;
             }
             ResourceHandler<T> handler = handlerAt(level, connected.pos());

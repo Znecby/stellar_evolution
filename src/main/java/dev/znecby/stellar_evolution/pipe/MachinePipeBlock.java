@@ -141,6 +141,10 @@ public class MachinePipeBlock extends AbstractPipeBlock {
             Direction facing = neighborState.getValue(dev.znecby.stellar_evolution.hatch.HatchBlock.FACING);
             return facing == direction.getOpposite() && LargeMachines.originOf(level, neighborPos) != null;
         }
+        if (neighbor instanceof dev.znecby.stellar_evolution.large.LogisticsPortBlock) {
+            // 外部物流端口（ME 样板端口等）：任意面都可接管，库存是端口自己的虚拟缓冲
+            return true;
+        }
         if (neighbor instanceof LargeMachineBlock) {
             // 机器-管：若这根管已归属另一台机器，禁止再接第二台。
             BlockPos candidate = LargeMachines.originOf(level, neighborPos);
