@@ -76,6 +76,9 @@ public class MachinePipeBlock extends AbstractPipeBlock {
         if (level.isClientSide()) {
             return;
         }
+        // 管网拓扑变了：AE2 样板链接的物品能力按「管子归属的机器」解析，缓存必须一起失效
+        level.invalidateCapabilities(pos);
+        invalidateComponent(level, pos);
         for (Direction direction : Direction.values()) {
             BlockPos neighbor = pos.relative(direction);
             if (dev.znecby.stellar_evolution.tank.GrateSource.isGrate(level.getBlockState(neighbor))) {
@@ -84,7 +87,7 @@ public class MachinePipeBlock extends AbstractPipeBlock {
         }
     }
 
-    /** 邻居变化（例如在已有机械管旁放下铜格栅）时同样登记，保证格栅第一时间进入泵逻辑。 */
+    /** 邻居变化（例如在已有机械管旁放下铜格栅 / AE2 样板供应器）时同样登记，并失效本管的能力缓存。 */
     @Override
     protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block,
                                    net.minecraft.world.level.redstone.Orientation orientation,
@@ -93,11 +96,64 @@ public class MachinePipeBlock extends AbstractPipeBlock {
         if (level.isClientSide()) {
             return;
         }
+        // 旁边新贴了 / 拆了 AE2 样板供应器：本管的插入口要重新解析（管-管连通性变化也会走这里）
+        level.invalidateCapabilities(pos);
+        boolean topologyChanged = false;
         for (Direction direction : Direction.values()) {
             BlockPos neighbor = pos.relative(direction);
-            if (dev.znecby.stellar_evolution.tank.GrateSource.isGrate(level.getBlockState(neighbor))) {
+            BlockState neighborState = level.getBlockState(neighbor);
+            Block neighborBlock = neighborState.getBlock();
+            // 机器 / 管 / 样板供应器的增删都可能让「整片管系」的归属变化：这时要清整片，光清自己不够
+            if (neighborBlock instanceof dev.znecby.stellar_evolution.large.LargeMachineBlock
+                    || neighborBlock instanceof MachinePipeBlock
+                    || dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isPatternProviderAt(level, neighbor)) {
+                topologyChanged = true;
+            }
+            if (dev.znecby.stellar_evolution.tank.GrateSource.isGrate(neighborState)) {
                 dev.znecby.stellar_evolution.tank.GrateSource.register(level, neighbor);
             }
+        }
+        if (topologyChanged) {
+            invalidateComponent(level, pos);
+        }
+    }
+
+    /** 拆掉一根管：相邻管系的归属可能整体变化，把它们的物品能力缓存清掉。 */
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, net.minecraft.server.level.ServerLevel level,
+                                               BlockPos pos, boolean movedByPiston) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.invalidateCapabilities(pos);
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = pos.relative(direction);
+            if (level.getBlockState(neighbor).getBlock() instanceof MachinePipeBlock) {
+                invalidateComponent(level, neighbor);
+            }
+        }
+    }
+
+    /** 剪刀切断 / 复原同样改变管网归属：清掉本管与所在管系的能力缓存。 */
+    @Override
+    protected net.minecraft.world.InteractionResult useItemOn(net.minecraft.world.item.ItemStack stack,
+                                                              BlockState state, Level level, BlockPos pos,
+                                                              net.minecraft.world.entity.player.Player player,
+                                                              net.minecraft.world.InteractionHand hand,
+                                                              net.minecraft.world.phys.BlockHitResult hitResult) {
+        net.minecraft.world.InteractionResult result = super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        if (!level.isClientSide() && result.consumesAction()) {
+            level.invalidateCapabilities(pos);
+            invalidateComponent(level, pos);
+        }
+        return result;
+    }
+
+    /** 把这根管所在连通片里每根管的物品能力缓存清掉（只影响机械管，开销 = 一次 BFS）。 */
+    private static void invalidateComponent(Level level, BlockPos pos) {
+        if (level.isClientSide()) {
+            return;
+        }
+        for (BlockPos pipe : LargeMachines.componentPipes(level, pos)) {
+            level.invalidateCapabilities(pipe);
         }
     }
 
@@ -141,8 +197,8 @@ public class MachinePipeBlock extends AbstractPipeBlock {
             Direction facing = neighborState.getValue(dev.znecby.stellar_evolution.hatch.HatchBlock.FACING);
             return facing == direction.getOpposite() && LargeMachines.originOf(level, neighborPos) != null;
         }
-        if (neighbor instanceof dev.znecby.stellar_evolution.large.LogisticsPortBlock) {
-            // 外部物流端口（ME 样板端口等）：任意面都可接管，库存是端口自己的虚拟缓冲
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isPatternProviderAt(level, neighborPos)) {
+            // AE2 样板供应器：直接贴机械管即可接入（管网内虚拟缓冲，见 MePatternLinkManager）
             return true;
         }
         if (neighbor instanceof LargeMachineBlock) {

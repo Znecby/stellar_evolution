@@ -9,9 +9,14 @@ import appeng.api.networking.crafting.ICraftingProvider;
 import appeng.api.stacks.AEItemKey;
 import appeng.helpers.patternprovider.PatternProviderLogicHost;
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -40,40 +45,61 @@ import org.jetbrains.annotations.Nullable;
  * </ol>
  *
  * <p>本类引用 AE2 API，<strong>只能在 AE2 已加载时加载</strong>；调用方必须先判
- * {@code ModList.get().isLoaded("ae2")}，避免无 AE2 环境触发 {@code NoClassDefFoundError}。
+ * {@link Ae2LinkHooks#AE2_LOADED}，避免无 AE2 环境触发 {@code NoClassDefFoundError}。
  */
 public final class Ae2PatternPortIntegration {
-    /** 找出端口六面相邻的全部样板供应器（纯坐标，不把 AE2 类型带回调用方）。 */
-    public static List<BlockPos> findProviders(Level level, BlockPos portPos) {
+    /** 这个位置是不是样板供应器（本体或实现了同一接口的附属）。 */
+    public static boolean isPatternProviderAt(BlockGetter level, BlockPos pos) {
+        return isPatternProvider(level.getBlockEntity(pos));
+    }
+
+    /**
+     * 沿整张机械管网找贴着的<strong>全部</strong>样板供应器（去重，按坐标稳定排序）。
+     * <p>管网里允许接 1 个；多于 1 个由调用方报错并停止工作。
+     */
+    public static List<BlockPos> findProviders(BlockGetter level, Collection<BlockPos> pipes) {
         List<BlockPos> found = new ArrayList<>();
-        for (Direction side : Direction.values()) {
-            BlockPos pos = portPos.relative(side);
-            BlockEntity be = level.getBlockEntity(pos);
-            if (be != null && isPatternProvider(be)) {
-                found.add(pos.immutable());
+        Set<BlockPos> seen = new HashSet<>();
+        for (BlockPos pipe : pipes) {
+            for (Direction side : Direction.values()) {
+                BlockPos pos = pipe.relative(side);
+                if (seen.add(pos) && isPatternProviderAt(level, pos)) {
+                    found.add(pos.immutable());
+                }
             }
         }
+        found.sort(Comparator.comparingLong(BlockPos::asLong));
         return found;
     }
 
     /** 把缓冲里的物品推进指定供应器的返回槽；返回实际移动数量。 */
-    public static int push(Level level, BlockPos portPos, BlockPos providerPos, ItemStacksResourceHandler buffer) {
+    public static int pushToReturn(Level level, BlockPos providerPos, ItemStacksResourceHandler buffer) {
         BlockEntity be = level.getBlockEntity(providerPos);
         if (be == null) {
             return 0;
         }
-        Direction side = directionBetween(portPos, providerPos);
-        if (side == null) {
-            return 0;
-        }
-
         GenericInternalInventory generic = null;
         ResourceHandler<ItemResource> items = null;
         if (be instanceof PatternProviderLogicHost host) {
             generic = host.getLogic().getReturnInv();
         } else {
-            generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, side.getOpposite());
-            items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side.getOpposite());
+            generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, null);
+            items = level.getCapability(Capabilities.Item.BLOCK, providerPos, null);
+            if (generic == null && items == null) {
+                for (Direction side : Direction.values()) {
+                    generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, side);
+                    if (generic != null) {
+                        break;
+                    }
+                    items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side);
+                    if (items != null) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (generic == null && items == null) {
+            return 0;
         }
 
         int total = 0;
@@ -84,12 +110,9 @@ public final class Ae2PatternPortIntegration {
                 continue;
             }
             int amount = (int) Math.min(amountLong, Integer.MAX_VALUE);
-            int moved = 0;
-            if (generic != null) {
-                moved = insertIntoGeneric(generic, resource, amount);
-            } else if (items != null) {
-                moved = insertIntoItems(items, resource, amount);
-            }
+            int moved = generic != null
+                    ? insertIntoGeneric(generic, resource, amount)
+                    : insertIntoItems(items, resource, amount);
             if (moved > 0) {
                 buffer.set(slot, resource, amount - moved);
                 total += moved;
@@ -98,7 +121,10 @@ public final class Ae2PatternPortIntegration {
         return total;
     }
 
-    private static boolean isPatternProvider(BlockEntity be) {
+    private static boolean isPatternProvider(@Nullable BlockEntity be) {
+        if (be == null) {
+            return false;
+        }
         if (be instanceof PatternProviderLogicHost) {
             return true;
         }
@@ -131,7 +157,11 @@ public final class Ae2PatternPortIntegration {
     }
 
     /** 标准物品句柄：一个根事务里尝试所有槽，失败整笔回滚。 */
-    private static int insertIntoItems(ResourceHandler<ItemResource> handler, ItemResource resource, int amount) {
+    private static int insertIntoItems(@Nullable ResourceHandler<ItemResource> handler, ItemResource resource,
+                                       int amount) {
+        if (handler == null) {
+            return 0;
+        }
         try (Transaction transaction = Transaction.openRoot()) {
             int moved = 0;
             for (int slot = 0; slot < handler.size() && moved < amount; slot++) {
@@ -142,16 +172,6 @@ public final class Ae2PatternPortIntegration {
             }
             return moved;
         }
-    }
-
-    @Nullable
-    private static Direction directionBetween(BlockPos from, BlockPos to) {
-        for (Direction side : Direction.values()) {
-            if (from.relative(side).equals(to)) {
-                return side;
-            }
-        }
-        return null;
     }
 
     private Ae2PatternPortIntegration() {}

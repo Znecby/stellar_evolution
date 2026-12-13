@@ -1,6 +1,9 @@
 package dev.znecby.stellar_evolution.large;
 
+import dev.znecby.stellar_evolution.ae2compat.MePatternLinkManager;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
@@ -24,8 +27,21 @@ public final class LargeMachineItemHandler extends LargeMachineHandler<ItemResou
     }
 
     @Override
-    protected boolean supportsVirtualPorts() {
-        return true;
+    protected void appendExtraRefs(Level level, List<Ref<ItemResource>> list) {
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        MePatternLinkManager.Link link = MePatternLinkManager.get(serverLevel).activeLink(machine.origin());
+        if (link == null) {
+            return;
+        }
+        // AE2 样板链接的虚拟缓冲：输入只进（供应器推料）、输出只出（产物回推供应器返回槽）
+        for (int i = 0; i < link.input().size(); i++) {
+            list.add(new Ref<>(link.input(), i, true, false));
+        }
+        for (int i = 0; i < link.output().size(); i++) {
+            list.add(new Ref<>(link.output(), i, false, true));
+        }
     }
 
     @Nullable

@@ -54,10 +54,8 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
         return true;
     }
 
-    /** 是否把 {@link VirtualLogisticsPort} 摊平进本能力（只有物品能力为 true；流体能力必须忽略）。 */
-    protected boolean supportsVirtualPorts() {
-        return false;
-    }
+    /** 子类可追加额外槽位（例如 AE2 样板链接的虚拟输入 / 输出缓冲）。 */
+    protected void appendExtraRefs(Level level, List<Ref<T>> list) {}
 
     private List<Ref<T>> refs() {
         return refs(false);
@@ -98,24 +96,6 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
             if (external && !showExternally(level, connected.pos())) {
                 continue;
             }
-            // 虚拟物流端口（ME 样板端口）：对外隐藏，内部拆成「输入缓冲 + 输出缓冲」两条通道。
-            // 端口本身只应被样板供应器和本机访问，其他管道从对外能力里看不到它。
-            if (supportsVirtualPorts() && level.getBlockEntity(connected.pos()) instanceof VirtualLogisticsPort port) {
-                if (external) {
-                    continue;
-                }
-                @SuppressWarnings("unchecked")
-                ResourceHandler<T> input = (ResourceHandler<T>) port.portInputHandler();
-                @SuppressWarnings("unchecked")
-                ResourceHandler<T> output = (ResourceHandler<T>) port.portOutputHandler();
-                for (int i = 0; i < input.size(); i++) {
-                    list.add(new Ref<>(input, i, true, false));
-                }
-                for (int i = 0; i < output.size(); i++) {
-                    list.add(new Ref<>(output, i, false, true));
-                }
-                continue;
-            }
             ResourceHandler<T> handler = handlerAt(level, connected.pos());
             if (handler == null || !seenHandlers.add(handler)) {
                 continue;
@@ -124,6 +104,10 @@ public abstract class LargeMachineHandler<T extends Resource> implements Resourc
             for (int i = 0; i < handler.size(); i++) {
                 list.add(new Ref<>(handler, i, input, !input));
             }
+        }
+        if (!external) {
+            // 虚拟缓冲只进「机器自己」的视图；对外能力必须藏起来，否则别的管道会把供应器推来的料抽走
+            appendExtraRefs(level, list);
         }
         return list;
     }

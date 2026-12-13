@@ -394,15 +394,15 @@ public final class LargeMachines {
                 || GrateSource.isGrate(state)) {
             return false;
         }
-        // 外部物流端口（ME 样板端口等）：库存是端口自己的虚拟缓冲，按物品容器处理
-        if (state.getBlock() instanceof LogisticsPortBlock) {
-            return true;
-        }
         var id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
         // 只接「外部模组」的物品容器：原版与本体方块已由上面的白名单 / 各专属分支处理，
         // 否则本体的机器（同样注册了物品能力）会被误判成物流容器。
         if (id == null || "minecraft".equals(id.getNamespace())
                 || StellarEvolution.MOD_ID.equals(id.getNamespace())) {
+            return false;
+        }
+        if (dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks.isPatternProviderAt(level, pos)) {
+            // AE2 样板供应器不当作普通物流容器：料必须走管网虚拟缓冲，否则会被机器直接抽走 / 重复处理
             return false;
         }
         return itemHandlerAt(level, pos) != null;
@@ -534,7 +534,14 @@ public final class LargeMachines {
         }
     }
 
-    private static List<Connected> collect(Level level, LargeMachine machine) {
+    /**
+     * 这台机器<strong>名下</strong>（按「最近机器」分区）的全部机械管。
+     * <p>种子 = 贴着机器任意一格、且该端真的接通的机械管；只沿真正接通的管臂做 6 面广度优先。
+     * 旧存档里两台机器的管系已经连在一起时，在这里按「最近机器」切开。
+     * <p>AE2 样板链接（{@link dev.znecby.stellar_evolution.ae2compat.MePatternLinkManager}）靠它扫描
+     * 「这张管网贴着的样板供应器」。
+     */
+    public static Set<BlockPos> machinePipes(Level level, LargeMachine machine) {
         Set<BlockPos> cells = new HashSet<>(machine.occupiedCells());
 
         // 1) 种子：贴着机器任意一格的**机械管**；广度优先**只走机械管**（普通铜管 / 铜块不入机器网络）
@@ -566,7 +573,7 @@ public final class LargeMachines {
             }
         }
 
-        // 1.5) 多机器连通片：按「最近机器」逻辑分区；旧存档里已经连在一起也在这里分开。
+        // 2) 多机器连通片：按「最近机器」逻辑分区；旧存档里已经连在一起也在这里分开。
         Set<BlockPos> machineOrigins = componentMachineOrigins(level, members);
         Map<BlockPos, BlockPos> owners = pipeOwners(level, members, machineOrigins);
         Set<BlockPos> ownedPipes = new LinkedHashSet<>();
@@ -575,7 +582,11 @@ public final class LargeMachines {
                 ownedPipes.add(pipe);
             }
         }
-        members = ownedPipes;
+        return ownedPipes;
+    }
+
+    private static List<Connected> collect(Level level, LargeMachine machine) {
+        Set<BlockPos> members = machinePipes(level, machine);
 
         // 2) 扫网络成员的邻居，挑出铜箱子（物品）与储罐（流体）
         List<Connected> found = new ArrayList<>();
