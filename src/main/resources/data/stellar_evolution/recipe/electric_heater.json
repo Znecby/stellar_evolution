@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "#c:plates/steel",
+    "G": "minecraft:glass",
+    "P": "#c:plates/copper",
+    "M": "minecraft:magma_block",
+    "F": "stellar_evolution:copper_frame"
+  },
+  "pattern": [
+    "SGS",
+    "PMP",
+    "SFS"
+  ],
+  "result": {
+    "id": "stellar_evolution:electric_heater"
+  }
+}

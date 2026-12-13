@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "S": "#c:plates/steel",
+    "Q": "minecraft:quartz_block",
+    "R": "minecraft:redstone",
+    "F": "stellar_evolution:copper_frame",
+    "L": "minecraft:lapis_lazuli",
+    "I": "minecraft:iron_block"
+  },
+  "pattern": [
+    "SQS",
+    "RFL",
+    "SIS"
+  ],
+  "result": {
+    "id": "stellar_evolution:thermoelectric_module"
+  }
+}
