@@ -92,6 +92,8 @@
   "block.stellar_evolution.die_press": "Die Press",
   "block.stellar_evolution.rolling_mill": "Rolling Mill",
   "block.stellar_evolution.steel_furnace": "Steel Furnace",
+  "block.stellar_evolution.electric_heater": "Electric Heater Module",
+  "block.stellar_evolution.thermoelectric_module": "Thermoelectric Module",
   "block.stellar_evolution.welding_machine": "Welding Machine",
   "block.stellar_evolution.mining_drill": "Mining Drill",
   "block.stellar_evolution.copper_tank": "Copper Tank",

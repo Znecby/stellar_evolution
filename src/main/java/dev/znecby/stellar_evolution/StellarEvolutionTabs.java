@@ -9,6 +9,7 @@ import dev.znecby.stellar_evolution.coal.CoalFluids;
 import dev.znecby.stellar_evolution.coal.CoalMaterials;
 import dev.znecby.stellar_evolution.component.ComponentItems;
 import dev.znecby.stellar_evolution.drill.DrillBlocks;
+import dev.znecby.stellar_evolution.electric.ElectricBlocks;
 import dev.znecby.stellar_evolution.engine.EngineMachines;
 import dev.znecby.stellar_evolution.engine.EngineBlocks;
 import dev.znecby.stellar_evolution.equipment.SteelEquipment;
@@ -141,6 +142,9 @@ public final class StellarEvolutionTabs {
                         output.accept(MachineBlocks.DIE_PRESS_ITEM.get());
                         output.accept(MachineBlocks.ROLLING_MILL_ITEM.get());
                         output.accept(MachineBlocks.STEEL_FURNACE_ITEM.get());
+                        // FE 双向桥接：温差模块（热 → FE）/ 电热模块（FE → 热）
+                        output.accept(ElectricBlocks.THERMOELECTRIC_MODULE_ITEM.get());
+                        output.accept(ElectricBlocks.ELECTRIC_HEATER_ITEM.get());
                         output.accept(WeldingBlocks.WELDING_MACHINE_ITEM.get());
                         output.accept(DrillBlocks.MINING_DRILL_ITEM.get());
                         output.accept(TankBlocks.COPPER_TANK_ITEM.get());

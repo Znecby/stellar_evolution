@@ -92,6 +92,8 @@
   "block.stellar_evolution.die_press": "压模机",
   "block.stellar_evolution.rolling_mill": "线材轧机",
   "block.stellar_evolution.steel_furnace": "钢炉",
+  "block.stellar_evolution.electric_heater": "电热模块",
+  "block.stellar_evolution.thermoelectric_module": "温差模块",
   "block.stellar_evolution.welding_machine": "焊接机",
   "block.stellar_evolution.mining_drill": "开采钻",
   "block.stellar_evolution.copper_tank": "铜储罐",

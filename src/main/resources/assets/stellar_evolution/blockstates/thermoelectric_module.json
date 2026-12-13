@@ -1,0 +1,8 @@
+{
+    "variants": {
+        "facing=north": { "model": "stellar_evolution:block/thermoelectric_module" },
+        "facing=east": { "model": "stellar_evolution:block/thermoelectric_module", "y": 90 },
+        "facing=south": { "model": "stellar_evolution:block/thermoelectric_module", "y": 180 },
+        "facing=west": { "model": "stellar_evolution:block/thermoelectric_module", "y": 270 }
+    }
+}

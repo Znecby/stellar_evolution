@@ -19,6 +19,7 @@ import dev.znecby.stellar_evolution.dev.QuickRecipeMenus;
 import dev.znecby.stellar_evolution.drill.DrillBlocks;
 import dev.znecby.stellar_evolution.engine.EngineBlocks;
 import dev.znecby.stellar_evolution.engine.EngineMachines;
+import dev.znecby.stellar_evolution.electric.ElectricBlocks;
 import dev.znecby.stellar_evolution.equipment.SteelEquipment;
 import dev.znecby.stellar_evolution.equipment.SteelToolComponents;
 import dev.znecby.stellar_evolution.equipment.TungstenSteelEquipment;
@@ -141,6 +142,8 @@ public final class StellarEvolution {
         TankBlocks.register(modEventBus);
         PulseBlocks.register(modEventBus);
         ThermalBlocks.register(modEventBus);
+        // FE 双向桥接：温差模块（热 → FE）/ 电热模块（FE → 热）
+        ElectricBlocks.register(modEventBus);
         FarmlandBlocks.register(modEventBus);
         BioMachineBlocks.register(modEventBus);
         BioMaterials.register(modEventBus);
