@@ -4,13 +4,16 @@ import dev.znecby.stellar_evolution.thermal.ThermalConsumer;
 import dev.znecby.stellar_evolution.thermal.ThermalLoad;
 import dev.znecby.stellar_evolution.thermal.ThermalNetwork;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 /**
  * 温差模块方块实体：热压差网络的<strong>消耗端</strong> + FE <strong>发电端</strong>。
@@ -47,19 +50,56 @@ public class ThermoelectricBlockEntity extends BlockEntity implements ThermalCon
             return;
         }
         double flow = ThermalNetwork.loadAt(level, pos).speedFor(BASE_FLOW_RATE);
-        if (flow <= 0.0D) {
+        if (flow > 0.0D) {
+            int stored = module.energy.getAmountAsInt();
+            int room = FE_CAPACITY - stored;
+            if (room > 0) {
+                long produced = FeConversion.feFromHp(flow);
+                int added = (int) Math.min(produced, room);
+                if (added > 0) {
+                    module.energy.set(stored + added);
+                    module.setChanged();
+                }
+            }
+        }
+        // 主动向相邻 FE 句柄推出（Pipez 等「推入式」管道不会来抽，只等着被推）
+        module.pushEnergy(level, pos);
+    }
+
+    /**
+     * 把缓冲里的 FE 推到六面相邻的 {@link EnergyHandler}。
+     *
+     * <p>为什么必须主动推：Pipez 的能量管是<strong>推入式</strong>——它对外只暴露 insert（extract 恒 0），
+     * 只有相邻机器先 <code>insert</code> 进管道，管道才会开始分发。发电机只提供 extract 的话，
+     * Pipez 永远抽不到。这里按六面顺序推，单个事务内「对方 insert + 自己 extract」一起提交，
+     * 对方收不下就整笔回滚，不会平白丢电。
+     */
+    private void pushEnergy(Level level, BlockPos pos) {
+        int stored = energy.getAmountAsInt();
+        if (stored <= 0) {
             return;
         }
-        int stored = module.energy.getAmountAsInt();
-        int room = FE_CAPACITY - stored;
-        if (room <= 0) {
-            return;
-        }
-        long produced = FeConversion.feFromHp(flow);
-        int added = (int) Math.min(produced, room);
-        if (added > 0) {
-            module.energy.set(stored + added);
-            module.setChanged();
+        for (Direction side : Direction.values()) {
+            if (stored <= 0) {
+                break;
+            }
+            EnergyHandler target = level.getCapability(Capabilities.Energy.BLOCK, pos.relative(side), side.getOpposite());
+            if (target == null) {
+                continue;
+            }
+            try (Transaction transaction = Transaction.openRoot()) {
+                int accepted = target.insert(stored, transaction);
+                if (accepted <= 0) {
+                    continue;
+                }
+                int extracted = energy.extract(accepted, transaction);
+                if (extracted != accepted) {
+                    continue;   // 不 commit → 关闭时整笔回滚
+                }
+                transaction.commit();
+                stored -= accepted;
+                setChanged();
+            }
         }
     }
 
@@ -93,6 +133,11 @@ public class ThermoelectricBlockEntity extends BlockEntity implements ThermalCon
     /** 对外暴露的 FE 句柄：只能抽、不能进（发电端）。 */
     public EnergyHandler energyHandler() {
         return energy;
+    }
+
+    /** 当前 FE 缓冲存量（Jade / 调试用）。 */
+    public int storedFe() {
+        return energy.getAmountAsInt();
     }
 
     // ------------------------------------------------------------------ 存盘

@@ -257,6 +257,19 @@ public final class ThermalJadeProvider implements IBlockComponentProvider {
         // 第 3 行：状态（大型机器若带温度带条件，这里换成「厌氧 / 中温 / 高温 模式」；燃烧引擎换成「固体 / 液体模式」）
         tooltip.add(statusLine(role, overloaded, working, flowRate, band, fuelMode));
 
+        // FE 双向桥接：补「输入 / 输出 FE/t」与温差模块缓冲（Jade 自带 FE 行只报存量，没有速率）
+        int feKind = data.getIntOr(ThermalJadeData.FE_KIND, -1);
+        if (feKind == 0) {
+            tooltip.add(Component.translatable("stellar_evolution.jade.thermal.fe_input",
+                    num(data.getLongOr(ThermalJadeData.FE_INPUT, 0L))).withStyle(ChatFormatting.AQUA));
+        } else if (feKind == 1) {
+            tooltip.add(Component.translatable("stellar_evolution.jade.thermal.fe_output",
+                    num(data.getLongOr(ThermalJadeData.FE_OUTPUT, 0L))).withStyle(ChatFormatting.AQUA));
+            tooltip.add(Component.translatable("stellar_evolution.jade.thermal.fe_buffer",
+                    num(data.getLongOr(ThermalJadeData.FE_STORED, 0L)),
+                    num(data.getLongOr(ThermalJadeData.FE_BUFFER, 0L))).withStyle(ChatFormatting.GRAY));
+        }
+
         // 湮灭反应堆：燃料构成 + 本次燃烧是否加过鎶-304（稳定岛点火）
         if (data.getBooleanOr(ThermalJadeData.ANNIHILATION, false)) {
             tooltip.add(Component.translatable("stellar_evolution.jade.annihilation.fuel")

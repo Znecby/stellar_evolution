@@ -4,6 +4,9 @@ import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.bio.BioMachineBlockEntity;
 import dev.znecby.stellar_evolution.coal.CokeOvenControllerBlockEntity;
 import dev.znecby.stellar_evolution.drill.DrillBlockEntity;
+import dev.znecby.stellar_evolution.electric.ElectricHeaterBlockEntity;
+import dev.znecby.stellar_evolution.electric.FeConversion;
+import dev.znecby.stellar_evolution.electric.ThermoelectricBlockEntity;
 import dev.znecby.stellar_evolution.engine.BurningEngineBlockEntity;
 import dev.znecby.stellar_evolution.engine.GasTurbineBlockEntity;
 import dev.znecby.stellar_evolution.engine.HeatEngineBlockEntity;
@@ -98,6 +101,16 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
     public static final String OUTPUT = "Out";
     /** 消耗端「满速（每刻一次）所需热流率」（HP/t）——客户端用它给「当前热流率」封顶；0 表示不封顶。 */
     public static final String MAX_FLOW = "MaxFlow";
+    /** FE 桥接：0 = 电热模块（报输入 FE/t）/ 1 = 温差模块（报输出 FE/t 与缓冲）。 */
+    public static final String FE_KIND = "FeKind";
+    /** 电热模块：本 tick 实际接受的 FE/t。 */
+    public static final String FE_INPUT = "FeIn";
+    /** 温差模块：本 tick 输出 FE/t（缓冲满 / 超载时 0）。 */
+    public static final String FE_OUTPUT = "FeOut";
+    /** 温差模块：FE 缓冲存量。 */
+    public static final String FE_STORED = "FeStored";
+    /** 温差模块：FE 缓冲上限。 */
+    public static final String FE_BUFFER = "FeBuf";
     /** 大型机器 / 热室：工作中的「剩余配方时长」（刻）——不写 = 没在工作（客户端不画绿色「配方」槽）；0 = 已饱和。 */
     public static final String RECIPE_TICKS = "RTick";
     /** 大型机器 / 热室：当前周期进度 0..1（绿色「配方」槽的填充比例）。 */
@@ -559,6 +572,20 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
                 : level.getBlockEntity(anchor.pos()) instanceof ThermalGenerator anchored ? anchored.flowRate() : 0.0D;
         data.putDouble(OUTPUT, output);
         data.putBoolean(WORKING, output > 0.0D);   // 有输出即在供电（判据与动画同源）
+
+        // FE 双向桥接：Jade 自带的 FE 行只报存量，这里补「速率」；温差模块再补缓冲
+        if (blockEntity instanceof ElectricHeaterBlockEntity heater) {
+            data.putInt(FE_KIND, 0);
+            data.putLong(FE_INPUT, heater.lastInputFe());
+        } else if (blockEntity instanceof ThermoelectricBlockEntity module) {
+            data.putInt(FE_KIND, 1);
+            double effective = load.speedFor(ThermoelectricBlockEntity.BASE_FLOW_RATE);
+            long feOut = effective > 0.0D && module.storedFe() < ThermoelectricBlockEntity.FE_CAPACITY
+                    ? FeConversion.feFromHp(effective) : 0L;
+            data.putLong(FE_OUTPUT, feOut);
+            data.putLong(FE_STORED, module.storedFe());
+            data.putLong(FE_BUFFER, ThermoelectricBlockEntity.FE_CAPACITY);
+        }
 
         // 消耗端「满速（1t）所需热流率」——Jade 用它把「当前热流率」封顶（0 = 不封顶，如铜块导体）。
         // 设备型消耗端（机械土壤 / 木桶 / 熔炉）按玩家瞄的那格算；机器型消耗端（大机器）按锚点那格的方块实体算
