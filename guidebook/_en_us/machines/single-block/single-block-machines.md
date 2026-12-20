@@ -74,6 +74,12 @@ Compared with the other four, the die press GUI has one extra **mold slot** (top
 - **Coal → Coal Dust ×1**, **charcoal → Charcoal Dust ×1** (1 in, 1 out, no gain and no loss).
 - Coal Water Slurry, coal gasification, activated carbon and charcoal air gasification now take dust; the coke oven still takes whole coal / logs.
 
+## Sand, clay and quartz dust
+
+- Crusher: **sand ×2 → Quartz Dust ×3**; **clay block ×1 → clay ball ×4**.
+- Slurry mixer: **sand ×1 + water 1,000 mB → mud ×1**; **mud ×1 + water 1,000 mB → clay block ×1**.
+- Decomposer (clay electrolysis): **clay ball ×16 → Sodium Dust ×2 + Lithium Dust ×1 + Alumina ×5 + Silicon Dust ×6 + water 2,000 mB** (1,600t, thermophilic band and heat flow rate ≥ 2,048 HP/t; see the [bio-processing line](../../example-setups/bio-line.md)).
+
 ## Stone generator
 
 - Put the matching stone in the 3×3 bin as a **non-consumed catalyst**; every slot produces 1 stone of the same type per cycle, up to 9 in parallel.

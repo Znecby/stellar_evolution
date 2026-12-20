@@ -1,0 +1,44 @@
+{
+  "type": "bio",
+  "machine": "decomposing",
+  "priority": 26,
+  "ticks": 1600,
+  "inputs": {
+    "items": [
+      {
+        "item": "minecraft:clay_ball",
+        "count": 16
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:sodium_dust",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:lithium_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:alumina",
+        "count": 5
+      },
+      {
+        "item": "stellar_evolution:silicon_dust",
+        "count": 6
+      }
+    ],
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 2000
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 2048.0
+  }
+}

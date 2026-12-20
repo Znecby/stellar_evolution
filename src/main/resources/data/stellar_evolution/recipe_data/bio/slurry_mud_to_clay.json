@@ -1,0 +1,28 @@
+{
+  "type": "bio",
+  "machine": "slurrying",
+  "priority": 9,
+  "ticks": 200,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:mud",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:clay",
+        "count": 1
+      }
+    ]
+  }
+}

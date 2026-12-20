@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": 91,
+  "input": {
+    "item": "minecraft:sand",
+    "count": 2
+  },
+  "output": {
+    "item": "stellar_evolution:quartz_dust",
+    "count": 3
+  }
+}
