@@ -43,7 +43,8 @@ public record MachineRecipeJson(Identifier id,
                                 InputSpec input,
                                 @Nullable String mold,
                                 OutputSpec output,
-                                @Nullable String noteKey) {
+                                @Nullable String noteKey,
+                                @Nullable String neededMod) {
 
     /** 输入：物品 id（标签行的展示图标）+ 可选标签 + 数量。 */
     public record InputSpec(String item, @Nullable String tag, int count) {}
@@ -86,7 +87,8 @@ public record MachineRecipeJson(Identifier id,
                             requireCount(input)),
                     mold,
                     new OutputSpec(requireString(output, "item"), requireCount(output)),
-                    json.has("note_key") ? json.get("note_key").getAsString() : null);
+                    json.has("note_key") ? json.get("note_key").getAsString() : null,
+                    json.has("needed_mod") ? json.get("needed_mod").getAsString() : null);
         } catch (RecipeJsonException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -106,7 +108,7 @@ public record MachineRecipeJson(Identifier id,
                 new InputSpec(itemId(row.input().getItem()), tag, row.input().getCount()),
                 mold,
                 new OutputSpec(itemId(row.output().getItem()), row.output().getCount()),
-                noteKey(row.note()));
+                noteKey(row.note()), null);
     }
 
     /** 导出文件名（不含 {@code .json}）：机种 + 输入（标签行用 tag）+ 模具。 */
@@ -159,6 +161,9 @@ public record MachineRecipeJson(Identifier id,
         root.add("output", outputObject);
         if (noteKey != null) {
             root.addProperty("note_key", noteKey);
+        }
+        if (neededMod != null) {
+            root.addProperty("needed_mod", neededMod);
         }
         return root;
     }

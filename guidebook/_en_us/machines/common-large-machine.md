@@ -81,7 +81,7 @@ Containers:
 | Tank (copper / steel / hardened) | Any face |
 | <ItemLink id="reaction_chamber" /> | Any face |
 | Copper grate | Any face |
-| AE2 pattern provider | Any face, attached straight to the pipe; **only 1 per pipe network** |
+| AE2 pattern provider | Any face, attached straight to the pipe; **only 1 per pipe network**; one provider can be shared by several pipe networks (whole-batch round-robin, for parallel machines sharing a recipe) |
 | AE2 ME interface | Any face, attached straight to the pipe; **always bidirectional** (the machine can pull ingredients and products can return to the network) |
 
 Containers are inputs by default; right-click a container with shears to switch it to output. The AE2 ME interface is always bidirectional and needs no shears; the pattern provider is driven by AE2 crafting orders, and products return to the network through the interface or the return slot.

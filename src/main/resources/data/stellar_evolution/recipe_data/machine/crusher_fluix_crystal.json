@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "crusher",
+  "priority": -10,
+  "needed_mod": "ae2",
+  "input": {
+    "item": "ae2:fluix_crystal",
+    "count": 1
+  },
+  "output": {
+    "item": "ae2:fluix_dust",
+    "count": 1
+  }
+}

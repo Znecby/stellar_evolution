@@ -1,0 +1,31 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": -10,
+  "ticks": 360,
+  "needed_mod": "ae2",
+  "inputs": {
+    "items": [
+      {
+        "item": "ae2:flawed_budding_quartz",
+        "count": 1
+      },
+      {
+        "item": "ae2:charged_certus_quartz_crystal",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:mineral_salt",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "ae2:flawless_budding_quartz",
+        "count": 1
+      }
+    ]
+  }
+}

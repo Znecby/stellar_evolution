@@ -54,6 +54,8 @@ public final class MachineRecipeLoader extends SimplePreparableReloadListener<Ma
         if (parsed.isEmpty() && errors.isEmpty()) {
             parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, MachineRecipeJson::parse, errors));
         }
+        // needed_mod 条件：对应模组未加载时静默跳过（不计错误，不进快照 / JEI）
+        parsed.removeIf(json -> !RecipeModCondition.isSatisfied(json.neededMod()));
         return MachineRecipeData.build(parsed, errors);
     }
 

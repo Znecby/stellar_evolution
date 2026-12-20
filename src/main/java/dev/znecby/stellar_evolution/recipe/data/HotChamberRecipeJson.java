@@ -44,7 +44,8 @@ public record HotChamberRecipeJson(Identifier id,
                                    int pressure,
                                    List<ItemSpec> itemIns,
                                    List<TagSpec> tagIns,
-                                   List<ItemSpec> itemOuts) {
+                                   List<ItemSpec> itemOuts,
+                                   @Nullable String neededMod) {
 
     /** 精确物品输入 / 产物：id + 数量。 */
     public record ItemSpec(String item, int count) {}
@@ -69,7 +70,8 @@ public record HotChamberRecipeJson(Identifier id,
             JsonObject inputs = optObject(json, "inputs");
             JsonObject outputs = optObject(json, "outputs");
             return new HotChamberRecipeJson(id, priority, disabled, duration, pressure,
-                    readItems(inputs), readTags(inputs), readItemOutputs(outputs));
+                    readItems(inputs), readTags(inputs), readItemOutputs(outputs),
+                    json.has("needed_mod") ? json.get("needed_mod").getAsString() : null);
         } catch (RecipeJsonException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -95,7 +97,7 @@ public record HotChamberRecipeJson(Identifier id,
             itemOuts.add(new ItemSpec(itemId(stack.getItem()), stack.getCount()));
         }
         return new HotChamberRecipeJson(id, priority, false, recipe.duration(), recipe.pressure(),
-                itemIns, tagIns, itemOuts);
+                itemIns, tagIns, itemOuts, null);
     }
 
     /** 转成运行时配方（id 只用于排序 / 覆盖，不进记录）。 */
@@ -145,6 +147,9 @@ public record HotChamberRecipeJson(Identifier id,
         JsonObject outputs = new JsonObject();
         outputs.add("items", writeItems(itemOuts));
         root.add("outputs", outputs);
+        if (neededMod != null) {
+            root.addProperty("needed_mod", neededMod);
+        }
         return root;
     }
 

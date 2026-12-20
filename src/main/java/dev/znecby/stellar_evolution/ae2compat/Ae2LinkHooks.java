@@ -6,6 +6,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.fluid.FluidStacksResourceHandler;
@@ -41,6 +42,17 @@ public final class Ae2LinkHooks {
     /** 把缓冲里的流体推到供应器的返回槽（无 AE2 时不动）。 */
     public static int pushFluidsToReturn(Level level, BlockPos providerPos, FluidStacksResourceHandler buffer) {
         return AE2_LOADED ? Ae2PatternPortIntegration.pushFluidsToReturn(level, providerPos, buffer) : 0;
+    }
+
+    /** 热室：在铜箱子四周找唯一贴着的方块形态样板供应器；0 个或多个返回 null。 */
+    @Nullable
+    public static BlockPos findSingleProviderAround(BlockGetter level, Collection<BlockPos> chestCells) {
+        return AE2_LOADED ? Ae2PatternPortIntegration.findSingleProviderAround(level, chestCells) : null;
+    }
+
+    /** 热室：把单个成品堆推进供应器返回槽；返回实际移动数量（无 AE2 时不动）。 */
+    public static int pushStackToReturn(Level level, BlockPos providerPos, ItemStack stack) {
+        return AE2_LOADED ? Ae2PatternPortIntegration.pushStackToReturn(level, providerPos, stack) : 0;
     }
 
     // ------------------------------------------------------------------ ME 接口

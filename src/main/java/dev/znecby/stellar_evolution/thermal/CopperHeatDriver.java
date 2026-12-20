@@ -1,6 +1,7 @@
 package dev.znecby.stellar_evolution.thermal;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks;
 import dev.znecby.stellar_evolution.equipment.CopperGear;
 import dev.znecby.stellar_evolution.pipe.MachinePipeBlock;
 import java.util.Collections;
@@ -408,7 +409,8 @@ public final class CopperHeatDriver {
             state.progress = next;
         } else {
             HotChamberRecipes.consume(container, recipe);
-            HotChamberRecipes.produce(level, container, recipe);
+            BlockPos providerPos = Ae2LinkHooks.findSingleProviderAround(level, HotChamber.cells(level, chestPos));
+            HotChamberRecipes.produce(level, container, recipe, providerPos);
             state.progress = next - duration;   // 每刻最多结算一条（与木桶 / 熔炉同口径）
         }
         state.remainingTicks = speed >= duration ? 0 : (int) Math.ceil((duration - state.progress) / speed);

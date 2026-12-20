@@ -1,0 +1,23 @@
+{
+  "type": "hot_chamber",
+  "priority": -10,
+  "duration": 200,
+  "pressure": 0,
+  "needed_mod": "ae2",
+  "inputs": {
+    "items": [
+      {
+        "item": "ae2:certus_quartz_crystal",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "ae2:charged_certus_quartz_crystal",
+        "count": 1
+      }
+    ]
+  }
+}

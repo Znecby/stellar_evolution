@@ -1,5 +1,6 @@
 package dev.znecby.stellar_evolution.thermal;
 
+import dev.znecby.stellar_evolution.ae2compat.Ae2LinkHooks;
 import dev.znecby.stellar_evolution.equipment.SteelCrafting;
 import dev.znecby.stellar_evolution.equipment.TungstenSteelGearItem;
 import dev.znecby.stellar_evolution.equipment.TungstenSteelTool;
@@ -7,10 +8,12 @@ import dev.znecby.stellar_evolution.recipe.data.HotChamberRecipeData;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantments;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * <strong>热室</strong>的配方入口（P5 起<strong>数据包驱动</strong>，代码表已删除）。
@@ -133,10 +136,28 @@ public final class HotChamberRecipes {
      * 「耐久 III」与护甲的「火焰保护 IV」。
      */
     public static void produce(ServerLevel level, Container container, HotChamberRecipe recipe) {
+        produce(level, container, recipe, null);
+    }
+
+    /**
+     * 产出：传入 {@code providerPos}（热室四周唯一贴着的 AE2 样板供应器）时，产物优先写入供应器的返回槽，
+     * 返回槽放不下的余量再落回铜箱子；没有供应器或返回槽满时等同原逻辑。
+     * <p>匹配阶段已确认铜箱子放得下全部产物，所以余量回箱不会溢出丢料。
+     */
+    public static void produce(ServerLevel level, Container container, HotChamberRecipe recipe,
+                               @Nullable BlockPos providerPos) {
         for (ItemStack output : recipe.itemOutputs()) {
             ItemStack stack = output.copy();
             applyBuiltInEnchantments(level, stack);
-            CopperHeat.addToContainer(container, stack);
+            if (providerPos != null && !stack.isEmpty()) {
+                int moved = Ae2LinkHooks.pushStackToReturn(level, providerPos, stack);
+                if (moved > 0) {
+                    stack.shrink(moved);
+                }
+            }
+            if (!stack.isEmpty()) {
+                CopperHeat.addToContainer(container, stack);
+            }
         }
         container.setChanged();
     }

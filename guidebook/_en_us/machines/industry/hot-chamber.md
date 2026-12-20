@@ -29,6 +29,7 @@ A special structure made of **a copper chest on top of a copper block**, used to
 - **No copper pipes**: copper pipes never connect to a hot chamber.
 - **No machine pipes**: machine pipes do not grow a pipe arm next to a hot chamber.
 - It joins the thermal pressure network only through the copper block underneath.
+- **AE2 Pattern Provider (optional)**: place a block-form ME Pattern Provider directly against any face of the copper chest (exactly one provider for the whole chamber). Finished products are pushed into the provider's return slots first; when the return slots are full, no provider is attached, or more than one provider is adjacent, products fall back into the copper chest.
 
 ## Processing
 

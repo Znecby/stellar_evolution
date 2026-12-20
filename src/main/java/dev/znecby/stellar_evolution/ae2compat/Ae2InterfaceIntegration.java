@@ -46,8 +46,11 @@ public final class Ae2InterfaceIntegration {
 
     @Nullable
     private static MEStorage storageAt(Level level, BlockPos pos) {
+        // 只用接口本地 9 格库存（getStorage）；不能用 getInventory()：
+        // AE2 在接口清空库存配置（hasConfig=false）时，getInventory() 会返回整张 ME 网络的存储，
+        // 机器会直接整网取料并把产物写进整网（清空配置后仍持续产出）；本地库存才符合「接口库存」口径。
         return level.getBlockEntity(pos) instanceof InterfaceLogicHost host
-                ? host.getInterfaceLogic().getInventory() : null;
+                ? host.getInterfaceLogic().getStorage() : null;
     }
 
     // ------------------------------------------------------------------ 物品

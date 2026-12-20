@@ -39,9 +39,12 @@ import org.jetbrains.annotations.Nullable;
  *                "items":  [{ "item": "stellar_evolution:leach_residue", "count": 1, "chance": 0.35,
  *                             "components": { "stellar_evolution:leach_residue_type": "uranium" } }] },
  *   "catalyst": "stellar_evolution:solid_enzyme",
- *   "conditions": { "band": "anaerobic", "min_flow_rate": 20.0 }
+ *   "conditions": { "band": "anaerobic", "min_flow_rate": 20.0 },
+ *   "needed_mod": "ae2"
  * }
  * </pre>
+ *
+ * <p>{@code needed_mod} 可选：声明后只有对应模组已加载才启用（如 AE2 联动配方在无 AE2 时静默跳过）。
  *
  * <p>{@code components} 是数据组件补丁（组件 id → 该组件 codec 的 JSON 值），用来表达浸出渣来源 / 基岩段位
  * 这类「同物品不同组件」的原料；只支持新增组件，不支持移除。
@@ -57,7 +60,8 @@ public record BioRecipeJson(Identifier id,
                             List<FluidSpec> fluidOuts,
                             @Nullable String catalyst,
                             @Nullable FermentationKinetics.Band band,
-                            double minFlowRate) {
+                            double minFlowRate,
+                            @Nullable String neededMod) {
 
     /** 物品规格：id + 数量 + 概率（仅产物）+ 数据组件补丁（id → JSON 文本）。 */
     public record ItemSpec(String item, int count, double chance, Map<String, String> components) {}
@@ -94,7 +98,8 @@ public record BioRecipeJson(Identifier id,
                     json.has("catalyst") ? json.get("catalyst").getAsString() : null,
                     readBand(conditions),
                     conditions != null && conditions.has("min_flow_rate")
-                            ? conditions.get("min_flow_rate").getAsDouble() : 0.0D);
+                            ? conditions.get("min_flow_rate").getAsDouble() : 0.0D,
+                    json.has("needed_mod") ? json.get("needed_mod").getAsString() : null);
         } catch (RecipeJsonException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -128,7 +133,7 @@ public record BioRecipeJson(Identifier id,
                 recipe.type(), priority, false, recipe.baseTicks(),
                 itemIns, fluidIns, itemOuts, fluidOuts,
                 recipe.catalyst() == null ? null : BuiltInRegistries.ITEM.getKey(recipe.catalyst()).toString(),
-                recipe.requiredBand(), recipe.minFlowRate());
+                recipe.requiredBand(), recipe.minFlowRate(), null);
     }
 
     /**
@@ -181,6 +186,9 @@ public record BioRecipeJson(Identifier id,
                 conditions.addProperty("min_flow_rate", minFlowRate);
             }
             root.add("conditions", conditions);
+        }
+        if (neededMod != null) {
+            root.addProperty("needed_mod", neededMod);
         }
         return root;
     }

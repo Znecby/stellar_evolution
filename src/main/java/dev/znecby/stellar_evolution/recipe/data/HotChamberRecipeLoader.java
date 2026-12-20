@@ -54,6 +54,8 @@ public final class HotChamberRecipeLoader extends SimplePreparableReloadListener
         if (parsed.isEmpty() && errors.isEmpty()) {
             parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, HotChamberRecipeJson::parse, errors));
         }
+        // needed_mod 条件：对应模组未加载时静默跳过（不计错误，不进快照 / JEI）
+        parsed.removeIf(json -> !RecipeModCondition.isSatisfied(json.neededMod()));
         return HotChamberRecipeData.build(parsed, errors);
     }
 

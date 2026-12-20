@@ -55,6 +55,8 @@ public final class BioRecipeLoader extends SimplePreparableReloadListener<BioRec
         if (parsed.isEmpty() && errors.isEmpty()) {
             parsed.addAll(BuiltInRecipeFiles.parse(DIRECTORY, BioRecipeJson::parse, errors));
         }
+        // needed_mod 条件：对应模组未加载时静默跳过（不计错误，不进快照 / JEI）
+        parsed.removeIf(json -> !RecipeModCondition.isSatisfied(json.neededMod()));
         return BioRecipeData.build(parsed, errors);
     }
 

@@ -25,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -98,6 +99,29 @@ public final class Ae2PatternPortIntegration {
         return found;
     }
 
+    /**
+     * 热室：在铜箱子（单箱或双联）四周找<strong>唯一</strong>贴着的方块形态样板供应器。
+     * <p>0 个或多个都返回 {@code null}（多个时不吃产物，回退原逻辑：产物进铜箱子）。
+     */
+    @Nullable
+    public static BlockPos findSingleProviderAround(BlockGetter level, Collection<BlockPos> chamberCells) {
+        BlockPos found = null;
+        Set<BlockPos> checked = new HashSet<>();
+        for (BlockPos cell : chamberCells) {
+            for (Direction side : Direction.values()) {
+                BlockPos neighbor = cell.relative(side);
+                if (!checked.add(neighbor) || !isPatternProviderAt(level, neighbor)) {
+                    continue;
+                }
+                if (found != null) {
+                    return null;
+                }
+                found = neighbor.immutable();
+            }
+        }
+        return found;
+    }
+
     /** 把缓冲里的物品推进指定供应器的返回槽；返回实际移动数量。 */
     public static int pushToReturn(Level level, BlockPos providerPos, ItemStacksResourceHandler buffer) {
         BlockEntity be = level.getBlockEntity(providerPos);
@@ -105,16 +129,7 @@ public final class Ae2PatternPortIntegration {
             return 0;
         }
         GenericInternalInventory generic = resolveGeneric(level, be, providerPos);
-        ResourceHandler<ItemResource> items = generic == null
-                ? level.getCapability(Capabilities.Item.BLOCK, providerPos, null) : null;
-        if (generic == null && items == null) {
-            for (Direction side : Direction.values()) {
-                items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side);
-                if (items != null) {
-                    break;
-                }
-            }
-        }
+        ResourceHandler<ItemResource> items = generic == null ? resolveItemHandler(level, providerPos) : null;
         if (generic == null && items == null) {
             return 0;
         }
@@ -136,6 +151,25 @@ public final class Ae2PatternPortIntegration {
             }
         }
         return total;
+    }
+
+    /** 把单个成品堆推进指定供应器的返回槽；返回实际移动数量（不修改入参堆本身）。 */
+    public static int pushStackToReturn(Level level, BlockPos providerPos, ItemStack stack) {
+        if (stack.isEmpty()) {
+            return 0;
+        }
+        BlockEntity be = level.getBlockEntity(providerPos);
+        if (be == null) {
+            return 0;
+        }
+        GenericInternalInventory generic = resolveGeneric(level, be, providerPos);
+        ItemResource resource = ItemResource.of(stack);
+        int amount = stack.getCount();
+        if (generic != null) {
+            return insertIntoGeneric(generic, AEItemKey.of(resource), amount);
+        }
+        ResourceHandler<ItemResource> items = resolveItemHandler(level, providerPos);
+        return items == null ? 0 : insertIntoItems(items, resource, amount);
     }
 
     /** 把缓冲里的<strong>流体</strong>推进指定供应器的返回槽；返回实际移动数量（mB）。 */
@@ -180,6 +214,21 @@ public final class Ae2PatternPortIntegration {
             generic = level.getCapability(AECapabilities.GENERIC_INTERNAL_INV, providerPos, side);
             if (generic != null) {
                 return generic;
+            }
+        }
+        return null;
+    }
+
+    @Nullable
+    private static ResourceHandler<ItemResource> resolveItemHandler(Level level, BlockPos providerPos) {
+        ResourceHandler<ItemResource> items = level.getCapability(Capabilities.Item.BLOCK, providerPos, null);
+        if (items != null) {
+            return items;
+        }
+        for (Direction side : Direction.values()) {
+            items = level.getCapability(Capabilities.Item.BLOCK, providerPos, side);
+            if (items != null) {
+                return items;
             }
         }
         return null;
