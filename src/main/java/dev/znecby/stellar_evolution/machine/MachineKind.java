@@ -10,7 +10,7 @@ import org.jetbrains.annotations.Nullable;
  * <p><strong>形态口径</strong>：照 {@code engine.EngineBlocks} 的燃烧引擎 —— 都是<strong>单方块</strong>
  * （主方块 + 一圈 2px 铜框架），可动部件由 {@code client.MachineRenderer} 借「隐藏载体方块 + submitMovingBlock」画在方块内。
  *
- * <p><strong>运行方式</strong>：四台机器都是热压差消耗端，读取各自配方表、保存库存与进度；
+ * <p><strong>运行方式</strong>：五台机器都是热压差消耗端，读取各自配方表、保存库存与进度；
  * 可动部件只用于表现，不参与结算。
  *
  * <p>只依赖原版类型（{@link Direction.Axis}），<strong>公共侧安全</strong>。
@@ -47,7 +47,14 @@ public enum MachineKind {
      * 周期固定 {@code 200t}（原版熔炉配方的标准时长），与其它机器一样按热压差倍速缩短。
      */
     STEEL_FURNACE("steel_furnace", 200,
-            MachinePart.spin("steel_furnace_fan", Direction.Axis.X, 10.0F, 15.0F, 8.0F, 8.0F));
+            MachinePart.spin("steel_furnace_fan", Direction.Axis.X, 10.0F, 15.0F, 8.0F, 8.0F)),
+    /**
+     * 造石机：铜框架 + 石质凝石腔 + 正面<strong>旋转水轮</strong>。
+     * 9 格料仓放石头类催化剂（不消耗），六面相邻至少各有 1 格所需流体源方块
+     * （内置为水 + 岩浆；数据包可自定义 1–2 种流体）时，每周期每格各产 1 个对应石头。
+     */
+    STONE_GENERATOR("stone_generator", 200,
+            MachinePart.spin("stone_generator_wheel", Direction.Axis.Z, 10.0F, 8.0F, 8.0F, 1.3F));
 
     private final String id;
     private final int cycleTicks;

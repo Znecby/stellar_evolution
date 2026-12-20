@@ -14,7 +14,7 @@ navigation:
 
 ## 单方块加工
 
-- [单方块加工机](single-block/single-block-machines.md)：破碎 / 压模 / 轧线 / 钢炉
+- [单方块加工机](single-block/single-block-machines.md)：破碎 / 压模 / 轧线 / 钢炉 / 造石机
 - [焊接机](single-block/welding-machine.md)：固定顺序 + 下方储罐 + 上方容器
 
 ## 发电与能源

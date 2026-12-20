@@ -60,6 +60,7 @@ public final class MachineJeiPlugin implements IModPlugin {
             case DIE_PRESS -> MachineBlocks.DIE_PRESS_ITEM.get();
             case ROLLING_MILL -> MachineBlocks.ROLLING_MILL_ITEM.get();
             case STEEL_FURNACE -> MachineBlocks.STEEL_FURNACE_ITEM.get();
+            case STONE_GENERATOR -> MachineBlocks.STONE_GENERATOR_ITEM.get();
         };
     }
 

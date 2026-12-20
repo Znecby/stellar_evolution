@@ -1,9 +1,12 @@
 package dev.znecby.stellar_evolution.recipe.data;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.znecby.stellar_evolution.machine.MachineKind;
 import dev.znecby.stellar_evolution.machine.MachineRecipe;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -12,6 +15,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -34,6 +38,8 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p>标签输入（{@code tag}）表示「任意属于该标签的物品」；{@code item} 只作为 JEI 图标。
  * {@code note_key} 是可选的展示附注（翻译键）。
+ * <p>造石机额外支持 {@code fluids}：1–2 种<strong>不同的</strong>流体 id（省略时默认水 + 岩浆），
+ * 表示机器相邻 6 格中每种流体至少各有 1 格对应流体源方块；催化剂 {@code input} 不消耗。
  * <p>钢炉没有内置表（执行原版熔炼配方），因此不会出现 {@code machine = steel_furnace} 的 JSON。
  */
 public record MachineRecipeJson(Identifier id,
@@ -44,7 +50,14 @@ public record MachineRecipeJson(Identifier id,
                                 @Nullable String mold,
                                 OutputSpec output,
                                 @Nullable String noteKey,
-                                @Nullable String neededMod) {
+                                @Nullable String neededMod,
+                                List<String> fluids) {
+    /** 默认流体源：水 + 岩浆（造石机未写 fluids 时使用）。 */
+    private static final List<String> DEFAULT_FLUIDS = List.of("minecraft:water", "minecraft:lava");
+
+    public MachineRecipeJson {
+        fluids = List.copyOf(fluids);
+    }
 
     /** 输入：物品 id（标签行的展示图标）+ 可选标签 + 数量。 */
     public record InputSpec(String item, @Nullable String tag, int count) {}
@@ -81,6 +94,14 @@ public record MachineRecipeJson(Identifier id,
             if (kind == MachineKind.DIE_PRESS && mold == null) {
                 throw new RecipeJsonException("压模机配方必须写 mold");
             }
+            List<String> fluids = parseFluids(json);
+            if (kind == MachineKind.STONE_GENERATOR) {
+                if (fluids.isEmpty()) {
+                    fluids = DEFAULT_FLUIDS;
+                }
+            } else if (!fluids.isEmpty()) {
+                throw new RecipeJsonException("只有造石机支持 fluids 字段");
+            }
             return new MachineRecipeJson(id, kind, priority, disabled,
                     new InputSpec(requireString(input, "item"),
                             input.has("tag") ? input.get("tag").getAsString() : null,
@@ -88,7 +109,8 @@ public record MachineRecipeJson(Identifier id,
                     mold,
                     new OutputSpec(requireString(output, "item"), requireCount(output)),
                     json.has("note_key") ? json.get("note_key").getAsString() : null,
-                    json.has("needed_mod") ? json.get("needed_mod").getAsString() : null);
+                    json.has("needed_mod") ? json.get("needed_mod").getAsString() : null,
+                    fluids);
         } catch (RecipeJsonException e) {
             throw e;
         } catch (RuntimeException e) {
@@ -104,11 +126,14 @@ public record MachineRecipeJson(Identifier id,
         String tag = row.inputTag() == null ? null : row.inputTag().location().toString();
         String mold = row.mold().isEmpty()
                 ? null : BuiltInRegistries.ITEM.getKey(row.mold().getItem()).toString();
+        List<String> fluids = row.requiredFluids().stream()
+                .map(fluid -> BuiltInRegistries.FLUID.getKey(fluid).toString())
+                .toList();
         return new MachineRecipeJson(id, kind, priority, false,
                 new InputSpec(itemId(row.input().getItem()), tag, row.input().getCount()),
                 mold,
                 new OutputSpec(itemId(row.output().getItem()), row.output().getCount()),
-                noteKey(row.note()), null);
+                noteKey(row.note()), null, fluids);
     }
 
     /** 导出文件名（不含 {@code .json}）：机种 + 输入（标签行用 tag）+ 模具。 */
@@ -131,9 +156,14 @@ public record MachineRecipeJson(Identifier id,
                 : TagKey.create(Registries.ITEM, parseId(input.tag()));
         ItemStack moldStack = mold == null ? ItemStack.EMPTY : new ItemStack(requireItem(mold));
         Component note = noteKey == null ? null : Component.translatable(noteKey);
+        List<Fluid> fluidValues = new ArrayList<>(fluids.size());
+        for (String fluidId : fluids) {
+            fluidValues.add(BuiltInRegistries.FLUID.getOptional(parseId(fluidId))
+                    .orElseThrow(() -> new RecipeJsonException("未知流体：" + fluidId)));
+        }
         return new MachineRecipe(new ItemStack(requireItem(input.item()), input.count()),
                 new ItemStack(requireItem(output.item()), output.count()),
-                moldStack, tag, note);
+                moldStack, tag, note, fluidValues);
     }
 
     /** 序列化成 JSON。 */
@@ -165,6 +195,13 @@ public record MachineRecipeJson(Identifier id,
         if (neededMod != null) {
             root.addProperty("needed_mod", neededMod);
         }
+        if (!fluids.isEmpty()) {
+            JsonArray fluidArray = new JsonArray();
+            for (String fluid : fluids) {
+                fluidArray.add(fluid);
+            }
+            root.add("fluids", fluidArray);
+        }
         return root;
     }
 
@@ -176,6 +213,34 @@ public record MachineRecipeJson(Identifier id,
             return translatable.getKey();
         }
         return null;
+    }
+
+    /** 可选 fluids：1–2 种不同流体；缺省返回空表（由调用方按机种决定是否用默认水+岩浆）。 */
+    private static List<String> parseFluids(JsonObject json) {
+        if (!json.has("fluids")) {
+            return List.of();
+        }
+        JsonElement element = json.get("fluids");
+        if (!element.isJsonArray()) {
+            throw new RecipeJsonException("字段 fluids 必须是 JSON 数组");
+        }
+        JsonArray array = element.getAsJsonArray();
+        if (array.isEmpty() || array.size() > 2) {
+            throw new RecipeJsonException("fluids 需要 1–2 种不同流体，实际 " + array.size() + " 种");
+        }
+        List<String> parsed = new ArrayList<>(array.size());
+        for (JsonElement entry : array) {
+            if (!entry.isJsonPrimitive() || !entry.getAsJsonPrimitive().isString()) {
+                throw new RecipeJsonException("fluids 的元素必须是流体 id 字符串");
+            }
+            String raw = entry.getAsString();
+            parseId(raw);
+            if (parsed.contains(raw)) {
+                throw new RecipeJsonException("fluids 不能包含重复流体：" + raw);
+            }
+            parsed.add(raw);
+        }
+        return List.copyOf(parsed);
     }
 
     private static JsonObject optObject(JsonObject object, String key) {

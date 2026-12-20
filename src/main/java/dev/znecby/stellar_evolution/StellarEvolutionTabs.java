@@ -142,6 +142,7 @@ public final class StellarEvolutionTabs {
                         output.accept(MachineBlocks.DIE_PRESS_ITEM.get());
                         output.accept(MachineBlocks.ROLLING_MILL_ITEM.get());
                         output.accept(MachineBlocks.STEEL_FURNACE_ITEM.get());
+                        output.accept(MachineBlocks.STONE_GENERATOR_ITEM.get());
                         // FE 双向桥接：温差模块（热 → FE）/ 电热模块（FE → 热）
                         output.accept(ElectricBlocks.THERMOELECTRIC_MODULE_ITEM.get());
                         output.accept(ElectricBlocks.ELECTRIC_HEATER_ITEM.get());

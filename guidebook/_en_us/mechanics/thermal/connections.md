@@ -22,7 +22,7 @@ The thermal pressure network connects through **block adjacency** on all 6 faces
 | Consumer touching a copper block | Accounted |
 | Large machine implementing a thermal pressure role | Accounted; filler blocks also count as part of the machine |
 | Machine logistics hatch (coke oven / mass driver) | Accounted through the multiblock it proxies; the controller itself does not count |
-| Single-block thermal pressure machine | A copper pipe or copper block on any face is enough (crusher / die press / rolling mill / steel furnace / welding machine / mining drill) |
+| Single-block thermal pressure machine | A copper pipe or copper block on any face is enough (crusher / die press / rolling mill / steel furnace / stone generator / welding machine / mining drill) |
 
 ## Does not count as a network member
 

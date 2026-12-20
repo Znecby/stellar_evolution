@@ -10,7 +10,7 @@ navigation:
 | Stage | What to do | Key content |
 |---|---|---|
 | Thermal pressure | Copper pipes + copper blocks + Heat Engine (container fuel) | [Your first thermal pressure network](../getting-started/first-heat-network.md) |
-| Single-block processing | Crushing / pressing / rolling / Steel Furnace | [Single-block processing machines](../machines/single-block/single-block-machines.md) |
+| Single-block processing | Crushing / pressing / rolling / Steel Furnace / Stone Generator | [Single-block processing machines](../machines/single-block/single-block-machines.md) |
 | Large machines | 2×2×2 + copper block / bottom-row copper pipes + machine pipes | [Common large machine](../machines/common-large-machine.md) |
 | Bio-processing | Mechanical Farmland → slurrying → fermenting → Reactor | [Bio-processing line](../example-setups/bio-line.md) |
 | Petrochemical | Crude Oil → distillation → cracking → polymerization | [Petrochemical line](../example-setups/petro-line.md) |

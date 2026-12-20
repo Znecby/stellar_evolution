@@ -10,7 +10,7 @@ navigation:
 | 阶段 | 你要做的事 | 关键内容 |
 |---|---|---|
 | 热压差 | 铜管 + 铜块 + 热力引擎（容器燃料） | [第一张热压差网络](../getting-started/first-heat-network.md) |
-| 单方块加工 | 破碎 / 压模 / 轧线 / 钢炉 | [单方块加工机](../machines/single-block/single-block-machines.md) |
+| 单方块加工 | 破碎 / 压模 / 轧线 / 钢炉 / 造石机 | [单方块加工机](../machines/single-block/single-block-machines.md) |
 | 大机器 | 2×2×2 + 铜块 / 底排铜管 + 机械管 | [通用大机器](../machines/common-large-machine.md) |
 | 生化 | 机械土壤 → 调浆 → 发酵 → 反应釜 | [生化线](../example-setups/bio-line.md) |
 | 石化 | 原油 → 分馏 → 裂解 → 聚合 | [石化线](../example-setups/petro-line.md) |

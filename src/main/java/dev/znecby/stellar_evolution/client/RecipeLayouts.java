@@ -17,6 +17,7 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -40,6 +41,17 @@ final class RecipeLayouts {
             if (!recipe.mold().isEmpty()) {
                 lines.add(Component.translatable("stellar_evolution.jei.machine.mold_not_consumed"));
             }
+            if (!recipe.requiredFluids().isEmpty()) {
+                lines.add(Component.translatable("stellar_evolution.jei.machine.catalyst_not_consumed"));
+                MutableComponent fluidNames = Component.empty();
+                for (int i = 0; i < recipe.requiredFluids().size(); i++) {
+                    if (i > 0) {
+                        fluidNames.append(" + ");
+                    }
+                    fluidNames.append(new FluidStack(recipe.requiredFluids().get(i), 1000).getHoverName());
+                }
+                lines.add(Component.translatable("stellar_evolution.jei.stone_generator.adjacent_fluids", fluidNames));
+            }
             return lines;
         }
 
@@ -54,6 +66,9 @@ final class RecipeLayouts {
             }
             if (!recipe.mold().isEmpty()) {
                 list.add(RecipePanelCategory.Ingredient.item(recipe.mold()));
+            }
+            for (var fluid : recipe.requiredFluids()) {
+                list.add(RecipePanelCategory.Ingredient.fluid(new FluidStack(fluid, 1000)));
             }
             return list;
         }

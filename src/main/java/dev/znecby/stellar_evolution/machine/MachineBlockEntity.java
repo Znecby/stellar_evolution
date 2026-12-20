@@ -5,7 +5,9 @@ import dev.znecby.stellar_evolution.thermal.CopperHeat;
 import dev.znecby.stellar_evolution.thermal.ThermalConsumer;
 import dev.znecby.stellar_evolution.thermal.ThermalLoad;
 import dev.znecby.stellar_evolution.thermal.ThermalNetwork;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -28,6 +30,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.neoforged.neoforge.transfer.ResourceHandler;
@@ -36,7 +40,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 材料加工机械方块实体（三台共用）：热压差网络的<strong>消耗端</strong> + 「只对正上方容器动手」的加工机。
+ * 材料加工机械方块实体（五台共用）：热压差网络的<strong>消耗端</strong> + 「只对正上方容器动手」的加工机。
  *
  * <p><strong>数值</strong>（照口头需求 2026-10-16）：基础热阻 {@value #THERMAL_RESISTANCE}、基准热流率
  * {@value #BASE_FLOW_RATE} HP/t ⇒ <strong>64 HP/t 时占用 128 DP</strong>（1.0 倍速）；热流率越高越快，
@@ -103,7 +107,9 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
         /** 有料但当前没有热压差 —— 不额外提示（热压差 HUD 自己会报「未热压」）。 */
         NO_HEAT,
         /** 正在加工（Jade 画绿色「配方」槽）。 */
-        WORKING
+        WORKING,
+        /** 造石机：有催化剂且顶部放得下，但六面相邻缺少所需流体源方块。 */
+        NO_FLUID
     }
 
     /** 已运行时长（tick）：只在<strong>加工中</strong>推进，供渲染器算动件位置。 */
@@ -180,8 +186,12 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
             stop(State.NO_CONTAINER);
             return;
         }
-        if (!hasWork(serverLevel, outputPos)) {
-            stop(State.WAITING);
+        if (!hasWork(serverLevel, outputPos, true)) {
+            if (kind() == MachineKind.STONE_GENERATOR && hasWork(serverLevel, outputPos, false)) {
+                stop(State.NO_FLUID);
+            } else {
+                stop(State.WAITING);
+            }
             return;
         }
         double speed = load.speedFor(BASE_FLOW_RATE);
@@ -210,7 +220,7 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
      * 机内有没有「至少一格」能开工：该机种有配方、数量够，且上方容器放得下产物
      * （放不下就停手，免得白转一个周期）。
      */
-    private boolean hasWork(Level level, BlockPos outputPos) {
+    private boolean hasWork(Level level, BlockPos outputPos, boolean requireFluids) {
         MachineKind kind = kind();
         for (int i = 0; i < SLOTS; i++) {
             ItemStack input = items.get(i);
@@ -221,11 +231,47 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
             if (match == null || input.getCount() < match.inputCount()) {
                 continue;
             }
+            if (requireFluids && kind == MachineKind.STONE_GENERATOR
+                    && !hasRequiredFluidSources(level, match.requiredFluids())) {
+                continue;
+            }
             if (CopperHeat.canFitAt(level, outputPos, match.output())) {
                 return true;
             }
         }
         return false;
+    }
+
+    /**
+     * 造石机：六面相邻方块中，是否每种所需流体都至少有一个<strong>源方块</strong>（不消耗）。
+     * <p>内置配方为水 + 岩浆；数据包可自定义 1–2 种不同流体。
+     */
+    private boolean hasRequiredFluidSources(Level level, List<Fluid> required) {
+        if (required.isEmpty()) {
+            return true;
+        }
+        int fullMask = (1 << required.size()) - 1;
+        int foundMask = 0;
+        for (Direction direction : Direction.values()) {
+            BlockPos neighbor = getBlockPos().relative(direction);
+            if (!level.isLoaded(neighbor)) {
+                continue;
+            }
+            FluidState fluidState = level.getFluidState(neighbor);
+            if (fluidState.isEmpty() || !fluidState.isSource()) {
+                continue;
+            }
+            Fluid type = fluidState.getType();
+            for (int i = 0; i < required.size(); i++) {
+                if (required.get(i) == type) {
+                    foundMask |= 1 << i;
+                }
+            }
+            if (foundMask == fullMask) {
+                return true;
+            }
+        }
+        return foundMask == fullMask;
     }
 
     /**
@@ -244,15 +290,21 @@ public class MachineBlockEntity extends BlockEntity implements ThermalConsumer, 
             if (match == null || input.getCount() < match.inputCount()) {
                 continue;
             }
+            if (kind == MachineKind.STONE_GENERATOR
+                    && !hasRequiredFluidSources(level, match.requiredFluids())) {
+                continue;
+            }
             ItemStack output = match.output();
             if (output.isEmpty() || !CopperHeat.canFitAt(level, outputPos, output)) {
                 continue;
             }
-            ItemStack removed = removeItem(i, match.inputCount());
-            if (removed.getCount() < match.inputCount()) {
-                // 理论上不会发生（上面已核过数量）；保险起见把扣掉的部分还回料仓
-                CopperHeat.addToContainer(this, removed);
-                continue;
+            if (kind != MachineKind.STONE_GENERATOR) {
+                ItemStack removed = removeItem(i, match.inputCount());
+                if (removed.getCount() < match.inputCount()) {
+                    // 理论上不会发生（上面已核过数量）；保险起见把扣掉的部分还回料仓
+                    CopperHeat.addToContainer(this, removed);
+                    continue;
+                }
             }
             CopperHeat.insertAt(level, outputPos, output.copy());
         }

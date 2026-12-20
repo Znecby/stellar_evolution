@@ -3,6 +3,7 @@ package dev.znecby.stellar_evolution.recipe.data;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonElement;
@@ -84,6 +85,44 @@ class RecipeJsonFilesTest {
             }
         }
         assertTrue(total > 0, "没有扫描到任何配方文件");
+    }
+
+    @Test
+    @DisplayName("造石机 fluids：默认水+岩浆、允许自定义 1–2 种不同流体、拒绝 3 种/重复/非造石机")
+    void stoneGeneratorFluidRules() {
+        Identifier id = Identifier.fromNamespaceAndPath("stellar_evolution", "test_stone_generator");
+        JsonObject base = JsonParser.parseString("""
+                {"type":"machine","machine":"stone_generator",
+                 "input":{"item":"minecraft:stone","count":1},
+                 "output":{"item":"minecraft:stone","count":1}}
+                """).getAsJsonObject();
+        assertEquals(List.of("minecraft:water", "minecraft:lava"), MachineRecipeJson.parse(id, base).fluids());
+
+        JsonObject one = base.deepCopy();
+        one.add("fluids", JsonParser.parseString("[\"minecraft:lava\"]"));
+        assertEquals(List.of("minecraft:lava"), MachineRecipeJson.parse(id, one).fluids());
+
+        JsonObject two = base.deepCopy();
+        two.add("fluids", JsonParser.parseString("[\"mod:custom_a\",\"mod:custom_b\"]"));
+        MachineRecipeJson parsedTwo = MachineRecipeJson.parse(id, two);
+        assertEquals(List.of("mod:custom_a", "mod:custom_b"), parsedTwo.fluids());
+        assertEquals(parsedTwo.fluids(), MachineRecipeJson.parse(id, parsedTwo.toJson()).fluids());
+
+        JsonObject three = base.deepCopy();
+        three.add("fluids", JsonParser.parseString("[\"mod:a\",\"mod:b\",\"mod:c\"]"));
+        assertThrows(RecipeJsonException.class, () -> MachineRecipeJson.parse(id, three));
+
+        JsonObject duplicate = base.deepCopy();
+        duplicate.add("fluids", JsonParser.parseString("[\"minecraft:water\",\"minecraft:water\"]"));
+        assertThrows(RecipeJsonException.class, () -> MachineRecipeJson.parse(id, duplicate));
+
+        JsonObject crusherWithFluids = JsonParser.parseString("""
+                {"type":"machine","machine":"crusher",
+                 "input":{"item":"minecraft:stone","count":1},
+                 "output":{"item":"minecraft:cobblestone","count":1},
+                 "fluids":["minecraft:water"]}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> MachineRecipeJson.parse(id, crusherWithFluids));
     }
 
     private static JsonObject read(Path file) throws IOException {

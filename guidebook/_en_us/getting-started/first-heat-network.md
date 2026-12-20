@@ -26,7 +26,7 @@ Place a <ItemLink id="heat_engine" /> on top of an **item container** (a chest o
 
 ## 3. Deliver the energy to a consumer
 
-Run copper pipes from the engine to a **copper block**, then place a small consumer (furnace, barrel, or mechanical soil) against the copper block. Small consumers **cannot connect directly to copper pipes** — they must go through a copper block. Large machines can use a copper block or bottom-row copper pipes; single-block processing machines (crusher, welding machine, steel furnace, mining drill, etc.) accept copper pipes on any face.
+Run copper pipes from the engine to a **copper block**, then place a small consumer (furnace, barrel, or mechanical soil) against the copper block. Small consumers **cannot connect directly to copper pipes** — they must go through a copper block. Large machines can use a copper block or bottom-row copper pipes; single-block processing machines (crusher, welding machine, steel furnace, stone generator, mining drill, etc.) accept copper pipes on any face.
 
 <GameScene zoom="5" background="transparent" interactive={true}>
   <Block id="stellar_evolution:heat_engine" x="0" y="0" z="0" />

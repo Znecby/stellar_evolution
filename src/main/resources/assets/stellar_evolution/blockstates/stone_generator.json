@@ -1,0 +1,8 @@
+{
+    "variants": {
+        "facing=north": { "model": "stellar_evolution:block/stone_generator" },
+        "facing=east": { "model": "stellar_evolution:block/stone_generator", "y": 90 },
+        "facing=south": { "model": "stellar_evolution:block/stone_generator", "y": 180 },
+        "facing=west": { "model": "stellar_evolution:block/stone_generator", "y": 270 }
+    }
+}

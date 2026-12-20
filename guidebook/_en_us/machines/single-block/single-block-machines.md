@@ -11,10 +11,11 @@ item_ids:
   - stellar_evolution:die_press
   - stellar_evolution:rolling_mill
   - stellar_evolution:steel_furnace
+  - stellar_evolution:stone_generator
 ---
 # Single-block processing machines
 
-The crusher / die press / rolling mill / steel furnace share one **single-block** framework: right-click to open a 3×3 input bin, products go into the **container directly above**, machine pipes are not used, and only thermal pressure is consumed.
+The crusher / die press / rolling mill / steel furnace / stone generator share one **single-block** framework: right-click to open a 3×3 input bin, products go into the **container directly above**, machine pipes are not used, and only thermal pressure is consumed.
 
 <BlockImage id="crusher" scale="6" />
 
@@ -33,11 +34,11 @@ The crusher / die press / rolling mill / steel furnace share one **single-block*
 - **Single block**, not 2×2×2; right-click to open the machine's internal 3×3 bin.
 - The internal 3×3 is the **input**; every slot is processed once per cycle, up to **9 in parallel**.
 - **The block directly above must be a container**; no container / it does not fit → the whole machine sits at "waiting for space" and consumes no ingredients.
-- **Thermal pressure**: thermal resistance 2, base 64 HP/t; a higher heat flow rate is faster. Full-speed cap = 64 × each machine's cycle: crusher 15,360, die press 20,480, rolling mill 17,920, steel furnace 12,800 HP/t.
+- **Thermal pressure**: thermal resistance 2, base 64 HP/t; a higher heat flow rate is faster. Full-speed cap = 64 × each machine's cycle: crusher 15,360, die press 20,480, rolling mill 17,920, steel furnace 12,800, stone generator 12,800 HP/t.
 - **Any face touching copper pipes or a copper block** connects it; **no machine pipes** — ingredients enter the machine from the GUI or an item capability.
 - See JEI for recipes; the machine also plays an animation.
 
-## The four machines
+## The five machines
 
 | Machine | Cycle | Recipe source |
 |---|---|---|
@@ -45,10 +46,11 @@ The crusher / die press / rolling mill / steel furnace share one **single-block*
 | <ItemLink id="die_press" /> | 320t | Built-in die press table: with a mold installed, ingot → plate / rod / gear (see below) |
 | <ItemLink id="rolling_mill" /> | 280t | Built-in rolling table: copper / gold / tungsten / lead / 6 alloy ingots → wire ×8 |
 | <ItemLink id="steel_furnace" /> | 200t | **Vanilla smelting recipes**, 9 slots in parallel; the JEI furnace page uses the steel furnace as catalyst |
+| <ItemLink id="stone_generator" /> | 200t | Built-in stone-growing table: matching stone (non-consumed catalyst) → same stone ×1; needs adjacent water + lava sources |
 
 ## Die press and molds
 
-Compared with the other three, the die press GUI has one extra **mold slot** (top-left of the 3×3 first row); it holds exactly 1 mold and **does not consume** it:
+Compared with the other four, the die press GUI has one extra **mold slot** (top-left of the 3×3 first row); it holds exactly 1 mold and **does not consume** it:
 
 | Mold | Recipe |
 |---|---|
@@ -72,12 +74,23 @@ Compared with the other three, the die press GUI has one extra **mold slot** (to
 - **Coal → Coal Dust ×1**, **charcoal → Charcoal Dust ×1** (1 in, 1 out, no gain and no loss).
 - Coal Water Slurry, coal gasification, activated carbon and charcoal air gasification now take dust; the coke oven still takes whole coal / logs.
 
+## Stone generator
+
+- Put the matching stone in the 3×3 bin as a **non-consumed catalyst**; every slot produces 1 stone of the same type per cycle, up to 9 in parallel.
+- Products go into the container directly above; it does not run without a container.
+- Thermal pressure: thermal resistance 2, base 64 HP/t, cycle 200t, full-speed cap 12,800 HP/t.
+- Among the 6 blocks adjacent to the machine (touching any face), there must be **at least one source block of each required fluid** (flowing water / lava does not count, and fluids are not consumed); the default is water and lava.
+- Missing fluids stop the machine; Jade shows "Missing adjacent fluid source".
+- Built-in 12 vanilla natural stones: stone / cobblestone / granite / diorite / andesite / deepslate / cobbled_deepslate / tuff / calcite / basalt / blackstone / end_stone.
+- Datapack authors can declare 1–2 **distinct** fluid ids with the `fluids` field in the machine recipe JSON (omitted = water + lava; writing `fluids` on other machine types is a parse error).
+
 ## Crafting table recipes
 
 <RecipeFor id="crusher" />
 <RecipeFor id="die_press" />
 <RecipeFor id="rolling_mill" />
 <RecipeFor id="steel_furnace" />
+<RecipeFor id="stone_generator" />
 
 ## Welding machine
 

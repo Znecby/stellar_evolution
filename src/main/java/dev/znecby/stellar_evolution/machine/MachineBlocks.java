@@ -25,11 +25,11 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * 材料加工机械的注册表：破碎机 / 压模机 / 线材轧机（各含方块 / 物品），
+ * 材料加工机械的注册表：破碎机 / 压模机 / 线材轧机 / 钢炉 / 造石机（各含方块 / 物品），
  * 外加它们的<strong>隐藏载体方块</strong> —— 只提供 blockstate→模型 的映射，让 {@code client.MachineRenderer}
  * 拿一个 {@code BlockState} 去 {@code submitMovingBlock} 画那些会动的部件（无物品、不进创造页）。
  *
- * <p>三台机器共用{@link MachineBlock}与{@link MachineBlockEntity}，机种由本表按方块实例区分
+ * <p>五台机器共用{@link MachineBlock}与{@link MachineBlockEntity}，机种由本表按方块实例区分
  * （照石化线 {@code PetroMachineBlocks} 口径）。贴图全部复用原版（铜块 / 铁块 / 黑石 / 金块），零新增贴图。
  */
 public final class MachineBlocks {
@@ -70,24 +70,27 @@ public final class MachineBlocks {
                 .useBlockDescriptionPrefix()));
     }
 
-    // ---- 四台机器（方块 + 物品） ----
+    // ---- 五台机器（方块 + 物品） ----
     public static final DeferredBlock<MachineBlock> CRUSHER = machine(MachineKind.CRUSHER);
     public static final DeferredBlock<MachineBlock> DIE_PRESS = machine(MachineKind.DIE_PRESS);
     public static final DeferredBlock<MachineBlock> ROLLING_MILL = machine(MachineKind.ROLLING_MILL);
     public static final DeferredBlock<MachineBlock> STEEL_FURNACE = machine(MachineKind.STEEL_FURNACE);
+    public static final DeferredBlock<MachineBlock> STONE_GENERATOR = machine(MachineKind.STONE_GENERATOR);
 
     public static final DeferredItem<BlockItem> CRUSHER_ITEM = item(MachineKind.CRUSHER.id(), CRUSHER);
     public static final DeferredItem<BlockItem> DIE_PRESS_ITEM = item(MachineKind.DIE_PRESS.id(), DIE_PRESS);
     public static final DeferredItem<BlockItem> ROLLING_MILL_ITEM = item(MachineKind.ROLLING_MILL.id(), ROLLING_MILL);
     public static final DeferredItem<BlockItem> STEEL_FURNACE_ITEM =
             item(MachineKind.STEEL_FURNACE.id(), STEEL_FURNACE);
+    public static final DeferredItem<BlockItem> STONE_GENERATOR_ITEM =
+            item(MachineKind.STONE_GENERATOR.id(), STONE_GENERATOR);
 
-    /** 四台机器共用一个方块实体类型。 */
+    /** 五台机器共用一个方块实体类型。 */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MachineBlockEntity>> MACHINE_ENTITY =
             BLOCK_ENTITIES.register("machine", () -> new BlockEntityType<>(MachineBlockEntity::new,
-                    CRUSHER.get(), DIE_PRESS.get(), ROLLING_MILL.get(), STEEL_FURNACE.get()));
+                    CRUSHER.get(), DIE_PRESS.get(), ROLLING_MILL.get(), STEEL_FURNACE.get(), STONE_GENERATOR.get()));
 
-    /** 压模机专用界面（带模具槽）；其它三台继续用原版发射器界面。 */
+    /** 压模机专用界面（带模具槽）；其它四台继续用原版发射器界面。 */
     public static final DeferredHolder<MenuType<?>, MenuType<DiePressMenu>> DIE_PRESS_MENU =
             MENUS.register("die_press", () -> new MenuType<>(DiePressMenu::new, FeatureFlags.VANILLA_SET));
 

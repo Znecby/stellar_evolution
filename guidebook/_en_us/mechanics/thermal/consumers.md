@@ -16,7 +16,7 @@ navigation:
 
 ## Single-block processing machines
 
-- Crusher / die press / rolling mill / steel furnace / welding machine / mining drill: **a copper pipe or copper block on any face** is enough.
+- Crusher / die press / rolling mill / steel furnace / stone generator / welding machine / mining drill: **a copper pipe or copper block on any face** is enough.
 - Thermal resistance 2, base 64 HP/t; the machine has its own internal 3×3 input bin (welding machine 1×3) and does not use mechanical pipes.
 - 9 in parallel (the welding machine does not run in parallel), output goes into the container directly above; see the [single-block processing machines](../../machines/single-block/single-block-machines.md).
 

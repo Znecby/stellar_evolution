@@ -351,6 +351,9 @@ public final class ThermalJadeProvider implements IBlockComponentProvider {
         } else if (machineState == MachineBlockEntity.State.WAITING.ordinal()) {
             tooltip.add(Component.translatable("stellar_evolution.jade.machine.waiting")
                     .withStyle(ChatFormatting.GRAY));
+        } else if (machineState == MachineBlockEntity.State.NO_FLUID.ordinal()) {
+            tooltip.add(Component.translatable("stellar_evolution.jade.machine.no_fluid")
+                    .withStyle(ChatFormatting.RED));
         }
 
         // 焊接机专有：顶部缺容器（红）/ 底部缺储罐（红）/ 等待流体（灰）/ 等待原料（灰）

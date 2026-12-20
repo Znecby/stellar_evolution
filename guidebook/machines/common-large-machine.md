@@ -23,7 +23,7 @@ item_ids:
 
 生化、石化、煤化工、裂变燃料加工、后处理等**大机器**都是同一套 **2×2×2 整机**：1 个主方块 + 7 个填充格。填充格和主方块等价，任意一格都算机器本体。
 
-单方块的破碎机 / 压模机 / 轧线 / 钢炉 / 焊接机 / 开采钻另看[单方块加工机](single-block/single-block-machines.md)。
+单方块的破碎机 / 压模机 / 轧线 / 钢炉 / 造石机 / 焊接机 / 开采钻另看[单方块加工机](single-block/single-block-machines.md)。
 
 <BlockImage id="reactor" scale="6" />
 

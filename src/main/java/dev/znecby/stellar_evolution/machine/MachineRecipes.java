@@ -4,6 +4,7 @@ import dev.znecby.stellar_evolution.recipe.data.MachineRecipeData;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -26,8 +27,16 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class MachineRecipes {
 
-    /** 一条命中结果：产物 + 每次加工需要消耗的输入数量。 */
-    public record Entry(ItemStack output, int inputCount) {}
+    /** 一条命中结果：产物 + 输入数量 + 造石机所需相邻流体源（其它机器为空表）。 */
+    public record Entry(ItemStack output, int inputCount, List<Fluid> requiredFluids) {
+        public Entry {
+            requiredFluids = List.copyOf(requiredFluids);
+        }
+
+        public Entry(ItemStack output, int inputCount) {
+            this(output, inputCount, List.of());
+        }
+    }
 
     /**
      * 按「机种 + 输入物品 + 当前模具」查一条配方；查不到返回 {@code null}。
@@ -49,7 +58,7 @@ public final class MachineRecipes {
             if (kind == MachineKind.DIE_PRESS && (mold.isEmpty() || !mold.is(row.mold().getItem()))) {
                 continue;
             }
-            return new Entry(row.output().copy(), row.input().getCount());
+            return new Entry(row.output().copy(), row.input().getCount(), row.requiredFluids());
         }
         return null;
     }

@@ -23,7 +23,7 @@ item_ids:
 
 The **large machines** for bio-processing, petrochemical, coal chemistry, fission fuel processing, reprocessing and more all share the same **2×2×2 assembly**: 1 controller + 7 filler blocks. A filler block is equivalent to the controller — any one of them counts as the machine body.
 
-The single-block crusher / die press / rolling mill / steel furnace / welding machine / mining drill are covered by [single-block processing machines](single-block/single-block-machines.md).
+The single-block crusher / die press / rolling mill / steel furnace / stone generator / welding machine / mining drill are covered by [single-block processing machines](single-block/single-block-machines.md).
 
 <BlockImage id="reactor" scale="6" />
 

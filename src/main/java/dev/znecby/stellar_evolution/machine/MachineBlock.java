@@ -26,7 +26,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 材料加工机械的方块（破碎机 / 压模机 / 线材轧机共用，机种由注册表按方块实例区分）——
+ * 材料加工机械的方块（破碎机 / 压模机 / 线材轧机 / 钢炉 / 造石机共用，机种由注册表按方块实例区分）——
  * 照 {@code engine.BurningEngineBlock} 口径。
  *
  * <p>加工与数值在 {@link MachineBlockEntity}：机内 9 格料仓作为输入、<strong>正上方容器作为输出</strong>，
@@ -35,7 +35,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>整机是一格，外面罩一圈 <strong>2px 粗的铜框架</strong>（实心铜底板 + 四角柱 + 顶部四根梁），
  * 框内是各自的现实机构：破碎机＝偏心飞轮 + 动颚破碎腔，压模机＝四立柱 + 滑块 + 压力表，线材轧机＝上下轧辊牌坊 + 传动轮。
  * <p>{@link #FACING} 决定整体绕 Y 转多少（模型的 <b>z=0 那侧是正面</b>），放置时正面朝玩家。
- * <p>右键打开机内 9 格（3×3）料仓；压模机使用带<strong>模具槽</strong>的专用界面，其余三台复用投掷器界面。
+ * <p>右键打开机内 9 格（3×3）料仓；压模机使用带<strong>模具槽</strong>的专用界面，其余四台复用投掷器界面。
  */
 public class MachineBlock extends BaseEntityBlock {
     /** 水平朝向：正面（结构的 z=0 那侧）朝哪。 */
