@@ -28,6 +28,7 @@ Minimum skeleton:
 - Large machines: copper blocks or bottom-row copper pipes supply power; machine pipes connect to copper chests / tanks.
 - Slurry Mixer: items + water → slurry; it can also run **sand ×1 + water 1,000 mB → mud ×1**, then **mud ×1 + water 1,000 mB → clay block ×1**.
 - Decomposer: **clay ball ×16 → Sodium Dust ×2 + Lithium Dust ×1 + Alumina ×5 + Silicon Dust ×6 + water 2,000 mB** (1,600t, thermophilic band and heat flow rate ≥ 2,048 HP/t).
+- Crystallizer: **amethyst block ×1 + Quartz Dust ×2 + calcite ×1 + water 1,000 mB → budding amethyst ×1**; then **budding amethyst (non-consumed catalyst) + water 1,000 mB + Quartz Dust ×1 → amethyst shard ×4** (both 360t).
 - Fermenter: slurry → fermentation broth / ethanol / biogas.
 - Reactor: enzymes / nutrient medium / antibiotics; it also runs **water electrolysis** `water 1 000 → hydrogen 1 000 + oxygen 500`, feeding combustion / gas boosting, nitric acid and rocket fuel; the welding line now uses flux / argon.
 

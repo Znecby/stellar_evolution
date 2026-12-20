@@ -1,0 +1,29 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": -9,
+  "ticks": 360,
+  "catalyst": "minecraft:budding_amethyst",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:quartz_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:amethyst_shard",
+        "count": 4
+      }
+    ]
+  }
+}

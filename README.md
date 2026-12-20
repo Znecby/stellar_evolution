@@ -21,7 +21,7 @@ Stellar Evolution is a work-in-progress tech mod centered on a **thermal pressur
 
 ## Project Status
 
-- **Version:** 0.2.5
+- **Version:** 0.2.6
 - **Minecraft:** 26.1.2
 - **Loader:** NeoForge 26.1.2.114
 - **Java:** 25
@@ -56,6 +56,8 @@ Stellar Evolution is a work-in-progress tech mod centered on a **thermal pressur
 - **Nuclear fission:** fuel processing, enrichment, fuel rod assembly, fission reactors, spent fuel pools, and steam turbine units.
 - **Muon-catalyzed fusion:** muon-driven fusion core with cooling-dependent stability.
 - **High-energy physics:** cyclotron, particle source, irradiation chamber, collider, accelerator ring, ADS, annihilation reactor, and RTG.
+- **Single-block processing machines:** crusher, die press, rolling mill, steel furnace and stone generator with 3×3 input bins and 9 parallel slots.
+- **Renewable material chains:** stone generator (12 vanilla stones), sand → quartz dust, sand/mud → clay, clay electrolysis and renewable amethyst via the crystallizer.
 - **Ore processing:** crushing, leaching, purification, and titanium/rare-earth separation.
 - **Bedrock resources:** multi-stage extraction of elements and actinides from bedrock.
 - **Moon dimension:** low gravity, reduced fall damage, and dedicated lunar ores.
@@ -93,7 +95,7 @@ The mod has **no hard dependencies**. The following integrations are optional:
 ## Installation
 
 1. Install NeoForge 26.1.2.114 for Minecraft 26.1.2.
-2. Place `stellar_evolution-0.2.5.jar` into the `mods` folder.
+2. Place `stellar_evolution-0.2.6.jar` into the `mods` folder.
 3. Optionally install JEI, Jade, GuideME, and AE2.
 4. Launch the game.
 
@@ -126,7 +128,7 @@ On Windows:
 .\gradlew.bat build
 ```
 
-The built jar is written to `build/libs/stellar_evolution-0.2.5.jar`.
+The built jar is written to `build/libs/stellar_evolution-0.2.6.jar`.
 
 ## Development
 

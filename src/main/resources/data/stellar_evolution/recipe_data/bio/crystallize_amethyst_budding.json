@@ -1,0 +1,36 @@
+{
+  "type": "bio",
+  "machine": "crystallizing",
+  "priority": -8,
+  "ticks": 360,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "minecraft:water",
+        "amount": 1000
+      }
+    ],
+    "items": [
+      {
+        "item": "minecraft:amethyst_block",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:quartz_dust",
+        "count": 2
+      },
+      {
+        "item": "minecraft:calcite",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "minecraft:budding_amethyst",
+        "count": 1
+      }
+    ]
+  }
+}
