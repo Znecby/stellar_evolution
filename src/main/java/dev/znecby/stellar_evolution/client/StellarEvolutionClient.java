@@ -15,6 +15,9 @@ import dev.znecby.stellar_evolution.fission.FissionMachines;
 import dev.znecby.stellar_evolution.fission.FissionReactors;
 import dev.znecby.stellar_evolution.fission.FissionSteam;
 import dev.znecby.stellar_evolution.machine.MachineBlocks;
+import dev.znecby.stellar_evolution.chip.AssemblerBlockEntity;
+import dev.znecby.stellar_evolution.chip.AssemblerMenu;
+import dev.znecby.stellar_evolution.chip.ChipBlocks;
 import dev.znecby.stellar_evolution.network.DrillRangePayload;
 import dev.znecby.stellar_evolution.network.FlowLimitPayload;
 import dev.znecby.stellar_evolution.network.HotChamberPressurePayload;
@@ -68,8 +71,12 @@ public final class StellarEvolutionClient {
         StellarEvolutionNetwork.setScreenOpeners(
                 payload -> Minecraft.getInstance().setScreen(new FlowLimiterScreen(
                         payload.pos(), payload.limit(), payload.upstreamFlow())),
-                payload -> Minecraft.getInstance().setScreen(new HotChamberPressureScreen(
-                        payload.pos(), payload.pressure())),
+                payload -> {
+                    var mc = Minecraft.getInstance();
+                    boolean assembler = mc.level != null
+                            && mc.level.getBlockEntity(payload.pos()) instanceof AssemblerBlockEntity;
+                    mc.setScreen(new HotChamberPressureScreen(payload.pos(), payload.pressure(), assembler));
+                },
                 payload -> Minecraft.getInstance().setScreen(new DrillRangeScreen(
                         payload.pos(), payload.mode(), payload.value(), payload.min(), payload.max())),
                 payload -> Minecraft.getInstance().setScreen(new MassDriverPressureScreen(
@@ -95,6 +102,11 @@ public final class StellarEvolutionClient {
         event.register(WeldingBlocks.WELDING_MENU.get(), WeldingScreen::new);
         // 压模机：3×3 料仓 + 模具槽
         event.register(MachineBlocks.DIE_PRESS_MENU.get(), DiePressScreen::new);
+        // 芯片线四台单方块工艺机
+        event.register(ChipBlocks.ARC_FURNACE_MENU.get(), ArcFurnaceScreen::new);
+        event.register(ChipBlocks.CUTTER_MENU.get(), CutterScreen::new);
+        event.register(ChipBlocks.ETCHER_MENU.get(), EtcherScreen::new);
+        event.register(ChipBlocks.ASSEMBLER_MENU.get(), AssemblerScreen::new);
     }
 
     /** 自定义流体的外观（26.x 的流体外观走「流体模型」而非客户端扩展）：贴图取自 docs/tools/gen_*_materials.ps1。 */

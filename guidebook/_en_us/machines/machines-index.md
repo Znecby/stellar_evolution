@@ -16,6 +16,7 @@ Most **large machines** are covered by [common large machine](common-large-machi
 
 - [Single-block processing machines](single-block/single-block-machines.md): crusher / die press / rolling mill / steel furnace / stone generator
 - [Welding machine](single-block/welding-machine.md): fixed order + tank below + container above
+- [Chip-line process machines](single-block/chip-machines.md): arc furnace / cutting machine / etching machine / assembly machine
 
 ## Power generation
 

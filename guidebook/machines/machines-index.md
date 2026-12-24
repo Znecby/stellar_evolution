@@ -16,6 +16,7 @@ navigation:
 
 - [单方块加工机](single-block/single-block-machines.md)：破碎 / 压模 / 轧线 / 钢炉 / 造石机
 - [焊接机](single-block/welding-machine.md)：固定顺序 + 下方储罐 + 上方容器
+- [芯片工艺机](single-block/chip-machines.md)：电弧炉 / 切割机 / 蚀刻仪 / 装配机
 
 ## 发电与能源
 

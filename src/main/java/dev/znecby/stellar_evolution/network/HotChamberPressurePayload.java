@@ -1,6 +1,7 @@
 package dev.znecby.stellar_evolution.network;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.chip.AssemblerBlockEntity;
 import dev.znecby.stellar_evolution.thermal.HotChamber;
 import dev.znecby.stellar_evolution.thermal.HotChamberPressureData;
 import net.minecraft.core.BlockPos;
@@ -84,6 +85,10 @@ public final class HotChamberPressurePayload {
                 return;
             }
             if (!(player.level() instanceof ServerLevel level)) {
+                return;
+            }
+            if (level.getBlockEntity(payload.pos()) instanceof AssemblerBlockEntity assembler) {
+                assembler.setPressure(payload.pressure());
                 return;
             }
             if (HotChamber.stateAt(level, payload.pos()) != HotChamber.State.COMPLETE) {

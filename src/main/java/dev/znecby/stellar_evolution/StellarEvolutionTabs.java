@@ -29,6 +29,8 @@ import dev.znecby.stellar_evolution.coal.CokeOvenBlocks;
 import dev.znecby.stellar_evolution.wood.WoodFluids;
 import dev.znecby.stellar_evolution.wood.WoodMaterials;
 import dev.znecby.stellar_evolution.frame.FrameBlocks;
+import dev.znecby.stellar_evolution.chip.ChipBlocks;
+import dev.znecby.stellar_evolution.chip.ChipItems;
 import dev.znecby.stellar_evolution.hatch.HatchBlocks;
 import dev.znecby.stellar_evolution.machine.MachineBlocks;
 import dev.znecby.stellar_evolution.massdriver.MassDriverBlocks;
@@ -78,8 +80,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * 本模组自己的创造模式物品栏（不再往原版「功能方块」页里塞东西）。
  * <p>
- * 按用途分成 11 个页签：大型机器 / 机械方块 / 基础材料 / 合金材料 / 进阶组件 / 高级组件 / 杂项物品 / 流体 / 其他 /
- * 装备 / 物品基底（灰度素材）。
+ * 按用途分成 10 个页签：大型机器 / 机械方块 / 基础材料 / 合金材料 / 进阶组件 / 高级组件 / 杂项物品 / 流体 / 其他 /
+ * 装备。
  * 每个条目只出现在其中一个页签里；页签标题走 {@code itemGroup.stellar_evolution.<id>}。
  */
 public final class StellarEvolutionTabs {
@@ -143,6 +145,10 @@ public final class StellarEvolutionTabs {
                         output.accept(MachineBlocks.ROLLING_MILL_ITEM.get());
                         output.accept(MachineBlocks.STEEL_FURNACE_ITEM.get());
                         output.accept(MachineBlocks.STONE_GENERATOR_ITEM.get());
+                        output.accept(ChipBlocks.ARC_FURNACE_ITEM.get());
+                        output.accept(ChipBlocks.CUTTER_ITEM.get());
+                        output.accept(ChipBlocks.ETCHER_ITEM.get());
+                        output.accept(ChipBlocks.ASSEMBLER_ITEM.get());
                         // FE 双向桥接：温差模块（热 → FE）/ 电热模块（FE → 热）
                         output.accept(ElectricBlocks.THERMOELECTRIC_MODULE_ITEM.get());
                         output.accept(ElectricBlocks.ELECTRIC_HEATER_ITEM.get());
@@ -299,6 +305,9 @@ public final class StellarEvolutionTabs {
                         output.accept(IntermediateItems.CONTROL_MODULE.get());
                         output.accept(ComponentItems.CIRCUIT_BOARD.get());
                         output.accept(ComponentItems.CHIP.get());
+                        for (var chipItem : ChipItems.ALL) {
+                            output.accept(chipItem.get());
+                        }
                         output.accept(FissionParts.TEMPERED_GLASS.get());
                         output.accept(FissionParts.CORROSION_LINER.get());
                         output.accept(FissionParts.RADIATION_SHIELDING.get());

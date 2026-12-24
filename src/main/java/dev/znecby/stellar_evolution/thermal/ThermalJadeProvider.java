@@ -356,6 +356,50 @@ public final class ThermalJadeProvider implements IBlockComponentProvider {
                     .withStyle(ChatFormatting.RED));
         }
 
+        // 芯片线四台单方块工艺机：状态提示 + 电弧炉炉温 / 模式 + 装配机等压
+        int chipState = data.getIntOr(ThermalJadeData.CHIP_STATE, -1);
+        if (chipState >= 0) {
+            String key = switch (chipState) {
+                case 0 -> "stellar_evolution.jade.chip.no_container";   // NO_CONTAINER
+                case 1 -> "stellar_evolution.jade.chip.no_tank";        // NO_TANK
+                case 2 -> "stellar_evolution.jade.chip.no_tool";        // NO_TOOL
+                case 3 -> "stellar_evolution.jade.chip.no_mask";        // NO_MASK
+                case 4 -> "stellar_evolution.jade.chip.no_electrode";   // NO_ELECTRODE
+                case 5 -> "stellar_evolution.jade.chip.no_fluid";       // NO_FLUID
+                case 6 -> "stellar_evolution.jade.chip.waiting";        // WAITING
+                case 7 -> "stellar_evolution.jade.chip.no_heat";        // NO_HEAT
+                case 8 -> "stellar_evolution.jade.chip.temp_low";       // TEMP_LOW
+                default -> null;                                         // WORKING 不额外加行
+            };
+            if (key != null) {
+                ChatFormatting color = switch (chipState) {
+                    case 6 -> ChatFormatting.GRAY;
+                    case 5 -> ChatFormatting.RED;
+                    default -> ChatFormatting.RED;
+                };
+                tooltip.add(Component.translatable(key).withStyle(color));
+            }
+            if (data.contains(ThermalJadeData.CHIP_TEMP)) {
+                int temp = data.getIntOr(ThermalJadeData.CHIP_TEMP, 0);
+                int maxTemp = data.getIntOr(ThermalJadeData.CHIP_MAX_TEMP, 0);
+                int hpDemand = data.getIntOr(ThermalJadeData.CHIP_HP_DEMAND, 0);
+                tooltip.add(Component.translatable("stellar_evolution.jade.chip.temp",
+                        num(temp), num(maxTemp), num(hpDemand)).withStyle(ChatFormatting.AQUA));
+                int mode = data.getIntOr(ThermalJadeData.CHIP_MODE, -1);
+                if (mode == 0) {
+                    tooltip.add(Component.translatable("stellar_evolution.jade.chip.mode.sinter")
+                            .withStyle(ChatFormatting.GRAY));
+                } else if (mode == 1) {
+                    tooltip.add(Component.translatable("stellar_evolution.jade.chip.mode.melt")
+                            .withStyle(ChatFormatting.GRAY));
+                }
+            }
+            if (data.contains(ThermalJadeData.CHIP_PRESSURE)) {
+                tooltip.add(Component.translatable("stellar_evolution.jade.chip.pressure",
+                        data.getIntOr(ThermalJadeData.CHIP_PRESSURE, 0)).withStyle(ChatFormatting.AQUA));
+            }
+        }
+
         // 焊接机专有：顶部缺容器（红）/ 底部缺储罐（红）/ 等待流体（灰）/ 等待原料（灰）
         // ——加工中不额外加行，绿色「配方」槽 + 状态行「热压中」已经说明问题。
         int weldState = data.getIntOr(ThermalJadeData.WELD_STATE, -1);

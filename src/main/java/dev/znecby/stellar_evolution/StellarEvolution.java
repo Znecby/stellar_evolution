@@ -38,6 +38,8 @@ import dev.znecby.stellar_evolution.fission.FissionSteam;
 import dev.znecby.stellar_evolution.fission.ReflectorRodItem;
 import dev.znecby.stellar_evolution.frame.FrameBlocks;
 import dev.znecby.stellar_evolution.hatch.HatchBlocks;
+import dev.znecby.stellar_evolution.chip.ChipBlocks;
+import dev.znecby.stellar_evolution.chip.ChipItems;
 import dev.znecby.stellar_evolution.machine.MachineBlocks;
 import dev.znecby.stellar_evolution.massdriver.MassDriverBlocks;
 import dev.znecby.stellar_evolution.massdriver.MassDriverComponents;
@@ -135,6 +137,10 @@ public final class StellarEvolution {
         HatchBlocks.register(modEventBus);
         // 材料加工机械（破碎机 / 压模机 / 线材轧机 / 钢炉）
         MachineBlocks.register(modEventBus);
+        // 芯片线单方块工艺机（电弧炉 / 切割机 / 蚀刻仪 / 装配机）
+        ChipBlocks.register(modEventBus);
+        // 芯片线专属物品（电极 / 掩膜 / 刀具）
+        ChipItems.register(modEventBus);
         // 焊接线：焊接机 + 焊接板材料 + 氧气
         WeldingBlocks.register(modEventBus);
         WeldingMaterials.register(modEventBus);

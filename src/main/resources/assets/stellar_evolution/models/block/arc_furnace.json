@@ -1,0 +1,974 @@
+﻿{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "copper":  "minecraft:block/copper_block",
+                     "iron":  "minecraft:block/iron_block",
+                     "gold":  "minecraft:block/gold_block",
+                     "dark":  "minecraft:block/polished_blackstone_bricks",
+                     "coal":  "minecraft:block/coal_block",
+                     "lava":  "minecraft:block/lava_still",
+                     "particle":  "minecraft:block/copper_block"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      0,
+                                      0,
+                                      0
+                                  ],
+                         "to":  [
+                                    16,
+                                    2,
+                                    16
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2,
+                                      0
+                                  ],
+                         "to":  [
+                                    2,
+                                    16,
+                                    2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14,
+                                      2,
+                                      0
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      2,
+                                      14
+                                  ],
+                         "to":  [
+                                    2,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14,
+                                      2,
+                                      14
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2,
+                                      14,
+                                      0
+                                  ],
+                         "to":  [
+                                    14,
+                                    16,
+                                    2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2,
+                                      14,
+                                      14
+                                  ],
+                         "to":  [
+                                    14,
+                                    16,
+                                    16
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      0,
+                                      14,
+                                      2
+                                  ],
+                         "to":  [
+                                    2,
+                                    16,
+                                    14
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      14,
+                                      14,
+                                      2
+                                  ],
+                         "to":  [
+                                    16,
+                                    16,
+                                    14
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2.4,
+                                      2,
+                                      3.2
+                                  ],
+                         "to":  [
+                                    13.6,
+                                    12.2,
+                                    13.6
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#dark"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#dark"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#dark"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#dark"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#dark"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#dark"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      8.6,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    9.6,
+                                    3.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      3,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    4,
+                                    3.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      4,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    5.6,
+                                    8.6,
+                                    3.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.4,
+                                      4,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    8.6,
+                                    3.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      5.6,
+                                      4,
+                                      2.55
+                                  ],
+                         "to":  [
+                                    10.4,
+                                    8.6,
+                                    2.85
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#lava"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#lava"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#lava"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#lava"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#lava"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#lava"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      2.05,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    3,
+                                    2.9
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7.6,
+                                      2.4,
+                                      2.2
+                                  ],
+                         "to":  [
+                                    8.4,
+                                    2.75,
+                                    2.4
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#gold"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#gold"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      12.2,
+                                      7
+                                  ],
+                         "to":  [
+                                    5.6,
+                                    13.8,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4.6,
+                                      14.4,
+                                      7
+                                  ],
+                         "to":  [
+                                    5.6,
+                                    15.2,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7.5,
+                                      12.2,
+                                      7
+                                  ],
+                         "to":  [
+                                    8.5,
+                                    13.8,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7.5,
+                                      14.4,
+                                      7
+                                  ],
+                         "to":  [
+                                    8.5,
+                                    15.2,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.4,
+                                      12.2,
+                                      7
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    13.8,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      10.4,
+                                      14.4,
+                                      7
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    15.2,
+                                    8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#coal"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#coal"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#coal"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#coal"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      4,
+                                      13.8,
+                                      6.6
+                                  ],
+                         "to":  [
+                                    12,
+                                    14.4,
+                                    8.4
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2,
+                                      4.5,
+                                      5
+                                  ],
+                         "to":  [
+                                    2.4,
+                                    10.5,
+                                    5.8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      13.6,
+                                      4.5,
+                                      5
+                                  ],
+                         "to":  [
+                                    14,
+                                    10.5,
+                                    5.8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2,
+                                      4.5,
+                                      7.4
+                                  ],
+                         "to":  [
+                                    2.4,
+                                    10.5,
+                                    8.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      13.6,
+                                      4.5,
+                                      7.4
+                                  ],
+                         "to":  [
+                                    14,
+                                    10.5,
+                                    8.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      2,
+                                      4.5,
+                                      9.8
+                                  ],
+                         "to":  [
+                                    2.4,
+                                    10.5,
+                                    10.6
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      13.6,
+                                      4.5,
+                                      9.8
+                                  ],
+                         "to":  [
+                                    14,
+                                    10.5,
+                                    10.6
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#iron"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#iron"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#iron"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#iron"
+                                                }
+                                   }
+                     }
+                 ]
+}

@@ -30,6 +30,8 @@ public final class RecipeDataEvents {
                 new HotChamberRecipeLoader(HotChamberRecipeData::applyServer));
         event.addListener(StellarEvolution.id("machine_recipes"),
                 new MachineRecipeLoader(MachineRecipeData::applyServer));
+        event.addListener(StellarEvolution.id("process_recipes"),
+                new ProcessRecipeLoader(ProcessRecipeData::applyServer));
     }
 
     private RecipeDataEvents() {}

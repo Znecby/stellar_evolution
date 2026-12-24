@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "stellar_evolution:steel_cutting_tool",
+        "stellar_evolution:carbide_cutting_tool",
+        "stellar_evolution:rare_earth_alloy_cutting_tool"
+    ]
+}

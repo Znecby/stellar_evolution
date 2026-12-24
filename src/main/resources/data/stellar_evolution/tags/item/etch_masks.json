@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "stellar_evolution:standard_mask",
+        "stellar_evolution:high_resolution_mask",
+        "stellar_evolution:multilayer_mask"
+    ]
+}

@@ -35,6 +35,20 @@ public final class HotChamberEvents {
             return;
         }
         BlockPos pos = event.getPos();
+        if (level.getBlockEntity(pos) instanceof dev.znecby.stellar_evolution.chip.AssemblerBlockEntity assembler) {
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            if (level.isClientSide()) {
+                return;
+            }
+            if (!(level instanceof ServerLevel serverLevel) || !(player instanceof ServerPlayer serverPlayer)) {
+                return;
+            }
+            PacketDistributor.sendToPlayer(serverPlayer,
+                    new HotChamberPressurePayload.Open(pos, assembler.pressure()));
+            level.playSound(null, pos, SoundEvents.SHEARS_SNIP, SoundSource.BLOCKS, 1.0F, 1.0F);
+            return;
+        }
         if (HotChamber.stateAt(level, pos) != HotChamber.State.COMPLETE) {
             return;
         }

@@ -2,6 +2,11 @@ package dev.znecby.stellar_evolution.thermal;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.bio.BioMachineBlockEntity;
+import dev.znecby.stellar_evolution.chip.AbstractChipMachineBlockEntity;
+import dev.znecby.stellar_evolution.chip.ArcFurnaceBlockEntity;
+import dev.znecby.stellar_evolution.chip.AssemblerBlockEntity;
+import dev.znecby.stellar_evolution.chip.ChipMachineKind;
+import dev.znecby.stellar_evolution.chip.ChipMachineState;
 import dev.znecby.stellar_evolution.coal.CokeOvenControllerBlockEntity;
 import dev.znecby.stellar_evolution.drill.DrillBlockEntity;
 import dev.znecby.stellar_evolution.electric.ElectricHeaterBlockEntity;
@@ -149,6 +154,20 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
     public static final String MASS_DRIVER_COUNTDOWN = "MDCd";
     /** 材料加工机械（破碎机 / 压模机 / 线材轧机）的状态序数（{@code MachineBlockEntity.State}）—— 客户端画「顶部缺失容器 / 等待原料」。 */
     public static final String MACHINE_STATE = "Mach";
+    /** 芯片线工艺机状态序数（{@code ChipMachineState}）。 */
+    public static final String CHIP_STATE = "ChipSt";
+    /** 芯片线工艺机机种序数（{@code ChipMachineKind}）。 */
+    public static final String CHIP_KIND = "ChipKind";
+    /** 电弧炉：当前炉温（℃）。 */
+    public static final String CHIP_TEMP = "ChipTemp";
+    /** 电弧炉：电极允许的温度上限（℃）。 */
+    public static final String CHIP_MAX_TEMP = "ChipMaxT";
+    /** 电弧炉：已装电极的 HP 需求合计（HP/t）。 */
+    public static final String CHIP_HP_DEMAND = "ChipHp";
+    /** 电弧炉：输出模式（-1 无 / 0 烧结 / 1 熔融）。 */
+    public static final String CHIP_MODE = "ChipMode";
+    /** 装配机：当前等压值。 */
+    public static final String CHIP_PRESSURE = "ChipPress";
     /** 焊接机的状态序数（{@code WeldingMachineBlockEntity.State}）—— 客户端画「顶部缺失容器 / 底部缺失储罐 / 等待流体 / 等待原料」。 */
     public static final String WELD_STATE = "Weld";
     /** 焊接机当前配方的最低 HP/t。 */
@@ -621,6 +640,25 @@ public final class ThermalJadeData implements IServerDataProvider<BlockAccessor>
             if (machine.state() == MachineBlockEntity.State.WORKING && machine.jadeRemainingTicks() >= 0) {
                 data.putInt(RECIPE_TICKS, machine.jadeRemainingTicks());
                 data.putDouble(RECIPE_PROGRESS, machine.jadeProgress());
+            }
+        }
+
+        // 芯片线四台单方块工艺机：状态 / 炉温 / 等压 / 加工中的绿色配方进度。
+        if (level.getBlockEntity(pos) instanceof AbstractChipMachineBlockEntity chip) {
+            data.putInt(CHIP_STATE, chip.stateOrdinal());
+            data.putInt(CHIP_KIND, chip.kind().ordinal());
+            if (chip instanceof ArcFurnaceBlockEntity furnace) {
+                data.putInt(CHIP_TEMP, (int) Math.round(furnace.temperature()));
+                data.putInt(CHIP_MAX_TEMP, (int) Math.round(furnace.maxTemperature()));
+                data.putInt(CHIP_HP_DEMAND, (int) Math.round(furnace.hpDemand()));
+                data.putInt(CHIP_MODE, furnace.outputMode());
+            }
+            if (chip instanceof AssemblerBlockEntity assembler) {
+                data.putInt(CHIP_PRESSURE, assembler.pressure());
+            }
+            if (chip.state() == ChipMachineState.WORKING && chip.jadeRemainingTicks() >= 0) {
+                data.putInt(RECIPE_TICKS, chip.jadeRemainingTicks());
+                data.putDouble(RECIPE_PROGRESS, chip.jadeProgress());
             }
         }
 

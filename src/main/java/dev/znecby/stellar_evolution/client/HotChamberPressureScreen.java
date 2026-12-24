@@ -21,12 +21,22 @@ public class HotChamberPressureScreen extends Screen {
 
     private final BlockPos pos;
     private final int pressure;
+    private final String noteKey;
     private EditBox box;
 
     public HotChamberPressureScreen(BlockPos pos, int pressure) {
-        super(Component.translatable("screen.stellar_evolution.hot_chamber_pressure"));
+        this(pos, pressure, false);
+    }
+
+    public HotChamberPressureScreen(BlockPos pos, int pressure, boolean assembler) {
+        super(Component.translatable(assembler
+                ? "screen.stellar_evolution.assembler_pressure"
+                : "screen.stellar_evolution.hot_chamber_pressure"));
         this.pos = pos;
         this.pressure = pressure;
+        this.noteKey = assembler
+                ? "screen.stellar_evolution.assembler_pressure.note"
+                : "screen.stellar_evolution.hot_chamber_pressure.note";
     }
 
     @Override
@@ -65,7 +75,7 @@ public class HotChamberPressureScreen extends Screen {
         int cy = this.height / 2;
         graphics.centeredText(this.font, this.title, cx, cy - 50, 0xFFFFFF);
         graphics.centeredText(this.font,
-                Component.translatable("screen.stellar_evolution.hot_chamber_pressure.note"),
+                Component.translatable(this.noteKey),
                 cx, cy + 48, 0x808080);
     }
 

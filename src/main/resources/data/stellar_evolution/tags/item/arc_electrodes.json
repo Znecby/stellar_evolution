@@ -1,0 +1,8 @@
+{
+    "replace": false,
+    "values": [
+        "stellar_evolution:graphite_electrode",
+        "stellar_evolution:tungsten_electrode",
+        "stellar_evolution:rare_earth_alloy_electrode"
+    ]
+}

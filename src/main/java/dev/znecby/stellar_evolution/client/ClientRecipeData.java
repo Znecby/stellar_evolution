@@ -15,6 +15,8 @@ import dev.znecby.stellar_evolution.recipe.data.FissionRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.FissionRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.PetroRecipeLoader;
+import dev.znecby.stellar_evolution.recipe.data.ProcessRecipeData;
+import dev.znecby.stellar_evolution.recipe.data.ProcessRecipeLoader;
 import dev.znecby.stellar_evolution.recipe.data.WeldingRecipeData;
 import dev.znecby.stellar_evolution.recipe.data.WeldingRecipeLoader;
 import net.neoforged.api.distmarker.Dist;
@@ -48,6 +50,8 @@ public final class ClientRecipeData {
                 new HotChamberRecipeLoader(HotChamberRecipeData::applyClient));
         event.addListener(StellarEvolution.id("machine_recipes"),
                 new MachineRecipeLoader(MachineRecipeData::applyClient));
+        event.addListener(StellarEvolution.id("process_recipes"),
+                new ProcessRecipeLoader(ProcessRecipeData::applyClient));
     }
 
     private ClientRecipeData() {}
