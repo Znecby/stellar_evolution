@@ -1,0 +1,17 @@
+{
+  "type": "process",
+  "machine": "arc_furnace",
+  "priority": 1000,
+  "ticks": 6000,
+  "min_flow_rate": 2048.0,
+  "temperature": 2200.0,
+  "temperature_draw": 6.0,
+  "input": {
+    "item": "stellar_evolution:silicon_dust",
+    "count": 32
+  },
+  "output": {
+    "item": "stellar_evolution:single_crystal_silicon",
+    "count": 1
+  }
+}

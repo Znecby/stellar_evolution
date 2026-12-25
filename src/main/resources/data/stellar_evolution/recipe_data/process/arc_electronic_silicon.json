@@ -1,0 +1,17 @@
+{
+  "type": "process",
+  "machine": "arc_furnace",
+  "priority": 1000,
+  "ticks": 7200,
+  "min_flow_rate": 4096.0,
+  "temperature": 2800.0,
+  "temperature_draw": 10.0,
+  "input": {
+    "item": "stellar_evolution:gaas_doped_silicon_dust",
+    "count": 32
+  },
+  "output": {
+    "item": "stellar_evolution:electronic_silicon",
+    "count": 1
+  }
+}

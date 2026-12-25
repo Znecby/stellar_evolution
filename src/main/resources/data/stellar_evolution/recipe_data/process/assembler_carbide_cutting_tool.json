@@ -1,0 +1,23 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 360,
+  "pressure": 10,
+  "inputs": [
+    {
+      "item": "stellar_evolution:tungsten_copper_hard_alloy_plate",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:steel_gear",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:carbide_cutting_tool",
+      "count": 1
+    }
+  ]
+}

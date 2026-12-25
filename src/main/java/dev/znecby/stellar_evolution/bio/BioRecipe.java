@@ -2,6 +2,7 @@ package dev.znecby.stellar_evolution.bio;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -41,11 +42,19 @@ public record BioRecipe(String id,
                 baseTicks, requiredBand, minFlowRate, null);
     }
 
-    /** 计数的物品原料 / 产物；{@code chance} 仅对产物有意义（<1.0 表示概率产出，默认必出）。 */
-    public record ItemIngredient(ItemResource resource, int count, double chance)
+    /**
+     * 计数的物品原料 / 产物；{@code chance} 仅对产物有意义（<1.0 表示概率产出，默认必出）。
+     * <p>{@code tag} 非空时表示「任意属于该标签的物品」（原料标签输入），
+     * {@code resource} 只作为 JEI 展示的代表物品。
+     */
+    public record ItemIngredient(ItemResource resource, int count, double chance, @Nullable TagKey<Item> tag)
             implements dev.znecby.stellar_evolution.recipe.ItemIngredient {
         public ItemIngredient(ItemResource resource, int count) {
-            this(resource, count, 1.0D);
+            this(resource, count, 1.0D, null);
+        }
+
+        public ItemIngredient(ItemResource resource, int count, double chance) {
+            this(resource, count, chance, null);
         }
 
         /** 给 JEI / 命令看的一格物品堆。 */

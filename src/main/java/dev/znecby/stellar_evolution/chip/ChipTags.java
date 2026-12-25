@@ -10,7 +10,7 @@ public final class ChipTags {
     /** 电弧炉电极：石墨 / 钨 / 稀土合金电极。 */
     public static final TagKey<Item> ARC_ELECTRODES =
             TagKey.create(Registries.ITEM, StellarEvolution.id("arc_electrodes"));
-    /** 蚀刻仪掩膜：标准 / 高分 / 多层掩膜。 */
+    /** 蚀刻仪掩膜：16 种染色玻璃板（{@code minecraft:*_stained_glass_pane}）。 */
     public static final TagKey<Item> ETCH_MASKS =
             TagKey.create(Registries.ITEM, StellarEvolution.id("etch_masks"));
     /** 切割机刀具：钢 / 硬质合金 / 稀土合金刀具。 */

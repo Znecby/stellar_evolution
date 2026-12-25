@@ -1,0 +1,20 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "A": "stellar_evolution:pcb",
+        "B": "minecraft:amethyst_shard",
+        "C": "stellar_evolution:servo",
+        "D": "stellar_evolution:pmma",
+        "E": "stellar_evolution:copper_frame",
+        "F": "stellar_evolution:rugged_stainless_steel_welding_plate"
+    },
+    "pattern": [
+        "ABC",
+        "DED",
+        "DFD"
+    ],
+    "result": {
+        "id": "stellar_evolution:etcher"
+    }
+}

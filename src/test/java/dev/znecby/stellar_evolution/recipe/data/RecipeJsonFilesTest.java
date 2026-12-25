@@ -52,7 +52,33 @@ class RecipeJsonFilesTest {
         map.put("welding", WeldingRecipeJson::parse);
         map.put("hot_chamber", HotChamberRecipeJson::parse);
         map.put("machine", MachineRecipeJson::parse);
+        map.put("process", ProcessRecipeJson::parse);
         return map;
+    }
+
+    @Test
+    @DisplayName("生化标签输入：item + tag 解析并往返；产物写 tag 被拒绝")
+    void bioTagInputRoundTrip() {
+        Identifier id = Identifier.fromNamespaceAndPath("stellar_evolution", "test_bio_tag");
+        JsonObject root = JsonParser.parseString("""
+                {"type":"bio","machine":"bioreaction","ticks":160,
+                 "inputs":{"items":[
+                   {"item":"stellar_evolution:quartz_dust","count":3},
+                   {"item":"stellar_evolution:coal_dust","tag":"stellar_evolution:carbon_dusts","count":2}]},
+                 "outputs":{"items":[{"item":"stellar_evolution:silicon_dust","count":2}]}}
+                """).getAsJsonObject();
+        BioRecipeJson parsed = BioRecipeJson.parse(id, root);
+        assertEquals("stellar_evolution:carbon_dusts", parsed.itemIns().get(1).tag());
+        BioRecipeJson again = BioRecipeJson.parse(id, parsed.toJson());
+        assertEquals("stellar_evolution:carbon_dusts", again.itemIns().get(1).tag());
+        assertEquals(parsed, again);
+
+        JsonObject outputTag = JsonParser.parseString("""
+                {"type":"bio","machine":"bioreaction",
+                 "inputs":{"items":[{"item":"stellar_evolution:quartz_dust","count":1}]},
+                 "outputs":{"items":[{"item":"stellar_evolution:silicon_dust","tag":"minecraft:logs","count":1}]}}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> BioRecipeJson.parse(id, outputTag));
     }
 
     @Test
@@ -142,6 +168,7 @@ class RecipeJsonFilesTest {
             case WeldingRecipeJson json -> json.toJson();
             case HotChamberRecipeJson json -> json.toJson();
             case MachineRecipeJson json -> json.toJson();
+            case ProcessRecipeJson json -> json.toJson();
             default -> throw new IllegalStateException("未知配方类型：" + parsed.getClass());
         };
     }

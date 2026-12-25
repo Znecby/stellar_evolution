@@ -8,31 +8,35 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * 电弧炉电极属性表。
+ * 电弧炉电极属性表（芯片线超高耗能口径，2026-12-25 调整）。
  *
- * <p>本轮不新增电极物品：专属槽位接受任意非空物品作为占位（统一走 {@link #DEFAULT}），
- * 同时为现有 {@code graphite_electrode} 提供更强的默认属性；后续电极物品可直接调用
- * {@link #register(Item, Spec)} 注册独立属性。
- *
- * <p>属性单位：
+ * <p>电极属性单位：
  * <ul>
  *   <li>{@code maxTemperature}：该电极允许的炉温上限（℃）；</li>
  *   <li>{@code heatRatePerTick}：通电时每 tick 升温（℃/t）；</li>
- *   <li>{@code hpDemand}：该电极要求的最低网络热流率（HP/t）。</li>
+ *   <li>{@code hpDemand}：该电极要求的最低网络热流率（HP/t）—— 三槽必须同时装齐 3 根电极，
+ *       多根时取<strong>最高值</strong>（不相加）。</li>
  * </ul>
+ * 电极有耐久（每完成一次电弧炉配方，所有已装可损毁电极各 -1），归零即损毁清空；
+ * 稀土合金电极不注册耐久（永不损毁）。
  */
 public final class ArcFurnaceElectrodes {
     /** 电极属性。 */
     public record Spec(double maxTemperature, double heatRatePerTick, double hpDemand) {}
 
+    /** 石墨电极耐久（每完成一次配方 -1）。 */
+    public static final int GRAPHITE_DURABILITY = 256;
+    /** 钨电极耐久（每完成一次配方 -1）。 */
+    public static final int TUNGSTEN_DURABILITY = 1_024;
+
     /** 任意其余物品的兜底默认属性（正常槽位只接受电极标签物品）。 */
-    public static final Spec DEFAULT = new Spec(1200.0D, 2.0D, 32.0D);
-    /** 现有石墨电极。 */
-    public static final Spec GRAPHITE = new Spec(1800.0D, 4.0D, 64.0D);
-    /** 钨电极：更高温度与升温速率，HP 需求提高。 */
-    public static final Spec TUNGSTEN = new Spec(2400.0D, 7.0D, 128.0D);
-    /** 稀土合金电极：最高温度与升温速率，HP 需求最高。 */
-    public static final Spec RARE_EARTH = new Spec(3000.0D, 10.0D, 256.0D);
+    public static final Spec DEFAULT = new Spec(1200.0D, 2.0D, 512.0D);
+    /** 现有石墨电极：低温档，HP 需求 512 HP/t。 */
+    public static final Spec GRAPHITE = new Spec(1800.0D, 4.0D, 512.0D);
+    /** 钨电极：中温档，HP 需求 2048 HP/t（单晶硅锭最低门槛）。 */
+    public static final Spec TUNGSTEN = new Spec(2400.0D, 7.0D, 2_048.0D);
+    /** 稀土合金电极：最高温档，HP 需求 4096 HP/t（电子级硅锭最低门槛），永不损毁。 */
+    public static final Spec RARE_EARTH = new Spec(3000.0D, 10.0D, 4_096.0D);
 
     private static final Map<Item, Spec> REGISTERED = new IdentityHashMap<>();
 

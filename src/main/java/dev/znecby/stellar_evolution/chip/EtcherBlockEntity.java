@@ -37,8 +37,13 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, EtcherBlockEntity etcher) {
+        if (level.isClientSide()) {
+            etcher.tickClientAnimation();
+            return;
+        }
         if (level instanceof ServerLevel serverLevel) {
             etcher.onThermalTick(ThermalNetwork.loadAt(serverLevel, pos));
+            etcher.syncWorking();
         }
     }
 
@@ -93,10 +98,8 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
                 progress[slot] = 0.0D;
                 continue;
             }
-            ProcessRecipe.Etcher recipe = findRecipe(recipes, input);
-            if (recipe == null
-                    || (recipe.mask() != null && !maskStack.is(recipe.mask()))
-                    || !itemOutputReady(recipe.output())) {
+            ProcessRecipe.Etcher recipe = findRecipe(recipes, input, maskStack);
+            if (recipe == null || !itemOutputReady(recipe.output())) {
                 progress[slot] = 0.0D;
                 continue;
             }
@@ -141,6 +144,7 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
         }
 
         int active = 0;
+        boolean flowBlocked = false;
         double bestFraction = -1.0D;
         int bestRemaining = -1;
         double bestProgress = 0.0D;
@@ -154,8 +158,19 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
                 progress[slot] = 0.0D;
                 continue;
             }
+            if (load.flowRate() < recipe.minFlowRate()) {
+                flowBlocked = true;
+                progress[slot] = 0.0D;
+                continue;
+            }
+            double slotSpeed = speedFor(load, recipe.baseFlowRate());
+            if (slotSpeed <= 0.0D) {
+                flowBlocked = true;
+                progress[slot] = 0.0D;
+                continue;
+            }
             active++;
-            progress[slot] = Math.min(recipe.ticks(), progress[slot] + speed);
+            progress[slot] = Math.min(recipe.ticks(), progress[slot] + slotSpeed);
             if (progress[slot] >= recipe.ticks()) {
                 if (itemOutputReady(recipe.output())) {
                     insertItemOutput(recipe.output());
@@ -167,7 +182,7 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
             if (fraction > bestFraction) {
                 bestFraction = fraction;
                 bestProgress = fraction;
-                bestRemaining = (int) Math.ceil((recipe.ticks() - progress[slot]) / speed);
+                bestRemaining = (int) Math.ceil((recipe.ticks() - progress[slot]) / slotSpeed);
             }
         }
 
@@ -176,17 +191,23 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
             jadeProgress = Math.min(1.0D, Math.max(0.0D, bestProgress));
             jadeRemaining = Math.max(0, bestRemaining);
         } else {
-            state = fluidBlocked ? ChipMachineState.NO_FLUID : ChipMachineState.WAITING;
+            state = fluidBlocked ? ChipMachineState.NO_FLUID
+                    : flowBlocked ? ChipMachineState.NO_HEAT
+                    : ChipMachineState.WAITING;
             jadeProgress = 0.0D;
             jadeRemaining = -1;
         }
     }
 
-    private static ProcessRecipe.Etcher findRecipe(List<ProcessRecipe> recipes, ItemStack input) {
+    /**
+     * 同时按「输入物品」和「槽内已装掩膜」匹配：同一输入（P / N 型硅板）配不同颜色的玻璃板可得到不同晶圆。
+     */
+    private static ProcessRecipe.Etcher findRecipe(List<ProcessRecipe> recipes, ItemStack input, ItemStack mask) {
         for (ProcessRecipe recipe : recipes) {
             if (recipe instanceof ProcessRecipe.Etcher etcher
                     && ItemStack.isSameItemSameComponents(input, etcher.input())
-                    && input.getCount() >= etcher.input().getCount()) {
+                    && input.getCount() >= etcher.input().getCount()
+                    && (etcher.mask() == null || mask.is(etcher.mask()))) {
                 return etcher;
             }
         }

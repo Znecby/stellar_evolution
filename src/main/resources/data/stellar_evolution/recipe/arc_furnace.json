@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "A": "stellar_evolution:servo",
+        "B": "stellar_evolution:thermostat",
+        "C": "stellar_evolution:rugged_tungsten_welding_plate",
+        "D": "stellar_evolution:copper_frame",
+        "E": "stellar_evolution:rugged_stainless_steel_welding_plate"
+    },
+    "pattern": [
+        "ABA",
+        "CDC",
+        "EEE"
+    ],
+    "result": {
+        "id": "stellar_evolution:arc_furnace"
+    }
+}

@@ -65,7 +65,7 @@ Coal chemistry and wood chemistry share the existing Coke Oven, Gasifier, Distil
 | Coal liquefaction | Coal Dust + water → Coal Water Slurry → Coal Liquefied Oil → distillation (late-game crude replacement) | Slurry Mixer / Synthesis Tower / Distillation Tower |
 | Tar refining | Coal Tar → benzene + phenol + naphthalene + bitumen | Distillation Tower |
 | Coking | Bitumen → needle coke + light oil | Cracking Furnace |
-| Graphitization | Needle coke → <ItemLink id="graphite_electrode" /> | Hot Chamber |
+| Graphitization | Any carbon dust (coal / charcoal / coke / graphite dust / petroleum coke) + copper wire → <ItemLink id="graphite_electrode" /> | Assembly Machine |
 | Calcium carbide | Coke + calcite → <ItemLink id="calcium_carbide" /> | Hot Chamber |
 | Acetylene | Calcium carbide + water → acetylene + <ItemLink id="calcium_hydroxide" /> | Synthesis Tower |
 | PVC | Acetylene + hydrochloric acid → vinyl chloride → <ItemLink id="pvc" /> | Synthesis Tower → Polymerizer |

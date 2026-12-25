@@ -1,0 +1,20 @@
+{
+  "type": "process",
+  "machine": "etcher",
+  "priority": 1000,
+  "ticks": 320,
+  "min_flow_rate": 2048.0,
+  "mask": "minecraft:light_blue_stained_glass_pane",
+  "input": {
+    "item": "stellar_evolution:p_type_wafer",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:cpu_wafer",
+    "count": 1
+  },
+  "fluid_per_tick": {
+    "fluid": "stellar_evolution:photoresist",
+    "amount": 3
+  }
+}

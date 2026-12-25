@@ -1,0 +1,40 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 420,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ultrapure_water",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:ipa",
+        "amount": 100
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:silicon_wafer",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:phosphate",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:n_type_wafer",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 512.0
+  }
+}

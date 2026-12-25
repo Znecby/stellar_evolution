@@ -1,0 +1,30 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 280,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 500
+      },
+      {
+        "fluid": "minecraft:water",
+        "amount": 500
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:ipa",
+        "amount": 500
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 512.0
+  }
+}

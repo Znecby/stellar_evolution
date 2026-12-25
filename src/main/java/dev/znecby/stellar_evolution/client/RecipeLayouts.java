@@ -1,6 +1,9 @@
 package dev.znecby.stellar_evolution.client;
 
 import dev.znecby.stellar_evolution.bio.BioRecipe;
+import dev.znecby.stellar_evolution.chip.ChipFluids;
+import dev.znecby.stellar_evolution.chip.CutterPurity;
+import dev.znecby.stellar_evolution.chip.ProcessRecipe;
 import dev.znecby.stellar_evolution.fission.FissionRecipe;
 import dev.znecby.stellar_evolution.hep.CyclotronRecipe;
 import dev.znecby.stellar_evolution.machine.MachineRecipe;
@@ -21,6 +24,8 @@ import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
@@ -178,7 +183,12 @@ final class RecipeLayouts {
                 out.add(RecipePanelCategory.Ingredient.item(new ItemStack(recipe.catalyst())));
             }
             for (BioRecipe.ItemIngredient input : recipe.itemInputs()) {
-                out.add(RecipePanelCategory.Ingredient.item(input.stack()));
+                if (input.tag() != null) {
+                    out.add(RecipePanelCategory.Ingredient.items(
+                            tagStacks(input.tag(), input.count(), input.stack())));
+                } else {
+                    out.add(RecipePanelCategory.Ingredient.item(input.stack()));
+                }
             }
             for (BioRecipe.FluidIngredient input : recipe.fluidInputs()) {
                 out.add(RecipePanelCategory.Ingredient.fluid(input.stack()));
@@ -324,7 +334,7 @@ final class RecipeLayouts {
         }
     };
 
-    /** 粒子源：带粒子类型的压力罐 → 空罐 + 束流。 */
+    /** 粒子源：带粒子类型的压力罐 → 空罐 + 束流（输出侧必须同时画出空罐与束流）。 */
     static final RecipePanelCategory.Layout<ParticleType> PARTICLE_SOURCE = new RecipePanelCategory.Layout<>() {
         @Override
         public List<Component> lines(ParticleType type) {
@@ -344,7 +354,9 @@ final class RecipeLayouts {
 
         @Override
         public List<RecipePanelCategory.Ingredient> outputs(ParticleType type) {
-            return List.of(RecipePanelCategory.Ingredient.stream(type.stream()));
+            return List.of(
+                    RecipePanelCategory.Ingredient.item(new ItemStack(ParticleItems.PRESSURE_TANK.get())),
+                    RecipePanelCategory.Ingredient.stream(type.stream()));
         }
     };
 
@@ -398,7 +410,159 @@ final class RecipeLayouts {
                         out.add(RecipePanelCategory.Ingredient.fluid(
                                 new FluidStack(output.fluid(), output.amount())));
                     }
+                    if (recipe.outputStream() != null) {
+                        out.add(RecipePanelCategory.Ingredient.stream(recipe.outputStream()));
+                    }
                     return out;
+                }
+            };
+
+    /**
+     * 芯片工艺机（电弧炉 / 切割机 / 蚀刻仪 / 装配机）：文字行 + 物品 / 流体混排。
+     * <p>切割机含 {@code coolant} 的配方在 JEI 中按四档纯净度水展开成四条（{@link ProcessDisplay}），
+     * 每条只显示该档水的流体、产量与概率。
+     */
+    static final RecipePanelCategory.Layout<ProcessDisplay> PROCESS =
+            new RecipePanelCategory.Layout<>() {
+                @Override
+                public List<Component> lines(ProcessDisplay display) {
+                    ProcessRecipe recipe = display.recipe();
+                    List<Component> lines = new ArrayList<>();
+                    lines.add(Component.literal("时长 " + recipe.ticks() + " t"));
+                    lines.add(Component.literal("热流率 ≥" + trimNumber(recipe.minFlowRate())
+                            + " HP/t · 基准 " + trimNumber(recipe.baseFlowRate()) + " HP/t"));
+                    if (recipe instanceof ProcessRecipe.ArcFurnace arc) {
+                        lines.add(Component.literal("温度 ≥" + trimNumber(arc.minTemperature())
+                                + "℃ · 减温 " + trimNumber(arc.temperatureDraw()) + "℃/t"));
+                        lines.add(Component.literal(arc.fluidOutput().isEmpty()
+                                ? "烧结模式（顶部物品容器）" : "熔融模式（顶部储罐）"));
+                    } else if (recipe instanceof ProcessRecipe.Cutter cutter) {
+                        if (cutter.coolant() != null && display.purity() != null) {
+                            CutterPurity purity = display.purity();
+                            String odds = switch (purity) {
+                                case ULTRAPURE, DEIONIZED -> "必出";
+                                case DISTILLED -> "50% 概率";
+                                case RAW -> "10% 概率";
+                            };
+                            int count = purity.outputCount(cutter.output().getCount(),
+                                    cutter.coolant().maxCount());
+                            lines.add(Component.literal("冷却水：" + purityName(purity) + " · " + odds
+                                    + " · 产量 " + count + (purity.maximumYield() ? "（最多）" : "（标准）")));
+                            lines.add(Component.literal("每刻耗水 " + cutter.coolant().amountPerTick() + " mB"));
+                        } else if (!cutter.fluidPerTick().isEmpty()) {
+                            lines.add(Component.literal("耗液 " + cutter.fluidPerTick().getAmount() + " mB/t"));
+                        }
+                        lines.add(Component.literal("每完成一次两把刀具各 -1 耐久"));
+                    } else if (recipe instanceof ProcessRecipe.Etcher etcher) {
+                        lines.add(Component.literal("掩膜不消耗（染色玻璃板）"));
+                        if (!etcher.fluidPerTick().isEmpty()) {
+                            lines.add(Component.literal("耗液 " + etcher.fluidPerTick().getAmount() + " mB/t"));
+                        }
+                    } else if (recipe instanceof ProcessRecipe.Assembler assembler) {
+                        lines.add(Component.literal("等压 " + assembler.pressure()));
+                        if (!assembler.fluid().isEmpty()) {
+                            lines.add(Component.literal("整批耗液 " + assembler.fluid().getAmount() + " mB"));
+                        }
+                    }
+                    return lines;
+                }
+
+                @Override
+                public List<RecipePanelCategory.Ingredient> inputs(ProcessDisplay display) {
+                    ProcessRecipe recipe = display.recipe();
+                    List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
+                    switch (recipe) {
+                        case ProcessRecipe.ArcFurnace arc -> out.add(RecipePanelCategory.Ingredient.item(arc.input()));
+                        case ProcessRecipe.Cutter cutter -> {
+                            out.add(RecipePanelCategory.Ingredient.item(cutter.input()));
+                            if (cutter.coolant() != null && display.purity() != null) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(new FluidStack(
+                                        fluidOf(display.purity()), cutter.coolant().amountPerTick())));
+                            } else if (!cutter.fluidPerTick().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(cutter.fluidPerTick()));
+                            }
+                        }
+                        case ProcessRecipe.Etcher etcher -> {
+                            out.add(RecipePanelCategory.Ingredient.item(etcher.input()));
+                            if (etcher.mask() != null) {
+                                out.add(RecipePanelCategory.Ingredient.item(new ItemStack(etcher.mask())));
+                            }
+                            if (!etcher.fluidPerTick().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(etcher.fluidPerTick()));
+                            }
+                        }
+                        case ProcessRecipe.Assembler assembler -> {
+                            for (ProcessRecipe.Assembler.Input input : assembler.inputs()) {
+                                if (input.tag() != null) {
+                                    out.add(RecipePanelCategory.Ingredient.items(tagStacks(
+                                            input.tag(), input.stack().getCount(), input.stack())));
+                                } else {
+                                    out.add(RecipePanelCategory.Ingredient.item(input.stack()));
+                                }
+                            }
+                            if (!assembler.fluid().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(assembler.fluid()));
+                            }
+                        }
+                    }
+                    return out;
+                }
+
+                @Override
+                public List<RecipePanelCategory.Ingredient> outputs(ProcessDisplay display) {
+                    ProcessRecipe recipe = display.recipe();
+                    List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
+                    switch (recipe) {
+                        case ProcessRecipe.ArcFurnace arc -> {
+                            if (!arc.itemOutput().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.item(arc.itemOutput()));
+                            }
+                            if (!arc.fluidOutput().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(arc.fluidOutput()));
+                            }
+                        }
+                        case ProcessRecipe.Cutter cutter -> {
+                            CutterPurity purity = display.purity();
+                            if (purity == null || cutter.coolant() == null) {
+                                out.add(RecipePanelCategory.Ingredient.item(cutter.output()));
+                            } else {
+                                int count = purity.outputCount(cutter.output().getCount(),
+                                        cutter.coolant().maxCount());
+                                out.add(RecipePanelCategory.Ingredient.item(
+                                        cutter.output().copyWithCount(count), purity.chance()));
+                            }
+                        }
+                        case ProcessRecipe.Etcher etcher -> out.add(RecipePanelCategory.Ingredient.item(etcher.output()));
+                        case ProcessRecipe.Assembler assembler -> {
+                            for (ItemStack stack : assembler.outputs()) {
+                                out.add(RecipePanelCategory.Ingredient.item(stack));
+                            }
+                        }
+                    }
+                    return out;
+                }
+
+                private static String purityName(CutterPurity purity) {
+                    return switch (purity) {
+                        case ULTRAPURE -> "超纯水";
+                        case DEIONIZED -> "去离子水";
+                        case DISTILLED -> "蒸馏水";
+                        case RAW -> "原版水";
+                    };
+                }
+
+                private static Fluid fluidOf(CutterPurity purity) {
+                    return switch (purity) {
+                        case ULTRAPURE -> ChipFluids.ULTRAPURE_WATER.source().get();
+                        case DEIONIZED -> ChipFluids.DEIONIZED_WATER.source().get();
+                        case DISTILLED -> ChipFluids.DISTILLED_WATER.source().get();
+                        case RAW -> Fluids.WATER;
+                    };
+                }
+
+                private static String trimNumber(double value) {
+                    return Math.abs(value - Math.rint(value)) < 1.0E-6D
+                            ? Long.toString(Math.round(value)) : Double.toString(value);
                 }
             };
 

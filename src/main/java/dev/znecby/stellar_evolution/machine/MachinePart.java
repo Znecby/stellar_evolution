@@ -51,6 +51,12 @@ public record MachinePart(String carrier, Motion motion, Direction.Axis axis, fl
         return new MachinePart(carrier, Motion.SLIDE, axis, speed, amplitude, 0.0F, 0.0F, 0.0F, 8.0F, 8.0F, 8.0F);
     }
 
+    /** 往复平移部件 + 安装偏移（同一份载体模型画在别处时用，例如三根电极共用一份单电极模型）。 */
+    public static MachinePart slide(String carrier, Direction.Axis axis, float speed, float amplitude,
+                                    float ox, float oy, float oz) {
+        return new MachinePart(carrier, Motion.SLIDE, axis, speed, amplitude, ox, oy, oz, 8.0F, 8.0F, 8.0F);
+    }
+
     /**
      * 由「已插值的运行时长（tick）」算出本部件当前的状态量：
      * {@code SPIN} / {@code SWING} 返回角度（度），{@code SLIDE} 返回位移（模型单位）。

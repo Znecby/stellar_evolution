@@ -1,7 +1,7 @@
 ---
 navigation:
   parent: machines/machines-index.md
-  title: Chip-line process machines
+  title: Chip-line Process Machines
   icon: arc_furnace
   position: 7
 categories:
@@ -11,66 +11,138 @@ item_ids:
   - stellar_evolution:cutter
   - stellar_evolution:etcher
   - stellar_evolution:assembler
+  - stellar_evolution:graphite_electrode
   - stellar_evolution:tungsten_electrode
   - stellar_evolution:rare_earth_alloy_electrode
-  - stellar_evolution:standard_mask
-  - stellar_evolution:high_resolution_mask
-  - stellar_evolution:multilayer_mask
   - stellar_evolution:steel_cutting_tool
   - stellar_evolution:carbide_cutting_tool
   - stellar_evolution:rare_earth_alloy_cutting_tool
+  - stellar_evolution:single_crystal_silicon
+  - stellar_evolution:electronic_silicon
+  - stellar_evolution:silicon_wafer
+  - stellar_evolution:ilc_wafer
+  - stellar_evolution:soc_wafer
 ---
-# Chip-line process machines
+# Chip-line Process Machines
 
-Four **single-block** thermal pressure consumers for the chip line: arc furnace / cutting machine / etching machine / assembly machine. All use the 2px copper-frame single-block style and connect to thermal pressure through a copper pipe or copper block on any face.
+Four single-block thermal-pressure consumers: Arc Furnace, Cutting Machine, Etching Machine and Assembly Machine. All use the 2px copper-frame look, connect through any face touching a copper pipe or copper block, and are crafted on a crafting table (see JEI).
 
-> This version includes the blocks, GUIs, machine mechanics and the electrode / mask / cutting-tool items; process recipes, related fluids and crafting recipes for these items are not included yet. Dedicated slots accept items by tag (1 per slot): electrodes `arc_electrodes`, masks `etch_masks`, tools `cutting_tools`.
+## Heat load
 
-## Machine overview
+- All four share a 1× base flow of **2,048 HP/t** with **no overclock cap**: time per craft = max(1 t, recipe ticks ÷ multiplier), at most one craft per slot per tick.
+- DP occupancy = **resistance × network HP** (uncapped): Arc Furnace resistance **16**; Cutter / Etcher / Assembler **8**. Higher overclock costs more DP linearly.
+- `min_flow_rate` is only a **start gate**, not a speed cap (defaults: Arc Furnace 2,048, others 1,024). Explicit gates: Single-Crystal Silicon 2,048; Electronic Silicon 4,096; CPU Wafer 2,048; SoC Wafer 4,096; tungsten / rare-earth electrode assembly 2,048.
 
-| Machine | Input slots | Dedicated slots | External requirements | Core mechanic |
-|---|---|---|---|---|
-| <ItemLink id="arc_furnace" /> Arc furnace | 3×3 (9 parallel) | Left 1×3 electrode column (graphite / tungsten / rare earth alloy) | Item container above (sintering) or tank above (melting) | Temperature field: max electrode temperature cap, summed heating rate and HP demand |
-| <ItemLink id="cutter" /> Cutting machine | 3×3 (9 parallel) | 1 tool slot on each side (steel / carbide / rare earth alloy) | Item container above + tank below | Both tools required; fluid consumed continuously per tick |
-| <ItemLink id="etcher" /> Etching machine | 3×3 (center mask slot, other 8 parallel) | Center mask slot (standard / high-resolution / multilayer) | Item container above + tank below | Mask required; fluid consumed continuously per tick |
-| <ItemLink id="assembler" /> Assembly machine | 4×4 (16 slots, no parallel) | None | Item container above; tank below only when recipe needs fluid | Pressure group (0–999) like the hot chamber; fluid consumed per craft |
+## Machines and dedicated slots
 
-## Dedicated items
+| Machine | Input | Dedicated slots | External requirements |
+|---|---|---|---|
+| <ItemLink id="arc_furnace" /> Arc Furnace | 3×3, 9 parallel | Left 1×3 electrode column (**all 3 must be filled**) | Item container above (sintering) or tank above (melting) |
+| <ItemLink id="cutter" /> Cutting Machine | 3×3, 9 parallel | One tool slot on each side (both required) | Item container above + tank below |
+| <ItemLink id="etcher" /> Etching Machine | 3×3, center is mask slot, other 8 parallel | Center mask slot (stained glass pane) | Item container above + tank below |
+| <ItemLink id="assembler" /> Assembly Machine | 4×4, 16 unordered slots, no parallel | None | Item container above; tank below only when fluid needed; pressure 0–999 |
 
-| Category | Item | Tier / stats |
+## Working animations
+
+Played only while actually processing, frozen when idle; each machine moves differently:
+- **Arc Furnace**: the three electrodes bob up and down out of phase, an arc on the furnace top flickers, and the melt behind the window slowly surges.
+- **Cutting Machine**: the vertical saw blade spins fast around Z, the workpiece feeds along Z into the blade, and a coolant droplet drips down along Y.
+- **Etching Machine**: the mask / wafer stage scans back and forth along X, the etchant in the window surges vertically, and the side plasma columns flow up and down.
+- **Assembly Machine**: the placement head travels along X over the 4×4 tray, the twin front lifters rise and fall along Y, and a component feeds along Z.
+
+## Electrodes, tools and masks
+
+| Item | Temperature / heating | Heat flow demand | Durability |
+|---|---|---|---|
+| <ItemLink id="graphite_electrode" /> Graphite Electrode | 1800°C / +4°C/t | 512 HP/t | 256 |
+| <ItemLink id="tungsten_electrode" /> Tungsten Electrode | 2400°C / +7°C/t | 2,048 HP/t | 1,024 |
+| <ItemLink id="rare_earth_alloy_electrode" /> Rare Earth Alloy Electrode | 3000°C / +10°C/t | 4,096 HP/t | Unbreakable |
+
+- Arc furnace electrodes: **all 3 slots must hold valid electrodes** or the furnace stops. Temperature cap = highest, heating rate = summed, **HP demand = highest (not summed)**. Item tooltips show all stats and durability.
+- Each completed arc furnace recipe costs 1 durability on every installed damageable electrode; at 0 they break and clear the slot. Electrodes stack to 1.
+- Tools have no tiers and stack to 1: <ItemLink id="steel_cutting_tool" /> Steel 128, <ItemLink id="carbide_cutting_tool" /> Carbide 512, <ItemLink id="rare_earth_alloy_cutting_tool" /> Rare-earth alloy unbreakable. Each completed cut costs 1 durability on both tools.
+- Masks are any **stained glass pane** (`minecraft:*_stained_glass_pane`) placed in the etcher's center slot and **not consumed**; the color decides the wafer. The old standard / high-resolution / multilayer mask items were removed.
+
+## Flow
+
+```text
+Quartz Dust ×3 + Carbon Dust ×2 —reactor→ Silicon Dust ×2
+Silicon Dust ×32 —arc furnace (2200°C / 6000t / tungsten)→ Single-Crystal Silicon ×1
+Silicon Dust ×30 + Gallium Dust ×1 + Arsenic Dust ×1 —hot chamber→ GaAs-Doped Silicon Dust ×32
+GaAs-Doped Silicon Dust ×32 —arc furnace (2800°C / 7200t / rare-earth)→ Electronic Silicon ×1
+Silicon ingot —cutter (four water tiers)→ Silicon Wafer —reactor doping→ P-Type / N-Type Silicon Wafer
+P/N-Type Wafer + stained glass pane + photochemical —etcher (one step)→ wafer —cutter→ die → assembler→ chip
+```
+
+- **Carbon reduction**: `Quartz Dust ×3 + Carbon Dust ×2 → Silicon Dust ×2`; carbon dust uses the `stellar_evolution:carbon_dusts` tag (coal dust / charcoal dust / coke / graphite dust / petroleum coke). Reactor thermophilic band, flow ≥ 64 HP/t, 160t.
+- **Arsenic Dust**: redstone metallurgy by-product — 35% from Decomposer ("Redstone ×3 + Hydrogen Peroxide"), 50% from Reactor ("redstone leach residue").
+- **Arc furnace (sintering)**: Single-Crystal Silicon = Silicon Dust ×32 (2200°C / draw 6 / 6,000t / min 2,048 HP/t); Electronic Silicon = GaAs-Doped Silicon Dust ×32 (2800°C / draw 10 / 7,200t / min 4,096 HP/t).
+- **Graphite electrode**: Assembly Machine at pressure 0: `Carbon Dust (carbon_dusts) ×4 + Copper Wire ×4 → Graphite Electrode ×1` (240t). The old hot-chamber needle-coke recipe was removed.
+
+### Cutting yield (four coolant tiers)
+
+| Coolant | Single-Crystal → Wafers | Electronic → Wafers | Wafer dicing |
+|---|---|---|---|
+| Ultrapure Water | Guaranteed 16 (max) | Guaranteed 32 (max) | Guaranteed `max_count` |
+| Deionized Water | Guaranteed 12 (standard) | Guaranteed 24 (standard) | Guaranteed standard count |
+| Distilled Water | 50% chance, 12 | 50% chance, 24 | 50% chance, standard count |
+| Raw Water | 10% chance, 12 | 10% chance, 24 | 10% chance, standard count |
+
+- Failed rolls still consume input, coolant and tool durability. Recipe field `coolant: {amount, max_count}`; `output.count` is the standard yield.
+- In JEI, each coolant recipe is **expanded into 4 separate entries** (one per water tier), each showing its fluid, yield and chance.
+
+### Water and photochemicals
+
+| Fluid | Recipe (Reactor unless noted) |
+|---|---|
+| Distilled Water | **Sterilizer**: Water 1000 → 800 (200t, flow ≥ 224) |
+| Deionized Water | Distilled Water 1000 + Ion Exchange Resin (catalyst) → 900 (mesophilic, ≥ 512, 300t) |
+| Ultrapure Water | Deionized Water 1000 + PTFE (catalyst) → 800 (thermophilic, ≥ 1024, 400t) |
+| Ion Exchange Resin | Styrene 500 + Sulfuric Acid 250 → ×1 |
+| Phenol Resin | Phenol 500 + Formaldehyde 400 + Sulfuric Acid 50 → 500 mB (thermophilic, ≥ 256) |
+| Isopropanol | Propylene 500 + Water 500 → 500 mB (thermophilic, ≥ 512) |
+| PGMEA | Propylene 400 + Methanol 300 + Acetic Acid 300 → 500 mB (≥ 512) |
+| DNQ Sensitizer | Naphthalene 250 + Nitric Acid 250 + Sulfuric Acid 250 → 250 mB (thermophilic, ≥ 1024) |
+| Photoresist | Phenol Resin 500 + DNQ 150 + PGMEA 350 → 1000 mB (≥ 128) |
+| TMAH Developer | Methanol 300 + Ammonia Solution 250 + Formaldehyde 150 → 500 mB (thermophilic, ≥ 512) |
+
+### Doping (Reactor)
+
+| Output | Input | Conditions |
 |---|---|---|
-| Electrode | <ItemLink id="graphite_electrode" /> Graphite Electrode (existing item) | Max temp 1800°C / +4°C/t / HP demand 64 |
-| Electrode | <ItemLink id="tungsten_electrode" /> Tungsten Electrode | Max temp 2400°C / +7°C/t / HP demand 128 |
-| Electrode | <ItemLink id="rare_earth_alloy_electrode" /> Rare Earth Alloy Electrode | Max temp 3000°C / +10°C/t / HP demand 256 |
-| Mask | <ItemLink id="standard_mask" /> Standard Mask / <ItemLink id="high_resolution_mask" /> High-Resolution Mask / <ItemLink id="multilayer_mask" /> Multilayer Mask | Tier 1 / 2 / 3 (future recipes may require tier or item id) |
-| Tool | <ItemLink id="steel_cutting_tool" /> Steel Cutting Tool / <ItemLink id="carbide_cutting_tool" /> Carbide Cutting Tool / <ItemLink id="rare_earth_alloy_cutting_tool" /> Rare Earth Alloy Cutting Tool | Tier 1 / 2 / 3 (future recipes may require tier or item id) |
+| P-Type Silicon Wafer | Silicon Wafer ×1 + Boric Acid 250 + Ultrapure Water 250 | Thermophilic, ≥ 256, 360t |
+| N-Type Silicon Wafer | Silicon Wafer ×1 + Phosphate ×1 + Ultrapure Water 250 + IPA 100 | Thermophilic, ≥ 512, 420t |
 
-## Arc furnace
+### Etcher: one step to a wafer
 
-- The left 1×3 electrode column only accepts items in the `arc_electrodes` tag and needs at least one; other items cannot be inserted. See the table above for electrode stats.
-- **Temperature**: cap = highest installed electrode, heating rate and HP demand are summed. It heats every tick when network heat flow is sufficient, and cools naturally when unpowered / overloaded / below HP demand.
-- Active slots subtract their recipe `temperature_draw` every tick; if temperature drops below a recipe's requirement, that slot stops and resets progress, so sustainable operation needs the heating rate to exceed the summed draw of active slots.
-- **Dual output mode**: an item container above (chest / barrel / other mod containers) selects **sintering mode** for item-output recipes; a tank from this mod above selects **melting mode** for fluid-output recipes.
+| Wafer | Mask (glass pane) | Input wafer | Fluid mB/t | Time | Min HP/t |
+|---|---|---|---|---|---|
+| <ItemLink id="ilc_wafer" /> ILC Wafer | Red | P-Type | Photoresist 2 | 200t | 1,024 |
+| RAM Wafer | Green | P-Type | Photoresist 2 | 240t | 1,024 |
+| CPU Wafer | Light Blue | P-Type | Photoresist 3 | 320t | 2,048 |
+| NAND Wafer | Gray | N-Type | TMAH 2 | 220t | 1,024 |
+| NOR Wafer | Pink | N-Type | TMAH 2 | 240t | 1,024 |
+| <ItemLink id="soc_wafer" /> SoC Wafer | Yellow | N-Type | Hydrofluoric Acid 3 | 400t | 4,096 |
 
-## Cutting machine
+- The center slot only accepts the 16 stained glass panes in `etch_masks` and does not consume them. Recipes match input + installed mask, so changing the glass color changes the wafer; missing fluid resets consuming slots.
 
-- Both left and right tool slots only accept tools in the `cutting_tools` tag (1 item each) and both must be filled.
-- Requires an item container above and a tank from this mod below.
-- If a recipe needs fluid, it drains continuously from the tank below every tick, summed across active slots; if the fluid is missing, wrong, or insufficient, progress of fluid-consuming slots **resets to zero**.
+### Dicing and assembly
 
-## Etching machine
+| Wafer | Die | Standard / Ultrapure max |
+|---|---|---|
+| ILC | ILC Die | 8 / 12 |
+| RAM | RAM Die | 16 / 24 |
+| CPU | CPU Die | 8 / 12 |
+| NAND | NAND Die | 16 / 24 |
+| NOR | NOR Die | 8 / 12 |
+| SoC | SoC Die | 4 / 6 |
 
-- The center slot (index 4) of the 3×3 grid is the mask slot and only accepts masks in the `etch_masks` tag; the other 8 slots run in parallel. It does not run when the mask slot is empty or invalid.
-- Requires an item container above and a tank from this mod below; continuous fluid consumption and progress reset follow the cutting machine rules.
-- Recipes may require a specific mask item; otherwise any non-empty mask works.
-
-## Assembly machine
-
-- 4×4 (16) unordered input slots, single station (no parallel), intended for n-to-1 recipes.
-- **Pressure**: defaults to 0; set with **sneak + shears right-click** (0–999), matching only recipes with the same pressure group to avoid recipe conflicts.
-- Requires an item container above; a tank below is only required when the recipe needs fluid, which is consumed in one batch when the recipe completes.
+- Assembly Machine (pressure 0, 200t, min 1,024 HP/t): `ILC Die ×2 + PCB ×1 + Gold Wire ×4 + Flux 100 mB → Chip ×1`.
+- The other 5 dies are reserved for future content.
+- The assembler also crafts: tools (steel / hard alloy / rare-earth alloy plate ×4 + steel gear ×1 at pressure 0 / 10 / 20); electrodes (tungsten rod / rare-earth rod ×2 + copper or gold wire ×4 at pressure 10 / 20, min 2,048 HP/t); graphite electrode (above).
 
 ## Recipe data layer
 
-- Process recipes live in `data/<namespace>/recipe_data/process/*.json` (`type: "process"`) and support all four machine kinds plus `needed_mod` conditions.
-- No built-in recipe entries are included in this version; machines stay idle until datapack recipes are added.
+- `data/<namespace>/recipe_data/process/*.json` (`type: "process"`): 23 entries — Arc Furnace 2, Cutter 8, Etcher 6, Assembler 7 (including graphite electrode).
+- Common optional fields `min_flow_rate` / `base_flow_rate`; cutter `coolant`; assembler inputs support `tag` (e.g. `carbon_dusts`, `item` is the JEI display representative) while outputs reject `tag`.
+- JEI has four categories (Arc Furnace / Cutter / Etcher / Assembler) sharing the client snapshot; recipe lines show `flow ≥ min · base`.

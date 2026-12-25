@@ -2,6 +2,8 @@ package dev.znecby.stellar_evolution.client;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.air.AirFluids;
+import dev.znecby.stellar_evolution.chip.AbstractChipMachineBlockEntity;
+import dev.znecby.stellar_evolution.chip.ChipFluids;
 import dev.znecby.stellar_evolution.bio.BioFluids;
 import dev.znecby.stellar_evolution.bio.BioMachineBlocks;
 import dev.znecby.stellar_evolution.dev.QuickRecipeMenus;
@@ -121,6 +123,7 @@ public final class StellarEvolutionClient {
         OreFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
         BedrockFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
         WeldingFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        ChipFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
     }
 
     /** 单条流体的 still / flow 模型登记：贴图本身已带最终颜色，不额外染色。 */
@@ -160,6 +163,17 @@ public final class StellarEvolutionClient {
         registerFissionRenderer(event, FissionReactors.LEGACY_REACTOR_ENTITY.get());
         registerFissionRenderer(event, FissionSteam.TURBINE_ENTITY.get());
         event.registerBlockEntityRenderer(TankBlocks.TANK_ENTITY.get(), context -> new TankRenderer());
+        // 芯片线四台工艺机：工作动画（各自隐藏载体方块）
+        registerChipRenderer(event, ChipBlocks.ARC_FURNACE_ENTITY.get());
+        registerChipRenderer(event, ChipBlocks.CUTTER_ENTITY.get());
+        registerChipRenderer(event, ChipBlocks.ETCHER_ENTITY.get());
+        registerChipRenderer(event, ChipBlocks.ASSEMBLER_ENTITY.get());
+    }
+
+    /** 芯片线四台工艺机共用同一套工作动画渲染；泛型由方块实体类型推断。 */
+    private static <T extends AbstractChipMachineBlockEntity> void registerChipRenderer(
+            EntityRenderersEvent.RegisterRenderers event, BlockEntityType<T> type) {
+        event.registerBlockEntityRenderer(type, context -> new ChipMachineRenderer<>());
     }
 
     /** 裂变线多个方块实体共用同一套可动部件渲染；泛型由方块实体类型推断。 */

@@ -1,0 +1,27 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 300,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:distilled_water",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:deionized_water",
+        "amount": 900
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:ion_exchange_resin",
+  "conditions": {
+    "band": "mesophilic",
+    "min_flow_rate": 512.0
+  }
+}

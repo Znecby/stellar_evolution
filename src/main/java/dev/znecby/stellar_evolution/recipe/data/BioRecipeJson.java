@@ -13,7 +13,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.material.Fluid;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -33,7 +35,8 @@ import org.jetbrains.annotations.Nullable;
  *   "machine": "fermenting",
  *   "priority": 3,
  *   "ticks": 240,
- *   "inputs":  { "items":  [{ "item": "stellar_evolution:biomass", "count": 2 }],
+ *   "inputs":  { "items":  [{ "item": "stellar_evolution:biomass", "count": 2 },
+ *                            { "item": "stellar_evolution:coal_dust", "tag": "stellar_evolution:carbon_dusts", "count": 2 }],
  *                "fluids": [{ "fluid": "minecraft:water", "amount": 1000 }] },
  *   "outputs": { "fluids": [{ "fluid": "stellar_evolution:biogas", "amount": 800 }],
  *                "items":  [{ "item": "stellar_evolution:leach_residue", "count": 1, "chance": 0.35,
@@ -63,8 +66,12 @@ public record BioRecipeJson(Identifier id,
                             double minFlowRate,
                             @Nullable String neededMod) {
 
-    /** 物品规格：id + 数量 + 概率（仅产物）+ 数据组件补丁（id → JSON 文本）。 */
-    public record ItemSpec(String item, int count, double chance, Map<String, String> components) {}
+    /**
+     * 物品规格：id + 数量 + 概率（仅产物）+ 数据组件补丁（id → JSON 文本）+ 可选标签（仅输入）。
+     * <p>{@code tag} 非空时表示任意属于该标签的物品，{@code item} 只作 JEI 展示代表。
+     */
+    public record ItemSpec(String item, int count, double chance, Map<String, String> components,
+                           @Nullable String tag) {}
 
     /** 流体规格：id + 量（mB）。 */
     public record FluidSpec(String fluid, int amount) {}
@@ -114,7 +121,8 @@ public record BioRecipeJson(Identifier id,
     public static BioRecipeJson fromRow(int priority, BioRecipe recipe) {
         List<ItemSpec> itemIns = new ArrayList<>();
         for (BioRecipe.ItemIngredient item : recipe.itemInputs()) {
-            itemIns.add(itemSpec(item.resource(), item.count(), 1.0D));
+            itemIns.add(itemSpec(item.resource(), item.count(), 1.0D,
+                    item.tag() == null ? null : item.tag().location().toString()));
         }
         List<FluidSpec> fluidIns = new ArrayList<>();
         for (BioRecipe.FluidIngredient fluid : recipe.fluidInputs()) {
@@ -122,7 +130,7 @@ public record BioRecipeJson(Identifier id,
         }
         List<ItemSpec> itemOuts = new ArrayList<>();
         for (BioRecipe.ItemIngredient item : recipe.itemOutputs()) {
-            itemOuts.add(itemSpec(item.resource(), item.count(), item.chance()));
+            itemOuts.add(itemSpec(item.resource(), item.count(), item.chance(), null));
         }
         List<FluidSpec> fluidOuts = new ArrayList<>();
         for (BioRecipe.FluidIngredient fluid : recipe.fluidOutputs()) {
@@ -143,7 +151,8 @@ public record BioRecipeJson(Identifier id,
     public BioRecipe toRow() {
         List<BioRecipe.ItemIngredient> itemIn = new ArrayList<>(itemIns.size());
         for (ItemSpec spec : itemIns) {
-            itemIn.add(new BioRecipe.ItemIngredient(resolveItem(spec), spec.count(), 1.0D));
+            itemIn.add(new BioRecipe.ItemIngredient(resolveItem(spec), spec.count(), 1.0D,
+                    spec.tag() == null ? null : parseTag(spec.tag())));
         }
         List<BioRecipe.FluidIngredient> fluidIn = new ArrayList<>(fluidIns.size());
         for (FluidSpec spec : fluidIns) {
@@ -209,8 +218,15 @@ public record BioRecipeJson(Identifier id,
             if (!outputs && chance < 1.0D) {
                 throw new RecipeJsonException("chance 只对产物有意义");
             }
+            String tag = object.has("tag") ? requireString(object, "tag") : null;
+            if (tag != null) {
+                if (outputs) {
+                    throw new RecipeJsonException("tag 只对输入有意义");
+                }
+                parseId(tag);
+            }
             list.add(new ItemSpec(requireString(object, "item"), requireCount(object), chance,
-                    readComponents(object)));
+                    readComponents(object), tag));
         }
         return List.copyOf(list);
     }
@@ -272,6 +288,9 @@ public record BioRecipeJson(Identifier id,
             for (ItemSpec item : items) {
                 JsonObject object = new JsonObject();
                 object.addProperty("item", item.item());
+                if (item.tag() != null) {
+                    object.addProperty("tag", item.tag());
+                }
                 object.addProperty("count", item.count());
                 if (item.chance() < 1.0D) {
                     object.addProperty("chance", item.chance());
@@ -296,9 +315,13 @@ public record BioRecipeJson(Identifier id,
         return RecipeComponents.resolve(requireItem(spec.item()), spec.components());
     }
 
-    private static ItemSpec itemSpec(ItemResource resource, int count, double chance) {
+    private static ItemSpec itemSpec(ItemResource resource, int count, double chance, @Nullable String tag) {
         return new ItemSpec(BuiltInRegistries.ITEM.getKey(resource.getItem()).toString(), count, chance,
-                RecipeComponents.encode(resource));
+                RecipeComponents.encode(resource), tag);
+    }
+
+    private static TagKey<Item> parseTag(String raw) {
+        return TagKey.create(Registries.ITEM, parseId(raw));
     }
 
     private static FluidSpec fluidSpec(FluidResource resource, int amount) {

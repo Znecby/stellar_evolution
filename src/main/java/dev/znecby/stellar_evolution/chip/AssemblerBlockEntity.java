@@ -55,8 +55,13 @@ public class AssemblerBlockEntity extends AbstractChipMachineBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, AssemblerBlockEntity assembler) {
+        if (level.isClientSide()) {
+            assembler.tickClientAnimation();
+            return;
+        }
         if (level instanceof ServerLevel serverLevel) {
             assembler.onThermalTick(ThermalNetwork.loadAt(serverLevel, pos));
+            assembler.syncWorking();
         }
     }
 
@@ -143,7 +148,11 @@ public class AssemblerBlockEntity extends AbstractChipMachineBlockEntity {
                     : ChipMachineState.WAITING);
             return;
         }
-        double speed = speedFor(load);
+        if (load.flowRate() < ready.minFlowRate()) {
+            resetAll(ChipMachineState.NO_HEAT);
+            return;
+        }
+        double speed = speedFor(load, ready.baseFlowRate());
         if (speed <= 0.0D) {
             resetAll(ChipMachineState.NO_HEAT);
             return;
@@ -188,17 +197,16 @@ public class AssemblerBlockEntity extends AbstractChipMachineBlockEntity {
         setChanged();
     }
 
-    private boolean inputsAvailable(List<ItemStack> required) {
+    private boolean inputsAvailable(List<ProcessRecipe.Assembler.Input> required) {
         int[] remaining = new int[SLOTS];
         for (int i = 0; i < SLOTS; i++) {
             remaining[i] = items.get(i).getCount();
         }
-        for (ItemStack req : required) {
-            int need = req.getCount();
+        for (ProcessRecipe.Assembler.Input req : required) {
+            int need = req.stack().getCount();
             for (int i = 0; i < SLOTS && need > 0; i++) {
                 ItemStack stack = items.get(i);
-                if (!stack.isEmpty()
-                        && ItemStack.isSameItemSameComponents(stack, req)) {
+                if (!stack.isEmpty() && matches(stack, req)) {
                     int take = Math.min(need, remaining[i]);
                     remaining[i] -= take;
                     need -= take;
@@ -211,13 +219,12 @@ public class AssemblerBlockEntity extends AbstractChipMachineBlockEntity {
         return true;
     }
 
-    private void consumeInputs(List<ItemStack> required) {
-        for (ItemStack req : required) {
-            int need = req.getCount();
+    private void consumeInputs(List<ProcessRecipe.Assembler.Input> required) {
+        for (ProcessRecipe.Assembler.Input req : required) {
+            int need = req.stack().getCount();
             for (int i = 0; i < SLOTS && need > 0; i++) {
                 ItemStack stack = items.get(i);
-                if (!stack.isEmpty()
-                        && ItemStack.isSameItemSameComponents(stack, req)) {
+                if (!stack.isEmpty() && matches(stack, req)) {
                     int take = Math.min(need, stack.getCount());
                     stack.shrink(take);
                     if (stack.isEmpty()) {
@@ -227,6 +234,11 @@ public class AssemblerBlockEntity extends AbstractChipMachineBlockEntity {
                 }
             }
         }
+    }
+
+    /** 原料匹配：{@code tag} 非空时接受标签内任意物品，否则按物品 + 数据组件精确匹配。 */
+    private static boolean matches(ItemStack stack, ProcessRecipe.Assembler.Input req) {
+        return req.tag() != null ? stack.is(req.tag()) : ItemStack.isSameItemSameComponents(stack, req.stack());
     }
 
     private void resetAll(ChipMachineState newState) {

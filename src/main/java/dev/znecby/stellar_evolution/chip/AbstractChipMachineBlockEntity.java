@@ -12,12 +12,15 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
 import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.Containers;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,15 +39,13 @@ import org.jetbrains.annotations.Nullable;
  * <p>四台机器共用同一套热压差与容器 / 储罐口径；各自的加工状态由子类实现。
  */
 public abstract class AbstractChipMachineBlockEntity extends BlockEntity implements ThermalConsumer, Container {
-    /** 基础热阻（与其它单方块机一致）。 */
-    public static final double THERMAL_RESISTANCE = 2.0D;
-    /** 基准热流率（HP/t）。 */
-    public static final double BASE_FLOW_RATE = 64.0D;
-    /** 单槽最大推进倍速（避免极热流率下每 tick 多次结算；每 tick 最多完成一次）。 */
-    public static final double MAX_SPEED_MULTIPLIER = 1000.0D;
-
     protected final Handler itemHandler;
     protected final NonNullList<ItemStack> items;
+    /** 服务端权威：是否在加工（同步给客户端决定工作动画播不播）。 */
+    private boolean working;
+    /** 客户端动画时钟（仅加工时推进；不存盘）。 */
+    private float animAge;
+    private float animLastAge;
 
     protected AbstractChipMachineBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state, int slots) {
         super(type, pos, state);
@@ -83,23 +84,33 @@ public abstract class AbstractChipMachineBlockEntity extends BlockEntity impleme
 
     @Override
     public double thermalResistance() {
-        return THERMAL_RESISTANCE;
+        return kind().thermalResistance();
     }
 
     @Override
     public double baseFlowRate() {
-        return BASE_FLOW_RATE;
+        return kind().baseFlowRate();
     }
 
+    /** 不封顶占用：DP 占用按「热阻 × 网络热流率」全额计费（超频越高越贵）。 */
     @Override
     public double maxUsefulFlowRate() {
-        return BASE_FLOW_RATE * MAX_SPEED_MULTIPLIER;
+        return 0.0D;
     }
 
-    /** 本 tick 的工作倍速（0 = 未热压 / 超载；封顶到每槽每 tick 最多结算一次）。 */
+    /** 本 tick 的机器级倍速（按机种基准，0 = 未热压 / 超载）。 */
     protected double speedFor(ThermalLoad load) {
-        double speed = load.speedFor(BASE_FLOW_RATE);
-        return Math.min(Math.max(0.0D, speed), MAX_SPEED_MULTIPLIER);
+        return speedFor(load, baseFlowRate());
+    }
+
+    /**
+     * 按配方基准热流率计算本 tick 倍速：倍速 = 网络热流率 / 配方基准，<strong>不设超频上限</strong>；
+     * 单件时长由 {@code max(1t, 配方刻数 ÷ 超频倍率)} 统一约束（每槽每 tick 最多结算一次）。
+     */
+    protected double speedFor(ThermalLoad load, double recipeBaseFlowRate) {
+        double base = recipeBaseFlowRate > 0.0D ? recipeBaseFlowRate : baseFlowRate();
+        double raw = load.speedFor(base);
+        return Math.max(0.0D, raw);
     }
 
     // ------------------------------------------------------------------ 顶部 / 底部交互辅助
@@ -202,6 +213,34 @@ public abstract class AbstractChipMachineBlockEntity extends BlockEntity impleme
         }
     }
 
+    // ------------------------------------------------------------------ 工作动画
+
+    /** 客户端每 tick：加工中推进动画时钟（不加工时冻结）。 */
+    public void tickClientAnimation() {
+        animLastAge = animAge;
+        if (working) {
+            animAge += 1.0F;
+        }
+    }
+
+    /** 服务端每 tick 末尾：state == WORKING 时置 working；变化才写盘 + 发包。 */
+    protected void syncWorking() {
+        boolean now = state() == ChipMachineState.WORKING;
+        if (working == now) {
+            return;
+        }
+        working = now;
+        setChanged();
+        if (getLevel() instanceof ServerLevel serverLevel) {
+            serverLevel.sendBlockUpdated(getBlockPos(), getBlockState(), getBlockState(), Block.UPDATE_ALL);
+        }
+    }
+
+    /** 渲染器取插值后的动画运行时长（tick）。 */
+    public float animAge(float partialTick) {
+        return Mth.lerp(partialTick, animLastAge, animAge);
+    }
+
     // ------------------------------------------------------------------ 状态 / Jade 接口
 
     public abstract ChipMachineState state();
@@ -285,12 +324,14 @@ public abstract class AbstractChipMachineBlockEntity extends BlockEntity impleme
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
+        output.putBoolean("working", working);
         ContainerHelper.saveAllItems(output, items);
     }
 
     @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
+        working = input.getBooleanOr("working", false);
         ContainerHelper.loadAllItems(input, items);
     }
 

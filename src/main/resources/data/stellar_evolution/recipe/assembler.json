@@ -1,0 +1,21 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "A": "stellar_evolution:servo",
+        "B": "stellar_evolution:control_module",
+        "C": "stellar_evolution:pcb",
+        "D": "stellar_evolution:copper_frame",
+        "E": "stellar_evolution:piston_assembly",
+        "F": "stellar_evolution:rugged_high_speed_steel_welding_plate",
+        "G": "stellar_evolution:high_speed_steel_gear"
+    },
+    "pattern": [
+        "ABC",
+        "ADE",
+        "FGF"
+    ],
+    "result": {
+        "id": "stellar_evolution:assembler"
+    }
+}

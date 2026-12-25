@@ -1,0 +1,73 @@
+﻿{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "plasma":  "minecraft:block/amethyst_block",
+                     "particle":  "minecraft:block/amethyst_block"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      2,
+                                      5,
+                                      5
+                                  ],
+                         "to":  [
+                                    2.4,
+                                    11,
+                                    6.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#plasma"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#plasma"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      13.6,
+                                      5,
+                                      5
+                                  ],
+                         "to":  [
+                                    14,
+                                    11,
+                                    6.2
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#plasma"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#plasma"
+                                                }
+                                   }
+                     }
+                 ]
+}

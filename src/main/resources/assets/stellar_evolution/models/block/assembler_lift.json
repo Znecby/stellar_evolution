@@ -1,0 +1,138 @@
+﻿{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "copper":  "minecraft:block/copper_block",
+                     "gold":  "minecraft:block/gold_block",
+                     "particle":  "minecraft:block/copper_block"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      2.9,
+                                      4.2,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    4.3,
+                                    7,
+                                    3
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      11.7,
+                                      4.2,
+                                      2.4
+                                  ],
+                         "to":  [
+                                    13.1,
+                                    7,
+                                    3
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#copper"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#copper"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#copper"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#copper"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      3.2,
+                                      5.2,
+                                      2.15
+                                  ],
+                         "to":  [
+                                    4,
+                                    6,
+                                    2.4
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#gold"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#gold"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      12,
+                                      5.2,
+                                      2.15
+                                  ],
+                         "to":  [
+                                    12.8,
+                                    6,
+                                    2.4
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#gold"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#gold"
+                                                }
+                                   }
+                     }
+                 ]
+}

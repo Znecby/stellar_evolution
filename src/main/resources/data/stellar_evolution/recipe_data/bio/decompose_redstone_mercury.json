@@ -30,6 +30,11 @@
         "count": 1
       },
       {
+        "item": "stellar_evolution:arsenic_dust",
+        "count": 1,
+        "chance": 0.35
+      },
+      {
         "item": "minecraft:gravel",
         "count": 1
       }

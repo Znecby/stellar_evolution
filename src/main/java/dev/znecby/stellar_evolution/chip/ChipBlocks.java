@@ -1,8 +1,12 @@
 package dev.znecby.stellar_evolution.chip;
 
 import dev.znecby.stellar_evolution.StellarEvolution;
+import dev.znecby.stellar_evolution.machine.MachinePart;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.flag.FeatureFlags;
@@ -35,6 +39,8 @@ public final class ChipBlocks {
             DeferredRegister.create(Registries.MENU, StellarEvolution.MOD_ID);
 
     private static final Map<Block, ChipMachineKind> KINDS = new IdentityHashMap<>();
+    /** 隐藏载体方块名 → 载体方块（只提供 blockstate→模型，给工作动画渲染器取）。 */
+    private static final Map<String, Block> CARRIERS = new LinkedHashMap<>();
 
     private static BlockBehaviour.Properties machineProperties(String name) {
         return BlockBehaviour.Properties.of()
@@ -91,6 +97,28 @@ public final class ChipBlocks {
             MENUS.register("etcher", () -> new MenuType<>(EtcherMenu::new, FeatureFlags.VANILLA_SET));
     public static final DeferredHolder<MenuType<?>, MenuType<AssemblerMenu>> ASSEMBLER_MENU =
             MENUS.register("assembler", () -> new MenuType<>(AssemblerMenu::new, FeatureFlags.VANILLA_SET));
+
+    // ---- 隐藏载体方块：按动画规格声明的载体名逐个注册（去重；无物品、不进创造页） ----
+    static {
+        Set<String> names = new LinkedHashSet<>();
+        for (ChipMachineKind kind : ChipMachineKind.values()) {
+            for (MachinePart part : kind.parts()) {
+                names.add(part.carrier());
+            }
+        }
+        for (String name : names) {
+            BLOCKS.register(name, () -> {
+                Block block = new Block(machineProperties(name));
+                CARRIERS.put(name, block);
+                return block;
+            });
+        }
+    }
+
+    /** 载体方块名 → 载体方块（工作动画渲染器用）。 */
+    public static Block carrier(String name) {
+        return CARRIERS.get(name);
+    }
 
     public static ChipMachineKind kindOf(Block block) {
         ChipMachineKind kind = KINDS.get(block);

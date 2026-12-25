@@ -1,0 +1,33 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 320,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:propylene",
+        "amount": 400
+      },
+      {
+        "fluid": "stellar_evolution:methanol",
+        "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:acetic_acid",
+        "amount": 300
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:pgmea",
+        "amount": 500
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 512.0
+  }
+}

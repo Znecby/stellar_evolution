@@ -96,6 +96,102 @@ class ProcessRecipeJsonTest {
     }
 
     @Test
+    @DisplayName("切割机纯净度冷却水：coolant 解析 / 往返，拒绝与 fluid_per_tick 共存 / 数值非法 / 非切割机")
+    void cutterCoolantRules() {
+        JsonObject cutter = JsonParser.parseString("""
+                {"type":"process","machine":"cutter","ticks":200,
+                 "input":{"item":"stellar_evolution:single_crystal_silicon","count":1},
+                 "output":{"item":"stellar_evolution:silicon_wafer","count":12},
+                 "coolant":{"amount":2,"max_count":16}}
+                """).getAsJsonObject();
+        ProcessRecipeJson parsed = ProcessRecipeJson.parse(ID, cutter);
+        assertNotNull(parsed.coolant());
+        assertEquals(2, parsed.coolant().amount());
+        assertEquals(16, parsed.coolant().maxCount());
+        assertNull(parsed.fluidPerTick());
+        assertEquals(parsed, ProcessRecipeJson.parse(ID, parsed.toJson()));
+
+        JsonObject both = cutter.deepCopy();
+        both.add("fluid_per_tick", JsonParser.parseString("{\"fluid\":\"minecraft:water\",\"amount\":2}"));
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, both));
+
+        JsonObject tooSmall = cutter.deepCopy();
+        tooSmall.add("coolant", JsonParser.parseString("{\"amount\":2,\"max_count\":8}"));
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, tooSmall));
+
+        JsonObject zeroAmount = cutter.deepCopy();
+        zeroAmount.add("coolant", JsonParser.parseString("{\"amount\":0,\"max_count\":16}"));
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, zeroAmount));
+
+        JsonObject arcWithCoolant = JsonParser.parseString("""
+                {"type":"process","machine":"arc_furnace","ticks":200,"temperature":1200,
+                 "input":{"item":"minecraft:sand","count":1},"output":{"item":"minecraft:glass","count":1},
+                 "coolant":{"amount":2,"max_count":16}}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, arcWithCoolant));
+    }
+
+    @Test
+    @DisplayName("芯片线热流率：缺省取机种默认值，显式 min_flow_rate / base_flow_rate 覆盖并往返")
+    void flowRateDefaultsAndOverrides() {
+        JsonObject minimal = JsonParser.parseString("""
+                {"type":"process","machine":"arc_furnace","ticks":6000,"temperature":2200,"temperature_draw":6,
+                 "input":{"item":"minecraft:sand","count":32},"output":{"item":"minecraft:glass","count":1}}
+                """).getAsJsonObject();
+        ProcessRecipeJson arc = ProcessRecipeJson.parse(ID, minimal);
+        assertEquals(2048.0D, arc.minFlowRate());
+        assertEquals(2048.0D, arc.baseFlowRate());
+        assertEquals(arc, ProcessRecipeJson.parse(ID, arc.toJson()));
+
+        JsonObject cutter = JsonParser.parseString("""
+                {"type":"process","machine":"cutter","ticks":200,"min_flow_rate":512,"base_flow_rate":4096,
+                 "input":{"item":"minecraft:iron_ingot","count":1},"output":{"item":"minecraft:iron_nugget","count":9}}
+                """).getAsJsonObject();
+        ProcessRecipeJson c = ProcessRecipeJson.parse(ID, cutter);
+        assertEquals(512.0D, c.minFlowRate());
+        assertEquals(4096.0D, c.baseFlowRate());
+        assertEquals(c, ProcessRecipeJson.parse(ID, c.toJson()));
+        assertTrue(c.toJson().has("min_flow_rate"));
+        assertTrue(c.toJson().has("base_flow_rate"));
+
+        JsonObject badMin = cutter.deepCopy();
+        badMin.addProperty("min_flow_rate", -1);
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, badMin));
+        JsonObject badBase = cutter.deepCopy();
+        badBase.addProperty("base_flow_rate", 0);
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, badBase));
+    }
+
+    @Test
+    @DisplayName("装配机标签原料：item 代表 + tag 解析并往返；非装配机输入或产物写 tag 被拒绝")
+    void assemblerTagInput() {
+        JsonObject graphite = JsonParser.parseString("""
+                {"type":"process","machine":"assembler","ticks":240,"pressure":0,
+                 "inputs":[{"item":"stellar_evolution:coal_dust","tag":"stellar_evolution:carbon_dusts","count":4},
+                           {"item":"stellar_evolution:copper_wire","count":4}],
+                 "outputs":[{"item":"stellar_evolution:graphite_electrode","count":1}]}
+                """).getAsJsonObject();
+        ProcessRecipeJson parsed = ProcessRecipeJson.parse(ID, graphite);
+        assertEquals("stellar_evolution:carbon_dusts", parsed.inputs().get(0).tag());
+        assertNull(parsed.inputs().get(1).tag());
+        assertEquals(parsed, ProcessRecipeJson.parse(ID, parsed.toJson()));
+        assertTrue(parsed.toJson().getAsJsonArray("inputs").get(0).getAsJsonObject().has("tag"));
+
+        JsonObject arcTag = JsonParser.parseString("""
+                {"type":"process","machine":"arc_furnace","ticks":200,"temperature":1200,
+                 "input":{"item":"minecraft:sand","tag":"minecraft:logs","count":1},
+                 "output":{"item":"minecraft:glass","count":1}}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, arcTag));
+
+        JsonObject outputTag = JsonParser.parseString("""
+                {"type":"process","machine":"assembler","inputs":[{"item":"minecraft:sand","count":1}],
+                 "outputs":[{"item":"minecraft:glass","tag":"minecraft:logs","count":1}]}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, outputTag));
+    }
+
+    @Test
     @DisplayName("非法配方：未知机种 / 缺温度 / 压力越界 / 空输入列表 / 缺输出均拒绝")
     void invalidRecipesRejected() {
         assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID,

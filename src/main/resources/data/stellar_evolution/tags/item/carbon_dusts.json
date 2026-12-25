@@ -1,0 +1,10 @@
+{
+    "replace": false,
+    "values": [
+        "stellar_evolution:coal_dust",
+        "stellar_evolution:charcoal_dust",
+        "stellar_evolution:coke",
+        "stellar_evolution:graphite_dust",
+        "stellar_evolution:petroleum_coke"
+    ]
+}

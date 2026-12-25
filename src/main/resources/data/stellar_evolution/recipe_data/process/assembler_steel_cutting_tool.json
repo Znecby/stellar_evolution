@@ -1,0 +1,23 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 240,
+  "pressure": 0,
+  "inputs": [
+    {
+      "item": "stellar_evolution:steel_plate",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:steel_gear",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:steel_cutting_tool",
+      "count": 1
+    }
+  ]
+}

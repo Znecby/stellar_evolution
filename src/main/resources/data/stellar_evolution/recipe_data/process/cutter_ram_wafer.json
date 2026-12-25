@@ -1,0 +1,18 @@
+{
+  "type": "process",
+  "machine": "cutter",
+  "priority": 1000,
+  "ticks": 140,
+  "input": {
+    "item": "stellar_evolution:ram_wafer",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:ram_die",
+    "count": 16
+  },
+  "coolant": {
+    "amount": 1,
+    "max_count": 24
+  }
+}

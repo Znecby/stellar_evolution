@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 240,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:styrene",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:sulfuric_acid",
+        "amount": 250
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ion_exchange_resin",
+        "count": 1
+      }
+    ]
+  }
+}

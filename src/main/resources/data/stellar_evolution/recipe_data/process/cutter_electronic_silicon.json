@@ -1,0 +1,18 @@
+{
+  "type": "process",
+  "machine": "cutter",
+  "priority": 1000,
+  "ticks": 240,
+  "input": {
+    "item": "stellar_evolution:electronic_silicon",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:silicon_wafer",
+    "count": 24
+  },
+  "coolant": {
+    "amount": 2,
+    "max_count": 32
+  }
+}

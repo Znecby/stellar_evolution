@@ -1,0 +1,41 @@
+﻿{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "plasma":  "minecraft:block/amethyst_block",
+                     "particle":  "minecraft:block/amethyst_block"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      4.6,
+                                      5,
+                                      2.3
+                                  ],
+                         "to":  [
+                                    11.4,
+                                    10.6,
+                                    2.6
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#plasma"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#plasma"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#plasma"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#plasma"
+                                                }
+                                   }
+                     }
+                 ]
+}

@@ -1,0 +1,74 @@
+﻿{
+    "parent":  "minecraft:block/block",
+    "textures":  {
+                     "dark":  "minecraft:block/polished_blackstone",
+                     "gold":  "minecraft:block/gold_block",
+                     "particle":  "minecraft:block/polished_blackstone"
+                 },
+    "elements":  [
+                     {
+                         "from":  [
+                                      7.2,
+                                      8.2,
+                                      10.6
+                                  ],
+                         "to":  [
+                                    8.8,
+                                    12,
+                                    11.4
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#dark"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#dark"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#dark"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#dark"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#dark"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#dark"
+                                                }
+                                   }
+                     },
+                     {
+                         "from":  [
+                                      7.5,
+                                      7.4,
+                                      10
+                                  ],
+                         "to":  [
+                                    8.5,
+                                    8.2,
+                                    10.8
+                                ],
+                         "faces":  {
+                                       "down":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "up":  {
+                                                  "texture":  "#gold"
+                                              },
+                                       "north":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "south":  {
+                                                     "texture":  "#gold"
+                                                 },
+                                       "west":  {
+                                                    "texture":  "#gold"
+                                                },
+                                       "east":  {
+                                                    "texture":  "#gold"
+                                                }
+                                   }
+                     }
+                 ]
+}

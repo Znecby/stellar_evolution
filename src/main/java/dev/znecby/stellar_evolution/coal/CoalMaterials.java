@@ -40,8 +40,15 @@ public final class CoalMaterials {
     public static final DeferredItem<Item> ACTIVATED_CARBON = register("activated_carbon");
     /** 针状焦：重油焦化，石墨电极前驱。 */
     public static final DeferredItem<Item> NEEDLE_COKE = register("needle_coke");
-    /** 石墨电极：针状焦石墨化，裂变堆石墨。 */
-    public static final DeferredItem<Item> GRAPHITE_ELECTRODE = register("graphite_electrode");
+    /**
+     * 石墨电极：针状焦石墨化，裂变堆石墨；同时是电弧炉电极（耐久 256、堆叠 1、携带电极属性 tooltip）。
+     */
+    public static final DeferredItem<Item> GRAPHITE_ELECTRODE = ITEMS.register("graphite_electrode",
+            key -> new dev.znecby.stellar_evolution.chip.ElectrodeItem(new Item.Properties()
+                    .setId(ResourceKey.create(Registries.ITEM, key))
+                    .durability(dev.znecby.stellar_evolution.chip.ArcFurnaceElectrodes.GRAPHITE_DURABILITY)
+                    .stacksTo(1),
+                    dev.znecby.stellar_evolution.chip.ArcFurnaceElectrodes.GRAPHITE));
     /** 聚氯乙烯（PVC）：氯乙烯聚合，T2 塑料标签。 */
     public static final DeferredItem<Item> PVC = register("pvc");
     /** 煤炭粉：煤炭粉碎，煤水浆原料（煤液化前置）。 */

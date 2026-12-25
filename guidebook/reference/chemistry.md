@@ -65,7 +65,7 @@ item_ids:
 | 煤液化 | 煤炭粉 + 水 → 煤水浆 → 煤液化油 → 分馏（后期替代原油） | 调浆机 / 合成塔 / 分馏塔 |
 | 焦油精制 | 煤焦油 → 苯 + 苯酚 + 萘 + 沥青 | 分馏塔 |
 | 焦化 | 沥青 → 针状焦 + 轻油 | 裂解炉 |
-| 石墨化 | 针状焦 → <ItemLink id="graphite_electrode" /> | 热室 |
+| 石墨化 | 任意碳粉（煤炭粉 / 木炭粉 / 焦炭粉 / 石墨粉 / 石油焦）+ 铜线 → <ItemLink id="graphite_electrode" /> | 装配机 |
 | 电石 | 焦炭 + 方解石 → <ItemLink id="calcium_carbide" /> | 热室 |
 | 乙炔 | 电石 + 水 → 乙炔 + <ItemLink id="calcium_hydroxide" /> | 合成塔 |
 | PVC | 乙炔 + 盐酸 → 氯乙烯 → <ItemLink id="pvc" /> | 合成塔 → 聚合器 |

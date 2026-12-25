@@ -39,6 +39,7 @@ import dev.znecby.stellar_evolution.fission.ReflectorRodItem;
 import dev.znecby.stellar_evolution.frame.FrameBlocks;
 import dev.znecby.stellar_evolution.hatch.HatchBlocks;
 import dev.znecby.stellar_evolution.chip.ChipBlocks;
+import dev.znecby.stellar_evolution.chip.ChipFluids;
 import dev.znecby.stellar_evolution.chip.ChipItems;
 import dev.znecby.stellar_evolution.machine.MachineBlocks;
 import dev.znecby.stellar_evolution.massdriver.MassDriverBlocks;
@@ -139,8 +140,9 @@ public final class StellarEvolution {
         MachineBlocks.register(modEventBus);
         // 芯片线单方块工艺机（电弧炉 / 切割机 / 蚀刻仪 / 装配机）
         ChipBlocks.register(modEventBus);
-        // 芯片线专属物品（电极 / 掩膜 / 刀具）
+        // 芯片线专属物品（电极 / 刀具 / 硅材料 / 晶圆 / 裸片）与流体（三档纯水 + 六种光刻化学品）
         ChipItems.register(modEventBus);
+        ChipFluids.register(modEventBus);
         // 焊接线：焊接机 + 焊接板材料 + 氧气
         WeldingBlocks.register(modEventBus);
         WeldingMaterials.register(modEventBus);

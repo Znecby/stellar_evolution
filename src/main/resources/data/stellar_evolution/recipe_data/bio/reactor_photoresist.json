@@ -1,0 +1,33 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 300,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:phenol_resin",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:dnq_sensitizer",
+        "amount": 150
+      },
+      {
+        "fluid": "stellar_evolution:pgmea",
+        "amount": 350
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:photoresist",
+        "amount": 1000
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 128.0
+  }
+}

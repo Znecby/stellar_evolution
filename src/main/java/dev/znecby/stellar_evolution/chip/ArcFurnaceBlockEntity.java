@@ -72,8 +72,13 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, ArcFurnaceBlockEntity furnace) {
+        if (level.isClientSide()) {
+            furnace.tickClientAnimation();
+            return;
+        }
         if (level instanceof ServerLevel serverLevel) {
             furnace.onThermalTick(ThermalNetwork.loadAt(serverLevel, pos));
+            furnace.syncWorking();
         }
     }
 
@@ -169,6 +174,9 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         List<ProcessRecipe> recipes = ProcessRecipeData.server().recipes(ChipMachineKind.ARC_FURNACE);
         int candidates = 0;
         int active = 0;
+        int completed = 0;
+        boolean flowBlocked = false;
+        boolean tempBlocked = false;
         double totalDraw = 0.0D;
         double bestFraction = -1.0D;
         int bestRemaining = -1;
@@ -193,13 +201,25 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
                 continue;
             }
             candidates++;
+            if (load.flowRate() < recipe.minFlowRate()) {
+                flowBlocked = true;
+                progress[i] = 0.0D;
+                continue;
+            }
             if (temperature < recipe.minTemperature()) {
+                tempBlocked = true;
+                progress[i] = 0.0D;
+                continue;
+            }
+            double slotSpeed = speedFor(load, recipe.baseFlowRate());
+            if (slotSpeed <= 0.0D) {
+                flowBlocked = true;
                 progress[i] = 0.0D;
                 continue;
             }
             active++;
             totalDraw += recipe.temperatureDraw();
-            progress[i] = Math.min(recipe.ticks(), progress[i] + speed);
+            progress[i] = Math.min(recipe.ticks(), progress[i] + slotSpeed);
             if (progress[i] >= recipe.ticks()) {
                 boolean crafted;
                 if (outputMode == 1) {
@@ -215,16 +235,20 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
                     continue;
                 }
                 shrink(i, recipe.input().getCount());
+                completed++;
                 progress[i] = 0.0D;
             }
             double fraction = progress[i] / recipe.ticks();
             if (fraction > bestFraction) {
                 bestFraction = fraction;
                 bestProgress = fraction;
-                bestRemaining = (int) Math.ceil((recipe.ticks() - progress[i]) / speed);
+                bestRemaining = (int) Math.ceil((recipe.ticks() - progress[i]) / slotSpeed);
             }
         }
 
+        if (completed > 0) {
+            damageElectrodes(completed);
+        }
         if (active > 0) {
             temperature = Math.max(0.0D, temperature - totalDraw);
         }
@@ -234,9 +258,33 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
             jadeProgress = Math.min(1.0D, Math.max(0.0D, bestProgress));
             jadeRemaining = Math.max(0, bestRemaining);
         } else {
-            state = candidates > 0 ? ChipMachineState.TEMP_LOW : ChipMachineState.WAITING;
+            state = flowBlocked ? ChipMachineState.NO_HEAT
+                    : candidates > 0 || tempBlocked ? ChipMachineState.TEMP_LOW
+                    : ChipMachineState.WAITING;
             jadeProgress = 0.0D;
             jadeRemaining = -1;
+        }
+    }
+
+    /** 每完成一次电弧炉配方，所有已装的可损毁电极各扣 1 点耐久；归零即损毁清空。 */
+    private void damageElectrodes(int times) {
+        boolean changed = false;
+        for (int i = 0; i < ELECTRODE_SLOTS; i++) {
+            int slot = ELECTRODE_START + i;
+            ItemStack electrode = items.get(slot);
+            if (electrode.isEmpty() || !electrode.is(ChipTags.ARC_ELECTRODES) || !electrode.isDamageableItem()) {
+                continue;
+            }
+            int damage = electrode.getDamageValue() + times;
+            if (damage >= electrode.getMaxDamage()) {
+                items.set(slot, ItemStack.EMPTY);
+            } else {
+                electrode.setDamageValue(damage);
+            }
+            changed = true;
+        }
+        if (changed) {
+            setChanged();
         }
     }
 
@@ -256,6 +304,10 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         maxTemperature = 0.0D;
         heatRate = 0.0D;
         hpDemand = 0.0D;
+        double maxTemp = 0.0D;
+        double heatSum = 0.0D;
+        double hpMax = 0.0D;
+        int valid = 0;
         for (int i = 0; i < ELECTRODE_SLOTS; i++) {
             ItemStack electrode = items.get(ELECTRODE_START + i);
             if (electrode.isEmpty() || !electrode.is(ChipTags.ARC_ELECTRODES)) {
@@ -265,10 +317,18 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
             if (spec == null) {
                 continue;
             }
-            maxTemperature = Math.max(maxTemperature, spec.maxTemperature());
-            heatRate += spec.heatRatePerTick();
-            hpDemand += spec.hpDemand();
+            valid++;
+            maxTemp = Math.max(maxTemp, spec.maxTemperature());
+            heatSum += spec.heatRatePerTick();
+            hpMax = Math.max(hpMax, spec.hpDemand());
         }
+        if (valid < ELECTRODE_SLOTS) {
+            // 必须同时装齐 3 根电极才工作；缺任意一根则全部属性归零（状态 NO_ELECTRODE）
+            return;
+        }
+        maxTemperature = maxTemp;
+        heatRate = heatSum;
+        hpDemand = hpMax;
     }
 
     private void resetAll(ChipMachineState newState) {

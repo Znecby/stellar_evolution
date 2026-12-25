@@ -1,0 +1,18 @@
+{
+  "type": "process",
+  "machine": "cutter",
+  "priority": 1000,
+  "ticks": 220,
+  "input": {
+    "item": "stellar_evolution:soc_wafer",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:soc_die",
+    "count": 4
+  },
+  "coolant": {
+    "amount": 1,
+    "max_count": 6
+  }
+}

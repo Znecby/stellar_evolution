@@ -30,6 +30,7 @@ import dev.znecby.stellar_evolution.wood.WoodFluids;
 import dev.znecby.stellar_evolution.wood.WoodMaterials;
 import dev.znecby.stellar_evolution.frame.FrameBlocks;
 import dev.znecby.stellar_evolution.chip.ChipBlocks;
+import dev.znecby.stellar_evolution.chip.ChipFluids;
 import dev.znecby.stellar_evolution.chip.ChipItems;
 import dev.znecby.stellar_evolution.hatch.HatchBlocks;
 import dev.znecby.stellar_evolution.machine.MachineBlocks;
@@ -246,6 +247,9 @@ public final class StellarEvolutionTabs {
                         for (var material : WeldingMaterials.ALL) {
                             output.accept(material.get());
                         }
+                        for (var chipMaterial : ChipItems.BASE_MATERIALS) {
+                            output.accept(chipMaterial.get());
+                        }
                     });
 
     /** 3.2 合金材料：6 种合金的全部 7 种形态（锭 / 粒 / 板 / 杆 / 线 / 齿轮 / 块）+ 稀土合金 / NbTi。 */
@@ -305,7 +309,7 @@ public final class StellarEvolutionTabs {
                         output.accept(IntermediateItems.CONTROL_MODULE.get());
                         output.accept(ComponentItems.CIRCUIT_BOARD.get());
                         output.accept(ComponentItems.CHIP.get());
-                        for (var chipItem : ChipItems.ALL) {
+                        for (var chipItem : ChipItems.ADVANCED) {
                             output.accept(chipItem.get());
                         }
                         output.accept(FissionParts.TEMPERED_GLASS.get());
@@ -373,6 +377,9 @@ public final class StellarEvolutionTabs {
                             output.accept(fluid.bucket().get());
                         }
                         for (WeldingFluids.Entry fluid : WeldingFluids.ALL) {
+                            output.accept(fluid.bucket().get());
+                        }
+                        for (ChipFluids.Entry fluid : ChipFluids.ALL) {
                             output.accept(fluid.bucket().get());
                         }
                     });

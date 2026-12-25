@@ -8,7 +8,9 @@ import dev.znecby.stellar_evolution.chip.ProcessRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.material.Fluid;
@@ -27,8 +29,10 @@ import org.jetbrains.annotations.Nullable;
  *
  * 切割机：
  * { "type":"process", "machine":"cutter", "priority":1000, "ticks":300,
- *   "input":{"item":"...","count":1}, "output":{"item":"...","count":1},
- *   "fluid_per_tick":{"fluid":"minecraft:water","amount":5} }
+ *   "input":{"item":"...","count":1}, "output":{"item":"...","count":6},
+ *   "coolant":{"amount":2,"max_count":8} }              // 四档纯净度冷却水（超纯必出且最多 / 去离子必出标准 / 蒸馏 50% / 水 10%）
+ * 或旧式指定单一流体（与 coolant 互斥）：
+ *   "fluid_per_tick":{"fluid":"minecraft:water","amount":5}
  *
  * 蚀刻仪：
  * { "type":"process", "machine":"etcher", "priority":1000, "ticks":300,
@@ -42,7 +46,10 @@ import org.jetbrains.annotations.Nullable;
  *   "fluid":{"fluid":"...","amount":500} }
  * </pre>
  *
- * <p>本轮只实现解析 / 往返 / 物化与服务器·客户端快照，不提供任何内置配方条目。
+ * <p>所有机种通用可选字段：{@code min_flow_rate}（最低网络热流率，缺省取机种默认值）、
+ * {@code base_flow_rate}（1× 速度所需热流率，缺省取机种默认值）。
+ *
+ * <p>本记录只实现解析 / 往返 / 物化与服务器·客户端快照；具体配方条目全部在数据包 JSON 中。
  */
 public record ProcessRecipeJson(
         Identifier id,
@@ -50,12 +57,15 @@ public record ProcessRecipeJson(
         int priority,
         boolean disabled,
         int ticks,
+        double minFlowRate,
+        double baseFlowRate,
         @Nullable InputSpec input,
         @Nullable OutputSpec output,
         double temperature,
         double temperatureDraw,
         @Nullable FluidSpec fluidOutput,
         @Nullable FluidSpec fluidPerTick,
+        @Nullable CoolantSpec coolant,
         @Nullable String mask,
         List<InputSpec> inputs,
         List<OutputSpec> outputs,
@@ -68,11 +78,19 @@ public record ProcessRecipeJson(
         outputs = List.copyOf(outputs);
     }
 
-    public record InputSpec(String item, int count) {}
+    /** 物品原料：{@code tag} 仅装配机输入可用（{@code item} 作 JEI 展示代表）。 */
+    public record InputSpec(String item, int count, @Nullable String tag) {
+        public InputSpec(String item, int count) {
+            this(item, count, null);
+        }
+    }
 
     public record OutputSpec(String item, int count) {}
 
     public record FluidSpec(String fluid, int amount) {}
+
+    /** 切割机纯净度冷却水：每刻消耗量 + 超纯水档最高产量。 */
+    public record CoolantSpec(int amount, int maxCount) {}
 
     public static ProcessRecipeJson parse(Identifier id, JsonObject json) {
         try {
@@ -91,12 +109,29 @@ public record ProcessRecipeJson(
                 throw new RecipeJsonException("ticks 必须为正数：" + ticks);
             }
             String neededMod = json.has("needed_mod") ? json.get("needed_mod").getAsString() : null;
+            if (kind != ChipMachineKind.CUTTER && json.has("coolant")) {
+                throw new RecipeJsonException("coolant 只对切割机有效，machine=" + kind.id());
+            }
+            double minFlowRate = json.has("min_flow_rate")
+                    ? json.get("min_flow_rate").getAsDouble() : kind.defaultMinFlowRate();
+            if (minFlowRate < 0.0D) {
+                throw new RecipeJsonException("min_flow_rate 不能为负：" + minFlowRate);
+            }
+            double baseFlowRate = json.has("base_flow_rate")
+                    ? json.get("base_flow_rate").getAsDouble() : kind.baseFlowRate();
+            if (baseFlowRate <= 0.0D) {
+                throw new RecipeJsonException("base_flow_rate 必须为正数：" + baseFlowRate);
+            }
 
             return switch (kind) {
-                case ARC_FURNACE -> parseArcFurnace(id, priority, disabled, ticks, neededMod, json);
-                case CUTTER -> parseCutter(id, priority, disabled, ticks, neededMod, json);
-                case ETCHER -> parseEtcher(id, priority, disabled, ticks, neededMod, json);
-                case ASSEMBLER -> parseAssembler(id, priority, disabled, ticks, neededMod, json);
+                case ARC_FURNACE -> parseArcFurnace(id, priority, disabled, ticks, minFlowRate, baseFlowRate,
+                        neededMod, json);
+                case CUTTER -> parseCutter(id, priority, disabled, ticks, minFlowRate, baseFlowRate,
+                        neededMod, json);
+                case ETCHER -> parseEtcher(id, priority, disabled, ticks, minFlowRate, baseFlowRate,
+                        neededMod, json);
+                case ASSEMBLER -> parseAssembler(id, priority, disabled, ticks, minFlowRate, baseFlowRate,
+                        neededMod, json);
             };
         } catch (RecipeJsonException e) {
             throw e;
@@ -106,8 +141,9 @@ public record ProcessRecipeJson(
     }
 
     private static ProcessRecipeJson parseArcFurnace(Identifier id, int priority, boolean disabled, int ticks,
+                                                      double minFlowRate, double baseFlowRate,
                                                       @Nullable String neededMod, JsonObject json) {
-        InputSpec input = parseInput(requireObject(json, "input"));
+        InputSpec input = parseInput(requireObject(json, "input"), false);
         JsonObject output = requireObject(json, "output");
         OutputSpec itemOutput = null;
         FluidSpec fluidOutput = null;
@@ -130,32 +166,42 @@ public record ProcessRecipeJson(
             throw new RecipeJsonException("temperature_draw 不能为负：" + draw);
         }
         return new ProcessRecipeJson(id, ChipMachineKind.ARC_FURNACE, priority, disabled, ticks,
-                input, itemOutput, temperature, draw, fluidOutput, null, null,
+                minFlowRate, baseFlowRate,
+                input, itemOutput, temperature, draw, fluidOutput, null, null, null,
                 List.of(), List.of(), 0, null, neededMod);
     }
 
     private static ProcessRecipeJson parseCutter(Identifier id, int priority, boolean disabled, int ticks,
+                                                  double minFlowRate, double baseFlowRate,
                                                   @Nullable String neededMod, JsonObject json) {
-        InputSpec input = parseInput(requireObject(json, "input"));
+        InputSpec input = parseInput(requireObject(json, "input"), false);
         OutputSpec output = parseItemOutput(requireObject(json, "output"));
+        CoolantSpec coolant = parseCoolant(json, output);
         FluidSpec fluidPerTick = parseOptionalFluid(json, "fluid_per_tick");
+        if (coolant != null && fluidPerTick != null) {
+            throw new RecipeJsonException("coolant 与 fluid_per_tick 不能同时存在");
+        }
         return new ProcessRecipeJson(id, ChipMachineKind.CUTTER, priority, disabled, ticks,
-                input, output, 0.0D, 0.0D, null, fluidPerTick, null,
+                minFlowRate, baseFlowRate,
+                input, output, 0.0D, 0.0D, null, fluidPerTick, coolant, null,
                 List.of(), List.of(), 0, null, neededMod);
     }
 
     private static ProcessRecipeJson parseEtcher(Identifier id, int priority, boolean disabled, int ticks,
+                                                  double minFlowRate, double baseFlowRate,
                                                   @Nullable String neededMod, JsonObject json) {
-        InputSpec input = parseInput(requireObject(json, "input"));
+        InputSpec input = parseInput(requireObject(json, "input"), false);
         OutputSpec output = parseItemOutput(requireObject(json, "output"));
         FluidSpec fluidPerTick = parseOptionalFluid(json, "fluid_per_tick");
         String mask = json.has("mask") ? requireIdLike(json, "mask") : null;
         return new ProcessRecipeJson(id, ChipMachineKind.ETCHER, priority, disabled, ticks,
-                input, output, 0.0D, 0.0D, null, fluidPerTick, mask,
+                minFlowRate, baseFlowRate,
+                input, output, 0.0D, 0.0D, null, fluidPerTick, null, mask,
                 List.of(), List.of(), 0, null, neededMod);
     }
 
     private static ProcessRecipeJson parseAssembler(Identifier id, int priority, boolean disabled, int ticks,
+                                                     double minFlowRate, double baseFlowRate,
                                                      @Nullable String neededMod, JsonObject json) {
         List<InputSpec> inputs = parseInputList(json, "inputs", true);
         List<OutputSpec> outputs = parseOutputList(json, "outputs");
@@ -165,7 +211,8 @@ public record ProcessRecipeJson(
         }
         FluidSpec fluid = parseOptionalFluid(json, "fluid");
         return new ProcessRecipeJson(id, ChipMachineKind.ASSEMBLER, priority, disabled, ticks,
-                null, null, 0.0D, 0.0D, null, null, null,
+                minFlowRate, baseFlowRate,
+                null, null, 0.0D, 0.0D, null, null, null, null,
                 inputs, outputs, pressure, fluid, neededMod);
     }
 
@@ -176,25 +223,32 @@ public record ProcessRecipeJson(
                     new ItemStack(requireItem(input.item()), input.count()),
                     output == null ? ItemStack.EMPTY : new ItemStack(requireItem(output.item()), output.count()),
                     fluidOutput == null ? FluidStack.EMPTY : new FluidStack(requireFluid(fluidOutput.fluid()), fluidOutput.amount()),
-                    ticks, temperature, temperatureDraw);
+                    ticks, temperature, temperatureDraw, minFlowRate, baseFlowRate);
             case CUTTER -> new ProcessRecipe.Cutter(id.getPath(),
                     new ItemStack(requireItem(input.item()), input.count()),
                     new ItemStack(requireItem(output.item()), output.count()),
                     ticks,
                     fluidPerTick == null ? FluidStack.EMPTY
-                            : new FluidStack(requireFluid(fluidPerTick.fluid()), fluidPerTick.amount()));
+                            : new FluidStack(requireFluid(fluidPerTick.fluid()), fluidPerTick.amount()),
+                    coolant == null ? null
+                            : new ProcessRecipe.Cutter.Coolant(coolant.amount(), coolant.maxCount()),
+                    minFlowRate, baseFlowRate);
             case ETCHER -> new ProcessRecipe.Etcher(id.getPath(),
                     new ItemStack(requireItem(input.item()), input.count()),
                     new ItemStack(requireItem(output.item()), output.count()),
                     ticks,
                     fluidPerTick == null ? FluidStack.EMPTY
                             : new FluidStack(requireFluid(fluidPerTick.fluid()), fluidPerTick.amount()),
-                    mask == null ? null : requireItem(mask));
+                    mask == null ? null : requireItem(mask),
+                    minFlowRate, baseFlowRate);
             case ASSEMBLER -> new ProcessRecipe.Assembler(id.getPath(),
-                    inputs.stream().map(spec -> new ItemStack(requireItem(spec.item()), spec.count())).toList(),
+                    inputs.stream().map(spec -> new ProcessRecipe.Assembler.Input(
+                            new ItemStack(requireItem(spec.item()), spec.count()),
+                            spec.tag() == null ? null : TagKey.create(Registries.ITEM, parseId(spec.tag())))).toList(),
                     outputs.stream().map(spec -> new ItemStack(requireItem(spec.item()), spec.count())).toList(),
                     ticks, pressure,
-                    fluid == null ? FluidStack.EMPTY : new FluidStack(requireFluid(fluid.fluid()), fluid.amount()));
+                    fluid == null ? FluidStack.EMPTY : new FluidStack(requireFluid(fluid.fluid()), fluid.amount()),
+                    minFlowRate, baseFlowRate);
         };
     }
 
@@ -207,6 +261,8 @@ public record ProcessRecipeJson(
             root.addProperty("disabled", true);
         }
         root.addProperty("ticks", ticks);
+        root.addProperty("min_flow_rate", minFlowRate);
+        root.addProperty("base_flow_rate", baseFlowRate);
         switch (kind) {
             case ARC_FURNACE -> {
                 root.addProperty("temperature", temperature);
@@ -230,6 +286,12 @@ public record ProcessRecipeJson(
                 root.add("output", out);
                 if (fluidPerTick != null) {
                     root.add("fluid_per_tick", writeFluid(fluidPerTick));
+                }
+                if (kind == ChipMachineKind.CUTTER && coolant != null) {
+                    JsonObject cool = new JsonObject();
+                    cool.addProperty("amount", coolant.amount());
+                    cool.addProperty("max_count", coolant.maxCount());
+                    root.add("coolant", cool);
                 }
                 if (kind == ChipMachineKind.ETCHER && mask != null) {
                     root.addProperty("mask", mask);
@@ -263,13 +325,25 @@ public record ProcessRecipeJson(
 
     // ------------------------------------------------------------------ 解析辅助
 
-    private static InputSpec parseInput(JsonObject object) {
-        return new InputSpec(requireIdLike(object, "item"), requireCount(object));
+    private static InputSpec parseInput(JsonObject object, boolean allowTag) {
+        String item = requireIdLike(object, "item");
+        int count = requireCount(object);
+        String tag = null;
+        if (object.has("tag")) {
+            if (!allowTag) {
+                throw new RecipeJsonException("tag 只对装配机多原料输入有意义");
+            }
+            tag = requireIdLike(object, "tag");
+        }
+        return new InputSpec(item, count, tag);
     }
 
     private static OutputSpec parseItemOutput(JsonObject object) {
         if (!object.has("item")) {
             throw new RecipeJsonException("output 必须包含 item");
+        }
+        if (object.has("tag")) {
+            throw new RecipeJsonException("tag 只对输入有意义");
         }
         return new OutputSpec(requireIdLike(object, "item"), requireCount(object));
     }
@@ -294,7 +368,7 @@ public record ProcessRecipeJson(
             if (!entry.isJsonObject()) {
                 throw new RecipeJsonException("字段 " + key + " 的元素必须是对象");
             }
-            out.add(parseInput(entry.getAsJsonObject()));
+            out.add(parseInput(entry.getAsJsonObject(), true));
         }
         return List.copyOf(out);
     }
@@ -330,6 +404,26 @@ public record ProcessRecipeJson(
         return parseFluidSpec(object, "amount");
     }
 
+    @Nullable
+    private static CoolantSpec parseCoolant(JsonObject json, OutputSpec output) {
+        if (!json.has("coolant")) {
+            return null;
+        }
+        JsonObject object = requireObject(json, "coolant");
+        if (!object.has("amount") || !object.has("max_count")) {
+            throw new RecipeJsonException("coolant 需要 amount 与 max_count");
+        }
+        int amount = object.get("amount").getAsInt();
+        int maxCount = object.get("max_count").getAsInt();
+        if (amount <= 0) {
+            throw new RecipeJsonException("coolant.amount 必须为正数：" + amount);
+        }
+        if (maxCount < output.count()) {
+            throw new RecipeJsonException("coolant.max_count 不能小于 output.count：" + maxCount + " < " + output.count());
+        }
+        return new CoolantSpec(amount, maxCount);
+    }
+
     private static FluidSpec parseFluidSpec(JsonObject object, String amountKey) {
         String fluid = requireIdLike(object, "fluid");
         if (!object.has(amountKey)) {
@@ -345,6 +439,9 @@ public record ProcessRecipeJson(
     private static JsonObject writeInput(InputSpec spec) {
         JsonObject object = new JsonObject();
         object.addProperty("item", spec.item());
+        if (spec.tag() != null) {
+            object.addProperty("tag", spec.tag());
+        }
         object.addProperty("count", spec.count());
         return object;
     }

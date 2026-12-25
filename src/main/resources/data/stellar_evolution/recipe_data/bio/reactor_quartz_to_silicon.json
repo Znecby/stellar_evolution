@@ -1,0 +1,31 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 1000,
+  "ticks": 160,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:quartz_dust",
+        "count": 3
+      },
+      {
+        "item": "stellar_evolution:coal_dust",
+        "tag": "stellar_evolution:carbon_dusts",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:silicon_dust",
+        "count": 2
+      }
+    ]
+  },
+  "conditions": {
+    "band": "thermophilic",
+    "min_flow_rate": 64.0
+  }
+}
