@@ -160,7 +160,6 @@ public final class StellarEvolutionClient {
         registerFissionRenderer(event, FissionMachines.COLLIDER_ENTITY.get());
         event.registerBlockEntityRenderer(FissionMachines.MUON_ENTITY.get(), context -> new MuonFusionRenderer());
         registerFissionRenderer(event, FissionReactors.REACTOR_ENTITY.get());
-        registerFissionRenderer(event, FissionReactors.LEGACY_REACTOR_ENTITY.get());
         registerFissionRenderer(event, FissionSteam.TURBINE_ENTITY.get());
         event.registerBlockEntityRenderer(TankBlocks.TANK_ENTITY.get(), context -> new TankRenderer());
         // 芯片线四台工艺机：工作动画（各自隐藏载体方块）

@@ -141,19 +141,10 @@ public final class BioMachineBlocks {
     public static final DeferredItem<BlockItem> CRYSTALLIZER_ITEM = item(CRYSTALLIZER_NAME, CRYSTALLIZER);
     public static final DeferredItem<BlockItem> REACTOR_ITEM = item(REACTOR_NAME, REACTOR);
 
-    // ---- 旧存档兼容：旧的 bioreactor / bioreactor_shell 仍注册，但无物品、按反应器处理（不覆盖新 SHELLS 映射）
-    public static final DeferredBlock<BioMachineBlock> LEGACY_BIOREACTOR =
-            machine("bioreactor", BioMachineKind.REACTOR);
-    public static final DeferredBlock<BioMachineShellBlock> LEGACY_BIOREACTOR_SHELL =
-            legacyShell("bioreactor_shell");
-    /** 旧物品 id 也保留（旧存档背包能解码；放出来仍是能用的反应器）。 */
-    public static final DeferredItem<BlockItem> LEGACY_BIOREACTOR_ITEM = item("bioreactor", LEGACY_BIOREACTOR);
-
     /** 六台机器共用一个方块实体类型（渲染器 / ticker 都按它注册）。 */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMachineBlockEntity>> BIO_MACHINE_ENTITY =
             BLOCK_ENTITIES.register("bio_machine", () -> new BlockEntityType<>(BioMachineBlockEntity::new,
-                    SLURRY_MIXER.get(), FERMENTER.get(), DECOMPOSER.get(), STERILIZER.get(), CRYSTALLIZER.get(), REACTOR.get(),
-                    LEGACY_BIOREACTOR.get()));
+                    SLURRY_MIXER.get(), FERMENTER.get(), DECOMPOSER.get(), STERILIZER.get(), CRYSTALLIZER.get(), REACTOR.get()));
 
     /**
      * 填充格的方块实体类型（与主方块分开）：只把机器本体的物品 / 流体能力转发出去，
@@ -162,7 +153,7 @@ public final class BioMachineBlocks {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BioMachineShellBlockEntity>> BIO_MACHINE_SHELL_ENTITY =
             BLOCK_ENTITIES.register("bio_machine_shell", () -> new BlockEntityType<>(BioMachineShellBlockEntity::new,
                     SLURRY_MIXER_SHELL.get(), FERMENTER_SHELL.get(), DECOMPOSER_SHELL.get(), STERILIZER_SHELL.get(),
-                    CRYSTALLIZER_SHELL.get(), REACTOR_SHELL.get(), LEGACY_BIOREACTOR_SHELL.get()));
+                    CRYSTALLIZER_SHELL.get(), REACTOR_SHELL.get()));
 
     // ---- 隐藏载体方块：按动画规格里声明的部件名逐个注册（12 个） ----
     static {
@@ -201,19 +192,6 @@ public final class BioMachineBlocks {
         return ITEMS.register(name, key -> new BlockItem(block.get(), new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, key))
                 .useBlockDescriptionPrefix()));
-    }
-
-    /** 旧存档兼容填充格：只注册方块，不写 SHELLS（否则会把新机器的填充格映射顶掉）。 */
-    private static DeferredBlock<BioMachineShellBlock> legacyShell(String shellName) {
-        return BLOCKS.register(shellName, () -> new BioMachineShellBlock(
-                BlockBehaviour.Properties.of()
-                        .mapColor(MapColor.METAL)
-                        .strength(3.5F, 6.0F)
-                        .noOcclusion()
-                    .forceSolidOn()
-                        .noLootTable()
-                        .randomTicks()
-                        .setId(ResourceKey.create(Registries.BLOCK, StellarEvolution.id(shellName)))));
     }
 
     /** 方块 → 动画规格。 */

@@ -121,12 +121,7 @@ public class WaterReactorBlock extends BaseEntityBlock implements LargeMachineBl
     @Nullable
     @Override
     public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type) {
-        BlockEntityTicker<T> ticker = createTickerHelper(type, FissionReactors.REACTOR_ENTITY.get(),
+        return createTickerHelper(type, FissionReactors.REACTOR_ENTITY.get(),
                 WaterReactorBlockEntity::tick);
-        if (ticker == null) {
-            ticker = createTickerHelper(type, FissionReactors.LEGACY_REACTOR_ENTITY.get(),
-                    WaterReactorBlockEntity::tick);
-        }
-        return ticker;
     }
 }

@@ -87,24 +87,12 @@ public final class FissionMachines {
                     .setId(ResourceKey.create(Registries.ITEM, key))
                     .useBlockDescriptionPrefix()));
 
-    // ---- 旧存档兼容：旧 id 仍注册，无物品，按新机种处理
-    public static final DeferredBlock<FissionMachineBlock> LEGACY_GAS_CENTRIFUGE =
-            legacyMachine("gas_centrifuge_bank", FissionMachineKind.CENTRIFUGE);
-    public static final DeferredBlock<FissionMachineBlock> LEGACY_FUEL_ASSEMBLER =
-            legacyMachine("fuel_assembler", FissionMachineKind.CANNING_MACHINE);
-    /** 旧物品 id 也保留（旧存档背包能解码）。 */
-    public static final DeferredItem<BlockItem> LEGACY_GAS_CENTRIFUGE_ITEM =
-            legacyItem("gas_centrifuge_bank", LEGACY_GAS_CENTRIFUGE);
-    public static final DeferredItem<BlockItem> LEGACY_FUEL_ASSEMBLER_ITEM =
-            legacyItem("fuel_assembler", LEGACY_FUEL_ASSEMBLER);
-
     /** 四台燃料循环机器共用一个方块实体类型（缪子聚变仪有独立实体，见 {@link #MUON_ENTITY}）。 */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FissionMachineBlockEntity>> MACHINE_ENTITY =
             BLOCK_ENTITIES.register("fission_machine", () -> new BlockEntityType<>(FissionMachineBlockEntity::new,
                     ORE_LEACHER_BLOCK.get(),
                     CENTRIFUGE_BLOCK.get(), CANNING_MACHINE_BLOCK.get(),
-                    REPROCESSOR_BLOCK.get(),
-                    LEGACY_GAS_CENTRIFUGE.get(), LEGACY_FUEL_ASSEMBLER.get()));
+                    REPROCESSOR_BLOCK.get()));
 
     /** 缪子聚变仪：独立方块实体（点火 / 温度 / 稳定值 / 粒子流 / 蒸汽）。 */
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<dev.znecby.stellar_evolution.muon.MuonFusionBlockEntity>> MUON_ENTITY =
@@ -172,22 +160,6 @@ public final class FissionMachines {
     private static DeferredItem<BlockItem> item(FissionMachineKind kind) {
         DeferredBlock<? extends FissionMachineBlock> block = BLOCKS_BY_KIND.get(kind);
         return ITEMS.register(kind.id(), key -> new BlockItem(block.get(), new Item.Properties()
-                .setId(ResourceKey.create(Registries.ITEM, key))
-                .useBlockDescriptionPrefix()));
-    }
-
-    /** 旧存档兼容方块：只注册方块并映射到新机种，不产出物品。 */
-    private static DeferredBlock<FissionMachineBlock> legacyMachine(String name, FissionMachineKind kind) {
-        return BLOCKS.register(name, () -> {
-            FissionMachineBlock block = new FissionMachineBlock(properties(name));
-            KINDS.put(block, kind);
-            return block;
-        });
-    }
-
-    /** 旧物品 id 的方块物品（不进创造页）。 */
-    private static DeferredItem<BlockItem> legacyItem(String name, DeferredBlock<FissionMachineBlock> block) {
-        return ITEMS.register(name, key -> new BlockItem(block.get(), new Item.Properties()
                 .setId(ResourceKey.create(Registries.ITEM, key))
                 .useBlockDescriptionPrefix()));
     }

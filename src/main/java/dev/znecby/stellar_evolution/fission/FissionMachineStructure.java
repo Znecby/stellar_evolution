@@ -98,10 +98,6 @@ public final class FissionMachineStructure {
                 new FissionMachinePart("fuel_assembler_dial", Direction.Axis.Z, 3.0F, true, 25.0F, 8F, 16F, 3.35F));
         // 缪子聚变仪：球体固定不动，18 颗插栓各自沿所在夹持板的法线反复"深入 / 抽出"
         parts("muon_fusion", muonBolts());
-        parts("water_reactor",
-                new FissionMachinePart("water_reactor_crd", Direction.Axis.Y, 0.8F, false, 0F, 16F, 16F, 16F),
-                new FissionMachinePart("water_reactor_pump", Direction.Axis.Y, 12.0F, false, 0F, 25.6F, 10F, 25.6F),
-                new FissionMachinePart("water_reactor_gauge", Direction.Axis.Z, 3.0F, true, 25.0F, 8F, 16F, 3.35F));
         // 裂变堆（原水冷反应堆）：沿用同一套可动部件
         parts("fission_reactor",
                 new FissionMachinePart("water_reactor_crd", Direction.Axis.Y, 0.8F, false, 0F, 16F, 16F, 16F),
