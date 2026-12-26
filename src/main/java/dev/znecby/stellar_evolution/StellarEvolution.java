@@ -68,6 +68,7 @@ import dev.znecby.stellar_evolution.ore.SaltMaterials;
 import dev.znecby.stellar_evolution.ore.SulfurBlocks;
 import dev.znecby.stellar_evolution.ore.TitaniumMaterials;
 import dev.znecby.stellar_evolution.ore.TraceElementDusts;
+import dev.znecby.stellar_evolution.hep.HepMaterials;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.particle.ParticleBlocks;
 import dev.znecby.stellar_evolution.particle.ParticleComponents;
@@ -166,6 +167,8 @@ public final class StellarEvolution {
         // B4：无下游元素只做粉
         TraceElementDusts.register(modEventBus);
         SpaceMaterials.register(modEventBus);
+        // 高能物理线专属材料（2026-12-26）：BSCCO 合金 / 陶瓷板
+        HepMaterials.register(modEventBus);
         // 新矿石线（B2 独居石 / B3 铝土矿）
         MonaziteMaterials.register(modEventBus);
         MonaziteBlocks.register(modEventBus);

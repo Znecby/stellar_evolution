@@ -1,0 +1,36 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 800,
+  "min_flow_rate": 2048.0,
+  "pressure": 30,
+  "inputs": [
+    {
+      "item": "stellar_evolution:bearing",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:superconducting_coil",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:rare_earth_magnet",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:sensor",
+      "count": 1
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:maglev_bearing",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:nitrogen",
+    "amount": 1000
+  }
+}

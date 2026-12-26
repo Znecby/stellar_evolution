@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "W": "stellar_evolution:nb_ti_wire",
+        "S": "stellar_evolution:steel_ingot"
+    },
+    "pattern": [
+        "WWW",
+        "WSW",
+        "WWW"
+    ],
+    "result": {
+        "id": "stellar_evolution:superconducting_coil"
+    }
+}

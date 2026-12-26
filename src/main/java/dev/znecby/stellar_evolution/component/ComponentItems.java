@@ -12,12 +12,13 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * 重工业组件物品：电动马达 / 磁通线圈 / 加热线圈 / 高频线圈 / 活塞组件 / 电路板 / 芯片 /
- * 基础流体单元 / 流体单元。
+ * 基础流体单元 / 流体单元 / 铂催化剂 / 稀土磁体，以及高能物理线进阶组件 9 件
+ * （永磁同步马达 / 磁悬浮轴承 / 伺服电动缸 / 贴片电容 / 贴片电阻 / 超导线圈 / 真空腔 / 射频腔 / 恒温器）。
  * <p>
  * 加热线圈与高频线圈（2026-11-08）照磁通线圈的造型做，只换绕组材质：
  * 钨线（耐高温）与金线（高频低阻），铁芯换成钢锭。
  * <p>
- * 与铜材质那类「平面贴图物品」不同，这 9 件是 <strong>3D 物品模型</strong>——
+ * 与铜材质那类「平面贴图物品」不同，这些重工业组件是 <strong>3D 物品模型</strong>——
  * 模型由若干立方体（{@code elements}）拼出几何形体，物品栏里能看到多个面，
  * 各面直接复用原版方块贴图（铁块 / 铜块 / 金块 / 彩色混凝土…）。
  * 模型与物品定义由 {@code tools/gen_component_models.ps1} 生成到
@@ -43,6 +44,28 @@ public final class ComponentItems {
     public static final DeferredItem<Item> BASIC_FLUID_CELL = register("basic_fluid_cell");
     /** 强化流体单元：耐压 / 耐蚀，T3/T4 机器用，需要丁腈橡胶（NBR）。 */
     public static final DeferredItem<Item> FLUID_CELL = register("fluid_cell");
+
+    // ---- 高能物理线进阶组件（2026-12-26 物品先行，3D 模型由 gen_component_models.ps1 生成；暂未接配方） ----
+    /** 永磁同步马达：稀土永磁转子 + 定子冷却翅片 + 尾部编码器。 */
+    public static final DeferredItem<Item> PMSM_MOTOR = register("pmsm_motor");
+    /** 磁悬浮轴承：开放式定子线圈 + 悬浮转子环 + 中心轴。 */
+    public static final DeferredItem<Item> MAGLEV_BEARING = register("maglev_bearing");
+    /** 伺服电动缸：伺服电机 + 减速箱 + 长缸筒 + 伸出活塞杆与耳环。 */
+    public static final DeferredItem<Item> SERVO_ELECTRIC_CYLINDER = register("servo_electric_cylinder");
+    /** 贴片电容：陶瓷基体 + 两端金属端子 + 顶面丝印。 */
+    public static final DeferredItem<Item> SMD_CAPACITOR = register("smd_capacitor");
+    /** 贴片电阻：黑色基体 + 两端金属端子 + 三道白色阻值码。 */
+    public static final DeferredItem<Item> SMD_RESISTOR = register("smd_resistor");
+    /** 超导线圈：照磁通 / 加热 / 高频线圈造型——不锈钢芯 + 四段浅蓝超导绕组。 */
+    public static final DeferredItem<Item> SUPERCONDUCTING_COIL = register("superconducting_coil");
+    /** 强磁腔（原超导线圈改名）：三层浅蓝中空绕组饼 + 上下不锈钢法兰 + 铜冷却口 + 金接线柱（§133 原模型）。 */
+    public static final DeferredItem<Item> STRONG_MAGNETIC_CAVITY = register("strong_magnetic_cavity");
+    /** 真空腔：不锈钢腔体 + 观察窗 + 三向法兰接口。 */
+    public static final DeferredItem<Item> VACUUM_CHAMBER = register("vacuum_chamber");
+    /** 射频腔：三胞超导腔 + 铜虹膜/束流管 + 顶部功率耦合器。 */
+    public static final DeferredItem<Item> RF_CAVITY = register("rf_cavity");
+    /** 恒温器：双层真空绝热罐 + 低温液位视窗 + 顶部冷头与氦接口。 */
+    public static final DeferredItem<Item> CRYOSTAT = register("cryostat");
 
     /** 坍缩末影之眼：下界之星形状 + 末影之眼配色，带原版附魔光效，不可堆叠；由质量炮维度选择生成。 */
     public static final DeferredItem<Item> COLLAPSED_ENDER_EYE = ITEMS.register("collapsed_ender_eye",

@@ -188,6 +188,7 @@ public final class StellarEvolutionTabs {
                         output.accept(MaterialItems.GOLD_WIRE.get());
                         output.accept(MaterialItems.NETHERITE_PLATE.get());
                         output.accept(MaterialItems.NETHERITE_ROD.get());
+                        output.accept(dev.znecby.stellar_evolution.hep.HepMaterials.CERAMIC_PLATE.get());
                         for (var material : TungstenMaterials.ALL) {
                             output.accept(material.get());
                         }
@@ -252,7 +253,7 @@ public final class StellarEvolutionTabs {
                         }
                     });
 
-    /** 3.2 合金材料：6 种合金的全部 7 种形态（锭 / 粒 / 板 / 杆 / 线 / 齿轮 / 块）+ 稀土合金 / NbTi。 */
+    /** 3.2 合金材料：6 种合金的各形态（线材仅镍基高温合金）+ 稀土合金 / 铌钛合金 / BSCCO 合金。 */
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> ALLOY_MATERIALS =
             tab("alloy_materials", "itemGroup.stellar_evolution.alloy_materials",
                     () -> new ItemStack(AlloyMaterials.STAINLESS_STEEL.ingot.get()), output -> {
@@ -261,11 +262,14 @@ public final class StellarEvolutionTabs {
                                 output.accept(item.get());
                             }
                         }
-                        // 航天线专用合金：稀土合金 3 形态 + NbTi 超导线
-                        output.accept(dev.znecby.stellar_evolution.space.SpaceMaterials.RARE_EARTH_ALLOY_INGOT.get());
-                        output.accept(dev.znecby.stellar_evolution.space.SpaceMaterials.RARE_EARTH_ALLOY_PLATE.get());
-                        output.accept(dev.znecby.stellar_evolution.space.SpaceMaterials.RARE_EARTH_ALLOY_ROD.get());
-                        output.accept(dev.znecby.stellar_evolution.space.SpaceMaterials.NB_TI_WIRE.get());
+                        // 航天线专用合金：稀土合金 3 形态 + 铌钛合金 5 形态（粉 / 锭 / 板 / 杆 / 线）
+                        for (var item : dev.znecby.stellar_evolution.space.SpaceMaterials.ALL) {
+                            output.accept(item.get());
+                        }
+                        // 高能物理线专属材料：BSCCO 合金 6 形态（粉 / 锭 / 板 / 杆 / 线 / 齿轮）
+                        for (var item : dev.znecby.stellar_evolution.hep.HepMaterials.BSCCO) {
+                            output.accept(item.get());
+                        }
                     });
 
     /** 3.3 进阶组件：<strong>有 3D 模型</strong>，且配方里<strong>没有</strong>其他 3D 模型物品。 */
@@ -312,6 +316,17 @@ public final class StellarEvolutionTabs {
                         for (var chipItem : ChipItems.ADVANCED) {
                             output.accept(chipItem.get());
                         }
+                        // 高能物理线进阶组件（2026-12-26，物品先行）
+                        output.accept(ComponentItems.PMSM_MOTOR.get());
+                        output.accept(ComponentItems.MAGLEV_BEARING.get());
+                        output.accept(ComponentItems.SERVO_ELECTRIC_CYLINDER.get());
+                        output.accept(ComponentItems.SMD_CAPACITOR.get());
+                        output.accept(ComponentItems.SMD_RESISTOR.get());
+                        output.accept(ComponentItems.SUPERCONDUCTING_COIL.get());
+                        output.accept(ComponentItems.STRONG_MAGNETIC_CAVITY.get());
+                        output.accept(ComponentItems.VACUUM_CHAMBER.get());
+                        output.accept(ComponentItems.RF_CAVITY.get());
+                        output.accept(ComponentItems.CRYOSTAT.get());
                         output.accept(FissionParts.TEMPERED_GLASS.get());
                         output.accept(FissionParts.CORROSION_LINER.get());
                         output.accept(FissionParts.RADIATION_SHIELDING.get());

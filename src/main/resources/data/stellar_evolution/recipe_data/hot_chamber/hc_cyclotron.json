@@ -1,45 +1,29 @@
 {
   "type": "hot_chamber",
-  "priority": 56,
-  "duration": 1100,
-  "pressure": 0,
+  "priority": 55,
+  "duration": 1800,
+  "pressure": 4,
   "inputs": {
     "items": [
       {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
         "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:pmsm_motor",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:vacuum_chamber",
         "count": 2
       },
       {
-        "item": "stellar_evolution:rare_earth_magnet",
+        "item": "stellar_evolution:superconducting_coil",
         "count": 6
-      },
-      {
-        "item": "stellar_evolution:radiation_shielding",
-        "count": 2
-      },
-      {
-        "item": "stellar_evolution:chip",
-        "count": 2
-      },
-      {
-        "item": "stellar_evolution:tungsten_plate",
-        "count": 4
-      },
-      {
-        "item": "stellar_evolution:copper_wire",
-        "count": 8
-      },
-      {
-        "item": "stellar_evolution:stainless_steel_plate",
-        "count": 4
-      },
-      {
-        "item": "stellar_evolution:nickel_superalloy_rod",
-        "count": 4
-      },
-      {
-        "item": "stellar_evolution:titanium_alloy_wire",
-        "count": 4
       }
     ]
   },

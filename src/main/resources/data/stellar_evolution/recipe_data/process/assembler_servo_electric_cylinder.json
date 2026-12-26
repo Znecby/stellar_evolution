@@ -1,0 +1,32 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 600,
+  "min_flow_rate": 2048.0,
+  "pressure": 20,
+  "inputs": [
+    {
+      "item": "stellar_evolution:piston_assembly",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:electric_motor",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:rare_earth_alloy_plate",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:servo_electric_cylinder",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:argon",
+    "amount": 250
+  }
+}

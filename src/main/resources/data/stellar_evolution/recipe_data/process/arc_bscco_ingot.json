@@ -1,0 +1,17 @@
+{
+  "type": "process",
+  "machine": "arc_furnace",
+  "priority": 1000,
+  "ticks": 1600,
+  "min_flow_rate": 2048.0,
+  "temperature": 1200.0,
+  "temperature_draw": 4.0,
+  "input": {
+    "item": "stellar_evolution:bscco_dust",
+    "count": 4
+  },
+  "output": {
+    "item": "stellar_evolution:bscco_ingot",
+    "count": 1
+  }
+}

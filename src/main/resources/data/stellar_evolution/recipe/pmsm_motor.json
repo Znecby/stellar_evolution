@@ -1,0 +1,19 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "C": "stellar_evolution:chip",
+        "P": "stellar_evolution:rare_earth_alloy_plate",
+        "M": "stellar_evolution:rare_earth_magnet",
+        "I": "stellar_evolution:rare_earth_alloy_ingot",
+        "E": "stellar_evolution:electric_motor"
+    },
+    "pattern": [
+        "CPM",
+        "IEI",
+        "MPC"
+    ],
+    "result": {
+        "id": "stellar_evolution:pmsm_motor"
+    }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 11,
+  "input": {
+    "item": "stellar_evolution:bscco_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:bscco_wire",
+    "count": 8
+  }
+}

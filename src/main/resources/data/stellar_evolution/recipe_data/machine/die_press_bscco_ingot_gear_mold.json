@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 36,
+  "input": {
+    "item": "stellar_evolution:bscco_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:gear_mold",
+  "output": {
+    "item": "stellar_evolution:bscco_gear",
+    "count": 1
+  }
+}

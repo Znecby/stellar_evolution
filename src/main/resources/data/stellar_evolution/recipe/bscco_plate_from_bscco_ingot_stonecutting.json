@@ -1,0 +1,7 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": "stellar_evolution:bscco_ingot",
+    "result": {
+        "id": "stellar_evolution:bscco_plate"
+    }
+}

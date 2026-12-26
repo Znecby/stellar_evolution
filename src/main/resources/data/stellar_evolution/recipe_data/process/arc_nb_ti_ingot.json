@@ -1,0 +1,17 @@
+{
+  "type": "process",
+  "machine": "arc_furnace",
+  "priority": 1000,
+  "ticks": 1200,
+  "min_flow_rate": 2048.0,
+  "temperature": 1900.0,
+  "temperature_draw": 6.0,
+  "input": {
+    "item": "stellar_evolution:nb_ti_dust",
+    "count": 4
+  },
+  "output": {
+    "item": "stellar_evolution:nb_ti_ingot",
+    "count": 1
+  }
+}

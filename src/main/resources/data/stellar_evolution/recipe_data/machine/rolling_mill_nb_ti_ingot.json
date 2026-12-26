@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 10,
+  "input": {
+    "item": "stellar_evolution:nb_ti_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:nb_ti_wire",
+    "count": 8
+  }
+}

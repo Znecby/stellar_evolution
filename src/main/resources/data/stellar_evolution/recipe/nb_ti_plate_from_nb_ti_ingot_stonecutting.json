@@ -1,0 +1,7 @@
+{
+    "type": "minecraft:stonecutting",
+    "ingredient": "stellar_evolution:nb_ti_ingot",
+    "result": {
+        "id": "stellar_evolution:nb_ti_plate"
+    }
+}

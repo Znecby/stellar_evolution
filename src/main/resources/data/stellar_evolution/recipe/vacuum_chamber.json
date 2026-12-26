@@ -1,0 +1,16 @@
+{
+    "type": "minecraft:crafting_shaped",
+    "category": "misc",
+    "key": {
+        "P": "stellar_evolution:rugged_stainless_steel_welding_plate",
+        "C": "stellar_evolution:copper_frame"
+    },
+    "pattern": [
+        " P ",
+        "PCP",
+        " P "
+    ],
+    "result": {
+        "id": "stellar_evolution:vacuum_chamber"
+    }
+}

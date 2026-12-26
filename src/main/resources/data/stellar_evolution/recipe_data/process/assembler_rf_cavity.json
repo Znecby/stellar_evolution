@@ -1,0 +1,36 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 700,
+  "min_flow_rate": 2048.0,
+  "pressure": 25,
+  "inputs": [
+    {
+      "item": "stellar_evolution:vacuum_chamber",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:superconducting_coil",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:high_frequency_coil",
+      "count": 4
+    },
+    {
+      "item": "minecraft:amethyst_shard",
+      "count": 8
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:rf_cavity",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:oxygen",
+    "amount": 500
+  }
+}
