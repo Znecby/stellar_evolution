@@ -1175,6 +1175,8 @@
   "item.stellar_evolution.bscco_rod": "BSCCO Alloy Rod",
   "item.stellar_evolution.bscco_wire": "BSCCO Alloy Wire",
   "item.stellar_evolution.bscco_gear": "BSCCO Alloy Gear",
+  "item.stellar_evolution.ceramic_powder": "Ceramic Powder",
+  "item.stellar_evolution.ceramic_green_plate": "Ceramic Green Plate",
   "item.stellar_evolution.ceramic_plate": "Ceramic Plate",
   "jei.stellar_evolution.fission_machine": "Fission Machine Recipes",
   "stellar_evolution.fission.reactor.status": "Temp %s K · Damage %s‰ · Fuel %s s",

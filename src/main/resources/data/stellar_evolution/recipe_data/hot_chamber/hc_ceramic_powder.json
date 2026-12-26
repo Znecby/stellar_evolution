@@ -1,0 +1,30 @@
+{
+  "type": "hot_chamber",
+  "priority": 30,
+  "duration": 600,
+  "pressure": 1,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:alumina",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:quartz_dust",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:magnesium_dust",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ceramic_powder",
+        "count": 8
+      }
+    ]
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "type": "welding",
+  "priority": 6,
+  "items": [
+    {
+      "item": "stellar_evolution:smd_capacitor",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:smd_resistor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:circuit_substrate",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:argon",
+    "amount": 50
+  },
+  "output": {
+    "item": "stellar_evolution:pcb",
+    "count": 4
+  },
+  "duration": 200,
+  "min_flow_rate": 512.0,
+  "base_flow_rate": 512.0
+}

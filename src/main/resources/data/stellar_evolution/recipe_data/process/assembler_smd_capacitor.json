@@ -1,0 +1,36 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 160,
+  "min_flow_rate": 2048.0,
+  "pressure": 20,
+  "inputs": [
+    {
+      "item": "stellar_evolution:ceramic_plate",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:copper_plate",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:nickel_dust",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:tin_dust",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:smd_capacitor",
+      "count": 8
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:phenol_resin",
+    "amount": 500
+  }
+}

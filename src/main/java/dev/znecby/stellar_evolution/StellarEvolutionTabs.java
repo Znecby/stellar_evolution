@@ -188,7 +188,10 @@ public final class StellarEvolutionTabs {
                         output.accept(MaterialItems.GOLD_WIRE.get());
                         output.accept(MaterialItems.NETHERITE_PLATE.get());
                         output.accept(MaterialItems.NETHERITE_ROD.get());
-                        output.accept(dev.znecby.stellar_evolution.hep.HepMaterials.CERAMIC_PLATE.get());
+                        // 陶瓷链：陶瓷粉 → 陶瓷生坯板 → 陶瓷板（§137）
+                        for (var item : dev.znecby.stellar_evolution.hep.HepMaterials.CERAMICS) {
+                            output.accept(item.get());
+                        }
                         for (var material : TungstenMaterials.ALL) {
                             output.accept(material.get());
                         }

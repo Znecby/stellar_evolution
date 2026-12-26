@@ -1175,6 +1175,8 @@
   "item.stellar_evolution.bscco_rod": "BSCCO合金杆",
   "item.stellar_evolution.bscco_wire": "BSCCO合金线",
   "item.stellar_evolution.bscco_gear": "BSCCO合金齿轮",
+  "item.stellar_evolution.ceramic_powder": "陶瓷粉",
+  "item.stellar_evolution.ceramic_green_plate": "陶瓷生坯板",
   "item.stellar_evolution.ceramic_plate": "陶瓷板",
   "jei.stellar_evolution.fission_machine": "裂变机器配方",
   "stellar_evolution.fission.reactor.status": "堆温 %s K · 损伤 %s‰ · 燃料 %s s",

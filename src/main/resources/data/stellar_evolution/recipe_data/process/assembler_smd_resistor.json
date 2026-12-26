@@ -1,0 +1,37 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 200,
+  "min_flow_rate": 2048.0,
+  "pressure": 20,
+  "inputs": [
+    {
+      "item": "stellar_evolution:ceramic_plate",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:coal_dust",
+      "tag": "stellar_evolution:carbon_dusts",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:copper_wire",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:tin_dust",
+      "count": 2
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:smd_resistor",
+      "count": 16
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:phenol_resin",
+    "amount": 1000
+  }
+}
