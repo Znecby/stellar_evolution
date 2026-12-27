@@ -1,0 +1,14 @@
+{
+  "type": "machine",
+  "machine": "die_press",
+  "priority": 14,
+  "input": {
+    "item": "minecraft:gold_ingot",
+    "count": 2
+  },
+  "mold": "stellar_evolution:rod_mold",
+  "output": {
+    "item": "stellar_evolution:gold_rod",
+    "count": 2
+  }
+}

@@ -61,6 +61,7 @@ import dev.znecby.stellar_evolution.network.StellarEvolutionNetwork;
 import dev.znecby.stellar_evolution.ore.BauxiteBlocks;
 import dev.znecby.stellar_evolution.ore.BauxiteMaterials;
 import dev.znecby.stellar_evolution.ore.MonaziteBlocks;
+import dev.znecby.stellar_evolution.ore.ColtanBlocks;
 import dev.znecby.stellar_evolution.ore.MonaziteMaterials;
 import dev.znecby.stellar_evolution.ore.OreFluids;
 import dev.znecby.stellar_evolution.ore.OreMaterials;
@@ -69,6 +70,8 @@ import dev.znecby.stellar_evolution.ore.SulfurBlocks;
 import dev.znecby.stellar_evolution.ore.TitaniumMaterials;
 import dev.znecby.stellar_evolution.ore.TraceElementDusts;
 import dev.znecby.stellar_evolution.hep.HepMaterials;
+import dev.znecby.stellar_evolution.material.StrategicFluids;
+import dev.znecby.stellar_evolution.material.StrategicMaterials;
 import dev.znecby.stellar_evolution.space.SpaceMaterials;
 import dev.znecby.stellar_evolution.particle.ParticleBlocks;
 import dev.znecby.stellar_evolution.particle.ParticleComponents;
@@ -169,6 +172,10 @@ public final class StellarEvolution {
         SpaceMaterials.register(modEventBus);
         // 高能物理线专属材料（2026-12-26）：BSCCO 合金 / 陶瓷板
         HepMaterials.register(modEventBus);
+        // 战略元素线（2026-12-27）：铂系 / 铋锶镧 / 钽 / 钶钽铁矿 / PBI
+        StrategicMaterials.register(modEventBus);
+        ColtanBlocks.register(modEventBus);
+        StrategicFluids.register(modEventBus);
         // 新矿石线（B2 独居石 / B3 铝土矿）
         MonaziteMaterials.register(modEventBus);
         MonaziteBlocks.register(modEventBus);

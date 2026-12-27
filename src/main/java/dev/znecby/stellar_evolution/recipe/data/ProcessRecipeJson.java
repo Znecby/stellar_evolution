@@ -37,7 +37,7 @@ import org.jetbrains.annotations.Nullable;
  * 蚀刻仪：
  * { "type":"process", "machine":"etcher", "priority":1000, "ticks":300,
  *   "mask":"stellar_evolution:...", "input":{"item":"...","count":1},
- *   "output":{"item":"...","count":1},
+ *   "output":{"item":"...","count":1,"chance":0.75},      // chance 可选 (0,1]，缺省 1
  *   "fluid_per_tick":{"fluid":"...","amount":2} }
  *
  * 装配机：
@@ -85,7 +85,12 @@ public record ProcessRecipeJson(
         }
     }
 
-    public record OutputSpec(String item, int count) {}
+    /** 物品产物：{@code chance} 目前仅蚀刻仪支持（缺省 1，表示必出）。 */
+    public record OutputSpec(String item, int count, double chance) {
+        public OutputSpec(String item, int count) {
+            this(item, count, 1.0D);
+        }
+    }
 
     public record FluidSpec(String fluid, int amount) {}
 
@@ -148,6 +153,9 @@ public record ProcessRecipeJson(
         OutputSpec itemOutput = null;
         FluidSpec fluidOutput = null;
         if (output.has("item")) {
+            if (output.has("chance")) {
+                throw new RecipeJsonException("chance 只对蚀刻仪产物有效");
+            }
             itemOutput = new OutputSpec(requireIdLike(output, "item"), requireCount(output));
         } else if (output.has("fluid")) {
             fluidOutput = parseFluidSpec(output, "amount");
@@ -175,7 +183,7 @@ public record ProcessRecipeJson(
                                                   double minFlowRate, double baseFlowRate,
                                                   @Nullable String neededMod, JsonObject json) {
         InputSpec input = parseInput(requireObject(json, "input"), false);
-        OutputSpec output = parseItemOutput(requireObject(json, "output"));
+        OutputSpec output = parseItemOutput(requireObject(json, "output"), false);
         CoolantSpec coolant = parseCoolant(json, output);
         FluidSpec fluidPerTick = parseOptionalFluid(json, "fluid_per_tick");
         if (coolant != null && fluidPerTick != null) {
@@ -191,7 +199,7 @@ public record ProcessRecipeJson(
                                                   double minFlowRate, double baseFlowRate,
                                                   @Nullable String neededMod, JsonObject json) {
         InputSpec input = parseInput(requireObject(json, "input"), false);
-        OutputSpec output = parseItemOutput(requireObject(json, "output"));
+        OutputSpec output = parseItemOutput(requireObject(json, "output"), true);
         FluidSpec fluidPerTick = parseOptionalFluid(json, "fluid_per_tick");
         String mask = json.has("mask") ? requireIdLike(json, "mask") : null;
         return new ProcessRecipeJson(id, ChipMachineKind.ETCHER, priority, disabled, ticks,
@@ -239,7 +247,7 @@ public record ProcessRecipeJson(
                     ticks,
                     fluidPerTick == null ? FluidStack.EMPTY
                             : new FluidStack(requireFluid(fluidPerTick.fluid()), fluidPerTick.amount()),
-                    mask == null ? null : requireItem(mask),
+                    mask == null ? null : requireItem(mask), output.chance(),
                     minFlowRate, baseFlowRate);
             case ASSEMBLER -> new ProcessRecipe.Assembler(id.getPath(),
                     inputs.stream().map(spec -> new ProcessRecipe.Assembler.Input(
@@ -283,6 +291,9 @@ public record ProcessRecipeJson(
                 JsonObject out = new JsonObject();
                 out.addProperty("item", output.item());
                 out.addProperty("count", output.count());
+                if (kind == ChipMachineKind.ETCHER && output.chance() < 1.0D) {
+                    out.addProperty("chance", output.chance());
+                }
                 root.add("output", out);
                 if (fluidPerTick != null) {
                     root.add("fluid_per_tick", writeFluid(fluidPerTick));
@@ -338,14 +349,24 @@ public record ProcessRecipeJson(
         return new InputSpec(item, count, tag);
     }
 
-    private static OutputSpec parseItemOutput(JsonObject object) {
+    private static OutputSpec parseItemOutput(JsonObject object, boolean allowChance) {
         if (!object.has("item")) {
             throw new RecipeJsonException("output 必须包含 item");
         }
         if (object.has("tag")) {
             throw new RecipeJsonException("tag 只对输入有意义");
         }
-        return new OutputSpec(requireIdLike(object, "item"), requireCount(object));
+        double chance = 1.0D;
+        if (object.has("chance")) {
+            if (!allowChance) {
+                throw new RecipeJsonException("chance 只对蚀刻仪产物有效");
+            }
+            chance = object.get("chance").getAsDouble();
+            if (chance <= 0.0D || chance > 1.0D) {
+                throw new RecipeJsonException("chance 必须在 (0, 1] 内：" + chance);
+            }
+        }
+        return new OutputSpec(requireIdLike(object, "item"), requireCount(object), chance);
     }
 
     private static List<InputSpec> parseInputList(JsonObject json, String key, boolean required) {
@@ -390,7 +411,7 @@ public record ProcessRecipeJson(
             if (!entry.isJsonObject()) {
                 throw new RecipeJsonException("字段 " + key + " 的元素必须是对象");
             }
-            out.add(parseItemOutput(entry.getAsJsonObject()));
+            out.add(parseItemOutput(entry.getAsJsonObject(), false));
         }
         return List.copyOf(out);
     }

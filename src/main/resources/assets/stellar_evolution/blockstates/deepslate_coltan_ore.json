@@ -1,0 +1,5 @@
+{
+    "variants": {
+        "": { "model": "stellar_evolution:block/deepslate_coltan_ore" }
+    }
+}

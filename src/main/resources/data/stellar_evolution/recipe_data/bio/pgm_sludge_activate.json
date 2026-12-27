@@ -1,0 +1,31 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 75,
+  "ticks": 400,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:phosphoric_acid",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:pgm_sludge",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:activated_pgm_sludge",
+        "count": 1
+      }
+    ]
+  },
+  "conditions": {
+    "min_flow_rate": 512.0
+  }
+}

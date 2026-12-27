@@ -71,6 +71,7 @@ Coal chemistry and wood chemistry share the existing Coke Oven, Gasifier, Distil
 | PVC | Acetylene + hydrochloric acid → vinyl chloride → <ItemLink id="pvc" /> | Synthesis Tower → Polymerizer |
 | Syngas derivatives | Syngas → Clean Syngas / methanol / SNG / synthetic jet fuel / urea | Reformer / Synthesis Tower |
 
+- All 9 Polymerizer plastic / rubber recipes (PVC, bakelite, nylon, PMMA, PTFE, silicone rubber, CR / NBR / SBR) consume **oxygen** (about 250 mB per output item).
 - Activated carbon is made by activating coke / coal dust / charcoal dust, and is used to purify syngas and for Fischer-Tropsch catalysis.
 - Grind coal / charcoal in the Crusher first (1 in, 1 out); gasification, slurry and activated carbon all take dust, not whole blocks.
 - Urea is synthesized from ammonia solution + carbon dioxide and can be returned to farmland as fertilizer.
@@ -91,6 +92,14 @@ Coal chemistry and wood chemistry share the existing Coke Oven, Gasifier, Distil
 - Wood gas is merged into producer gas and is not registered separately.
 - Besides wood dry distillation, turpentine can also be made from "naphtha + logs" in the Synthesis Tower (likewise without fungus stems).
 - Carbon fiber is reserved for an equipment upgrade line and is not covered yet.
+
+## Strategic elements (§142)
+
+- **PGM sludge**: leaching Monazite Concentrate (hydrochloric acid) always yields 1 sludge plus a 50% extra, with a 35% Strontium Dust byproduct; rare-earth separation (centrifuge) now also yields Lanthanum Dust.
+- **PGM processing**: sludge + phosphoric acid 500 → activated sludge; activated sludge ×2 + aqua regia 1000 → Pt-Pd / Ru-Rh / Ir-Os rich concentrates; then **centrifuge** pair splits: Pt-Pd + hydrochloric acid + ammonia + hydrogen → Platinum + Palladium dust; Ru-Rh / Ir-Os + hydrochloric acid + chlorine → the two metal dusts; each split recovers 250 mB hydrochloric acid. Phosphoric acid = phosphate + sulfuric acid + water; aqua regia = nitric acid 250 + hydrochloric acid 750.
+- **Bismuth**: 35% byproduct of Lead Concentrate Sand leaching. **Coltan** (deep overworld / Moon): ore → raw → sand → concentrate (HCl leach) → hydrofluoric + sulfuric acid leach → Niobium + Tantalum dust.
+- **Polybenzimidazole (PBI)**: nitrobenzene + hydrogen → aromatic diamine monomer; benzene + methanol + oxygen + sulfuric acid → aromatic diester monomer; both monomers polymerize in the Polymerizer → PBI + phenol.
+- **Bedrock fallback (chance byproducts)**: s1 heavy 20% Tantalum Dust; s2 heavy 5% each of the six PGM dusts; s3 rare-earth 25% Lanthanum Dust / 15% Strontium Dust; s4 sulfide 20% Bismuth Dust. Low-yield fallback, not a replacement for the Monazite / Lead / Coltan main lines.
 
 ## Fuels
 

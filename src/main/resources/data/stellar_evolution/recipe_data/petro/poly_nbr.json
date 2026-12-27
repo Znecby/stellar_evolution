@@ -2,7 +2,7 @@
   "type": "petro",
   "machine": "polymerizer",
   "priority": 5,
-  "note": "丁二烯 700 + 丙烯腈 300 → 丁腈橡胶 ×3（难获取 / 易量产）",
+  "note": "丁二烯 700 + 丙烯腈 300 + 氧气 750 → 丁腈橡胶 ×3（难获取 / 易量产）",
   "inputs": {
     "fluids": [
       {
@@ -12,6 +12,10 @@
       {
         "fluid": "stellar_evolution:acrylonitrile",
         "amount": 300
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
+        "amount": 750
       }
     ]
   },

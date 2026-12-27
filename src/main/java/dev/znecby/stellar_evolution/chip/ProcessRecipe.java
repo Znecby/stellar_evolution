@@ -77,9 +77,14 @@ public sealed interface ProcessRecipe
         public record Coolant(int amountPerTick, int maxCount) {}
     }
 
-    /** 蚀刻仪配方：每格单物品输入 → 物品，可选按刻消耗流体；mask 非空时要求中心掩膜槽物品匹配。 */
+    /**
+     * 蚀刻仪配方：每格单物品输入 → 物品，可选按刻消耗流体；mask 非空时要求中心掩膜槽物品匹配。
+     *
+     * <p>{@code chance} 为完成一次时的产出概率（(0, 1]，缺省 1）：未命中时仍消耗输入与已耗流体，
+     * 仅不产出物品（用于「硅板直接蚀刻」类 75% 概率配方）。
+     */
     record Etcher(String id, ItemStack input, ItemStack output, int ticks, FluidStack fluidPerTick,
-                  @Nullable Item mask, double minFlowRate, double baseFlowRate) implements ProcessRecipe {
+                  @Nullable Item mask, double chance, double minFlowRate, double baseFlowRate) implements ProcessRecipe {
         public Etcher {
             input = input.copy();
             output = output.copy();

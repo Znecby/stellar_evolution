@@ -126,6 +126,11 @@ P/N-Type Wafer + stained glass pane + photochemical —etcher (one step)→ wafe
 
 - The center slot only accepts the 16 stained glass panes in `etch_masks` and does not consume them. Recipes match input + installed mask, so changing the glass color changes the wafer; missing fluid resets consuming slots.
 
+### Direct silicon-wafer etching (75%)
+
+- A plain **Silicon Wafer** (undoped) + the same colored stained glass pane mask + the same photochemical from the table above etches the matching wafer (ILC / RAM / CPU / NAND / NOR / SoC) directly, skipping P/N doping; mask / fluid / time / min flow rate match the original recipe.
+- Output 1 per run at **75% chance**: on failure nothing is produced, but the silicon wafer and already-consumed fluid are still spent (`output.chance: 0.75`; JEI marks the output chance).
+
 ### Dicing and assembly
 
 | Wafer | Die | Standard / Ultrapure max |
@@ -143,6 +148,6 @@ P/N-Type Wafer + stained glass pane + photochemical —etcher (one step)→ wafe
 
 ## Recipe data layer
 
-- `data/<namespace>/recipe_data/process/*.json` (`type: "process"`): 23 entries — Arc Furnace 2, Cutter 8, Etcher 6, Assembler 7 (including graphite electrode).
-- Common optional fields `min_flow_rate` / `base_flow_rate`; cutter `coolant`; assembler inputs support `tag` (e.g. `carbon_dusts`, `item` is the JEI display representative) while outputs reject `tag`.
+- `data/<namespace>/recipe_data/process/*.json` (`type: "process"`): 37 entries — Arc Furnace 5, Cutter 8, Etcher 12, Assembler 12.
+- Common optional fields `min_flow_rate` / `base_flow_rate`; cutter `coolant`; etcher `output.chance` ((0, 1], default 1, etcher only); assembler inputs support `tag` (e.g. `carbon_dusts`, `item` is the JEI display representative) while outputs reject `tag`.
 - JEI has four categories (Arc Furnace / Cutter / Etcher / Assembler) sharing the client snapshot; recipe lines show `flow ≥ min · base`.

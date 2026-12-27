@@ -2,12 +2,16 @@
   "type": "petro",
   "machine": "polymerizer",
   "priority": 7,
-  "note": "硅氧烷单体 1000 → 硅橡胶 ×1（易获取 / 难量产）",
+  "note": "硅氧烷单体 1000 + 氧气 250 → 硅橡胶 ×1（易获取 / 难量产）",
   "inputs": {
     "fluids": [
       {
         "fluid": "stellar_evolution:siloxane",
         "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
+        "amount": 250
       }
     ]
   },

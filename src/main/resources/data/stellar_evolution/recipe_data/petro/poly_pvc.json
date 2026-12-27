@@ -2,12 +2,16 @@
   "type": "petro",
   "machine": "polymerizer",
   "priority": 8,
-  "note": "氯乙烯 1000 → 聚氯乙烯 ×2（悬浮聚合，T2 塑料）",
+  "note": "氯乙烯 1000 + 氧气 500 → 聚氯乙烯 ×2（悬浮聚合，T2 塑料）",
   "inputs": {
     "fluids": [
       {
         "fluid": "stellar_evolution:vcm",
         "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
+        "amount": 500
       }
     ]
   },

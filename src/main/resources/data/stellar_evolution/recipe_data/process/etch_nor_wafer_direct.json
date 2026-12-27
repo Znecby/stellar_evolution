@@ -1,0 +1,20 @@
+{
+  "type": "process",
+  "machine": "etcher",
+  "priority": 1000,
+  "ticks": 240,
+  "mask": "minecraft:pink_stained_glass_pane",
+  "input": {
+    "item": "stellar_evolution:silicon_wafer",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:nor_wafer",
+    "count": 1,
+    "chance": 0.75
+  },
+  "fluid_per_tick": {
+    "fluid": "stellar_evolution:tmah_developer",
+    "amount": 2
+  }
+}

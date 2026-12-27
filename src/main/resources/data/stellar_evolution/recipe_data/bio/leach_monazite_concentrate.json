@@ -28,6 +28,20 @@
         "count": 1
       },
       {
+        "item": "stellar_evolution:pgm_sludge",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:pgm_sludge",
+        "count": 1,
+        "chance": 0.5
+      },
+      {
+        "item": "stellar_evolution:strontium_dust",
+        "count": 1,
+        "chance": 0.35
+      },
+      {
         "item": "minecraft:gravel",
         "count": 1
       }

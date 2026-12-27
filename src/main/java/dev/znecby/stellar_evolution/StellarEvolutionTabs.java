@@ -186,6 +186,7 @@ public final class StellarEvolutionTabs {
                         output.accept(MaterialItems.IRON_PLATE.get());
                         output.accept(MaterialItems.GOLD_PLATE.get());
                         output.accept(MaterialItems.GOLD_WIRE.get());
+                        output.accept(MaterialItems.GOLD_ROD.get());
                         output.accept(MaterialItems.NETHERITE_PLATE.get());
                         output.accept(MaterialItems.NETHERITE_ROD.get());
                         // 陶瓷链：陶瓷粉 → 陶瓷生坯板 → 陶瓷板（§137）
@@ -237,6 +238,9 @@ public final class StellarEvolutionTabs {
                             output.accept(material.get());
                         }
                         for (var material : MonaziteMaterials.ALL) {
+                            output.accept(material.get());
+                        }
+                        for (var material : dev.znecby.stellar_evolution.material.StrategicMaterials.ALL) {
                             output.accept(material.get());
                         }
                         for (var material : TitaniumMaterials.ALL) {
@@ -400,6 +404,9 @@ public final class StellarEvolutionTabs {
                         for (ChipFluids.Entry fluid : ChipFluids.ALL) {
                             output.accept(fluid.bucket().get());
                         }
+                        for (var fluid : dev.znecby.stellar_evolution.material.StrategicFluids.ALL) {
+                            output.accept(fluid.bucket().get());
+                        }
                     });
 
     /** 6. 其他：结构件、纯外观方块与矿石方块。 */
@@ -429,6 +436,8 @@ public final class StellarEvolutionTabs {
                         output.accept(LeadBlocks.LEAD_BLOCK_ITEM.get());
                         output.accept(MonaziteBlocks.MONAZITE_ORE_ITEM.get());
                         output.accept(MonaziteBlocks.DEEPSLATE_MONAZITE_ORE_ITEM.get());
+                        output.accept(dev.znecby.stellar_evolution.ore.ColtanBlocks.COLTAN_ORE_ITEM.get());
+                        output.accept(dev.znecby.stellar_evolution.ore.ColtanBlocks.DEEPSLATE_COLTAN_ORE_ITEM.get());
                         output.accept(BauxiteBlocks.BAUXITE_ORE_ITEM.get());
                         output.accept(BauxiteBlocks.DEEPSLATE_BAUXITE_ORE_ITEM.get());
                         output.accept(dev.znecby.stellar_evolution.ore.SulfurBlocks.SULFUR_ORE_ITEM.get());

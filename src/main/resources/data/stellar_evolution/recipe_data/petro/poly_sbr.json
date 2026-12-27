@@ -2,7 +2,7 @@
   "type": "petro",
   "machine": "polymerizer",
   "priority": 4,
-  "note": "丁二烯 600 + 苯乙烯 400 → 丁苯橡胶 ×3（难获取 / 易量产）",
+  "note": "丁二烯 600 + 苯乙烯 400 + 氧气 750 → 丁苯橡胶 ×3（难获取 / 易量产）",
   "inputs": {
     "fluids": [
       {
@@ -12,6 +12,10 @@
       {
         "fluid": "stellar_evolution:styrene",
         "amount": 400
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
+        "amount": 750
       }
     ]
   },

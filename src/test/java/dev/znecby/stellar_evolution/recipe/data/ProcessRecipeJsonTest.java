@@ -78,6 +78,54 @@ class ProcessRecipeJsonTest {
     }
 
     @Test
+    @DisplayName("蚀刻仪产物概率：chance 可选（缺省 1）并往返；非法范围或非蚀刻仪写 chance 被拒绝")
+    void etcherChance() {
+        JsonObject base = JsonParser.parseString("""
+                {"type":"process","machine":"etcher","ticks":200,"mask":"minecraft:red_stained_glass_pane",
+                 "input":{"item":"stellar_evolution:silicon_wafer","count":1},
+                 "output":{"item":"stellar_evolution:ilc_wafer","count":1},
+                 "fluid_per_tick":{"fluid":"stellar_evolution:photoresist","amount":2}}
+                """).getAsJsonObject();
+        ProcessRecipeJson defaultChance = ProcessRecipeJson.parse(ID, base);
+        assertEquals(1.0D, defaultChance.output().chance());
+        assertFalse(defaultChance.toJson().getAsJsonObject("output").has("chance"));
+        assertEquals(defaultChance, ProcessRecipeJson.parse(ID, defaultChance.toJson()));
+
+        JsonObject withChance = JsonParser.parseString("""
+                {"type":"process","machine":"etcher","ticks":200,"mask":"minecraft:red_stained_glass_pane",
+                 "input":{"item":"stellar_evolution:silicon_wafer","count":1},
+                 "output":{"item":"stellar_evolution:ilc_wafer","count":1,"chance":0.75},
+                 "fluid_per_tick":{"fluid":"stellar_evolution:photoresist","amount":2}}
+                """).getAsJsonObject();
+        ProcessRecipeJson parsed = ProcessRecipeJson.parse(ID, withChance);
+        assertEquals(0.75D, parsed.output().chance());
+        assertEquals(0.75D, parsed.toJson().getAsJsonObject("output").get("chance").getAsDouble());
+        assertEquals(parsed, ProcessRecipeJson.parse(ID, parsed.toJson()));
+
+        JsonObject zero = base.deepCopy();
+        zero.add("output", JsonParser.parseString(
+                "{\"item\":\"stellar_evolution:ilc_wafer\",\"count\":1,\"chance\":0}"));
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, zero));
+        JsonObject tooHigh = base.deepCopy();
+        tooHigh.add("output", JsonParser.parseString(
+                "{\"item\":\"stellar_evolution:ilc_wafer\",\"count\":1,\"chance\":1.5}"));
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, tooHigh));
+
+        JsonObject cutterChance = JsonParser.parseString("""
+                {"type":"process","machine":"cutter","ticks":200,
+                 "input":{"item":"minecraft:iron_ingot","count":1},
+                 "output":{"item":"minecraft:iron_nugget","count":9,"chance":0.5}}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, cutterChance));
+        JsonObject arcChance = JsonParser.parseString("""
+                {"type":"process","machine":"arc_furnace","ticks":200,"temperature":1200,
+                 "input":{"item":"minecraft:sand","count":1},
+                 "output":{"item":"minecraft:glass","count":1,"chance":0.5}}
+                """).getAsJsonObject();
+        assertThrows(RecipeJsonException.class, () -> ProcessRecipeJson.parse(ID, arcChance));
+    }
+
+    @Test
     @DisplayName("装配机：多输入/多输出、等压与整批流体往返")
     void assemblerRoundTrip() {
         JsonObject assembler = JsonParser.parseString("""

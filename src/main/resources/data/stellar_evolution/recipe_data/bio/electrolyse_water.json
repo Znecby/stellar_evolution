@@ -1,8 +1,9 @@
 {
   "type": "bio",
-  "machine": "bioreaction",
+  "machine": "decomposing",
   "priority": 12,
   "ticks": 420,
+  "catalyst": "stellar_evolution:gold_rod",
   "inputs": {
     "fluids": [
       {

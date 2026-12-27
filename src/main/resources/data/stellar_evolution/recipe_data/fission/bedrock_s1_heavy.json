@@ -26,6 +26,11 @@
         "count": 2
       },
       {
+        "item": "stellar_evolution:tantalum_dust",
+        "count": 1,
+        "chance": 0.2
+      },
+      {
         "item": "minecraft:gravel",
         "count": 1
       }

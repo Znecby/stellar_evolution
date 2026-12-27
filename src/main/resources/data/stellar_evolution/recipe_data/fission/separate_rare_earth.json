@@ -34,6 +34,10 @@
       {
         "item": "stellar_evolution:cerium_dust",
         "count": 1
+      },
+      {
+        "item": "stellar_evolution:lanthanum_dust",
+        "count": 1
       }
     ]
   }

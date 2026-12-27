@@ -37,6 +37,8 @@ public final class MaterialItems {
     public static final DeferredItem<Item> GOLD_PLATE = register("gold_plate");
     /** 金线：金锭轧线（1 锭 → 8 线）。 */
     public static final DeferredItem<Item> GOLD_WIRE = register("gold_wire");
+    /** 金杆：金锭压杆 / 切石机；也用作电解水催化剂。 */
+    public static final DeferredItem<Item> GOLD_ROD = register("gold_rod");
     /** 下界合金板：下界合金锭压板。 */
     public static final DeferredItem<Item> NETHERITE_PLATE = register("netherite_plate");
     /** 下界合金杆：下界合金板压杆（1 板 → 2 杆）。 */

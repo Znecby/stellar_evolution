@@ -37,6 +37,11 @@
         "components": {
           "stellar_evolution:leach_residue_type": "lead"
         }
+      },
+      {
+        "item": "stellar_evolution:bismuth_dust",
+        "count": 1,
+        "chance": 0.35
       }
     ]
   }

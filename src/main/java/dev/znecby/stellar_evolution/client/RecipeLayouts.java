@@ -288,7 +288,7 @@ final class RecipeLayouts {
         public List<RecipePanelCategory.Ingredient> outputs(FissionRecipe recipe) {
             List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
             for (FissionRecipe.ItemIngredient output : recipe.itemOutputs()) {
-                out.add(RecipePanelCategory.Ingredient.item(output.stack()));
+                out.add(RecipePanelCategory.Ingredient.item(output.stack(), output.chance()));
             }
             for (FissionRecipe.FluidIngredient output : recipe.fluidOutputs()) {
                 out.add(RecipePanelCategory.Ingredient.fluid(output.stack()));
@@ -455,6 +455,10 @@ final class RecipeLayouts {
                         lines.add(Component.literal("每完成一次两把刀具各 -1 耐久"));
                     } else if (recipe instanceof ProcessRecipe.Etcher etcher) {
                         lines.add(Component.literal("掩膜不消耗（染色玻璃板）"));
+                        if (etcher.chance() < 1.0D) {
+                            lines.add(Component.literal("成功率 " + Math.round(etcher.chance() * 100.0D)
+                                    + "% · 失败仍消耗输入"));
+                        }
                         if (!etcher.fluidPerTick().isEmpty()) {
                             lines.add(Component.literal("耗液 " + etcher.fluidPerTick().getAmount() + " mB/t"));
                         }
@@ -532,7 +536,8 @@ final class RecipeLayouts {
                                         cutter.output().copyWithCount(count), purity.chance()));
                             }
                         }
-                        case ProcessRecipe.Etcher etcher -> out.add(RecipePanelCategory.Ingredient.item(etcher.output()));
+                        case ProcessRecipe.Etcher etcher -> out.add(
+                                RecipePanelCategory.Ingredient.item(etcher.output(), etcher.chance()));
                         case ProcessRecipe.Assembler assembler -> {
                             for (ItemStack stack : assembler.outputs()) {
                                 out.add(RecipePanelCategory.Ingredient.item(stack));

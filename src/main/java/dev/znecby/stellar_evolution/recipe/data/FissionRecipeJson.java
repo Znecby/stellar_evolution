@@ -53,8 +53,8 @@ public record FissionRecipeJson(Identifier id,
                                 @Nullable FermentationKinetics.Band band,
                                 double minFlowRate) {
 
-    /** 物品规格：id + 数量 + 数据组件补丁（id → JSON 文本）。 */
-    public record ItemSpec(String item, int count, Map<String, String> components) {}
+    /** 物品规格：id + 数量 + 数据组件补丁（id → JSON 文本）+ 产物概率（缺省 1，仅产物可用）。 */
+    public record ItemSpec(String item, int count, Map<String, String> components, double chance) {}
 
     /** 流体规格：id + 量（mB）。 */
     public record FluidSpec(String fluid, int amount) {}
@@ -81,9 +81,9 @@ public record FissionRecipeJson(Identifier id,
             JsonObject outputs = optObject(json, "outputs");
             JsonObject conditions = optObject(json, "conditions");
             return new FissionRecipeJson(id, kind, priority, disabled, ticks,
-                    readItems(inputs),
+                    readItems(inputs, false),
                     readFluids(inputs),
-                    readItems(outputs),
+                    readItems(outputs, true),
                     readFluids(outputs),
                     readBand(conditions),
                     conditions != null && conditions.has("min_flow_rate")
@@ -102,7 +102,7 @@ public record FissionRecipeJson(Identifier id,
     public static FissionRecipeJson fromRow(int priority, FissionRecipe recipe) {
         List<ItemSpec> itemIns = new ArrayList<>();
         for (FissionRecipe.ItemIngredient item : recipe.itemInputs()) {
-            itemIns.add(itemSpec(item.resource(), item.count()));
+            itemIns.add(itemSpec(item.resource(), item.count(), 1.0D));
         }
         List<FluidSpec> fluidIns = new ArrayList<>();
         for (FissionRecipe.FluidIngredient fluid : recipe.fluidInputs()) {
@@ -110,7 +110,7 @@ public record FissionRecipeJson(Identifier id,
         }
         List<ItemSpec> itemOuts = new ArrayList<>();
         for (FissionRecipe.ItemIngredient item : recipe.itemOutputs()) {
-            itemOuts.add(itemSpec(item.resource(), item.count()));
+            itemOuts.add(itemSpec(item.resource(), item.count(), item.chance()));
         }
         List<FluidSpec> fluidOuts = new ArrayList<>();
         for (FissionRecipe.FluidIngredient fluid : recipe.fluidOutputs()) {
@@ -138,7 +138,7 @@ public record FissionRecipeJson(Identifier id,
         }
         List<FissionRecipe.ItemIngredient> itemOut = new ArrayList<>(itemOuts.size());
         for (ItemSpec spec : itemOuts) {
-            itemOut.add(new FissionRecipe.ItemIngredient(resolveItem(spec), spec.count()));
+            itemOut.add(new FissionRecipe.ItemIngredient(resolveItem(spec), spec.count(), spec.chance()));
         }
         List<FissionRecipe.FluidIngredient> fluidOut = new ArrayList<>(fluidOuts.size());
         for (FluidSpec spec : fluidOuts) {
@@ -174,14 +174,24 @@ public record FissionRecipeJson(Identifier id,
 
     // ------------------------------------------------------------------ 读（只碰字符串）
 
-    private static List<ItemSpec> readItems(@Nullable JsonObject section) {
+    private static List<ItemSpec> readItems(@Nullable JsonObject section, boolean outputs) {
         if (section == null || !section.has("items")) {
             return List.of();
         }
         List<ItemSpec> list = new ArrayList<>();
         for (JsonElement element : section.getAsJsonArray("items")) {
             JsonObject object = asObject(element);
-            list.add(new ItemSpec(requireString(object, "item"), requireCount(object), readComponents(object)));
+            double chance = 1.0D;
+            if (object.has("chance")) {
+                if (!outputs) {
+                    throw new RecipeJsonException("chance 只对产物有意义");
+                }
+                chance = object.get("chance").getAsDouble();
+                if (chance <= 0.0D || chance > 1.0D) {
+                    throw new RecipeJsonException("chance 必须在 (0, 1] 内：" + chance);
+                }
+            }
+            list.add(new ItemSpec(requireString(object, "item"), requireCount(object), readComponents(object), chance));
         }
         return List.copyOf(list);
     }
@@ -244,6 +254,9 @@ public record FissionRecipeJson(Identifier id,
                 JsonObject object = new JsonObject();
                 object.addProperty("item", item.item());
                 object.addProperty("count", item.count());
+                if (item.chance() < 1.0D) {
+                    object.addProperty("chance", item.chance());
+                }
                 if (!item.components().isEmpty()) {
                     JsonObject components = new JsonObject();
                     for (Map.Entry<String, String> entry : item.components().entrySet()) {
@@ -264,9 +277,9 @@ public record FissionRecipeJson(Identifier id,
         return RecipeComponents.resolve(requireItem(spec.item()), spec.components());
     }
 
-    private static ItemSpec itemSpec(ItemResource resource, int count) {
+    private static ItemSpec itemSpec(ItemResource resource, int count, double chance) {
         return new ItemSpec(BuiltInRegistries.ITEM.getKey(resource.getItem()).toString(), count,
-                RecipeComponents.encode(resource));
+                RecipeComponents.encode(resource), chance);
     }
 
     private static FluidSpec fluidSpec(FluidResource resource, int amount) {

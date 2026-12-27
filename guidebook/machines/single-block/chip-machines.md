@@ -126,6 +126,11 @@ P/N 型硅板 + 染色玻璃板 + 光刻化学品 ─蚀刻仪(一步)→ 晶圆
 
 - 中心槽只收 `etch_masks` 标签的 16 种染色玻璃板且不消耗；按「输入 + 掩膜」双匹配，换玻璃板颜色切换晶圆；缺液时耗液槽进度归零。
 
+### 硅板直接蚀刻（75%）
+
+- 基础**硅板**（未掺杂）+ 上表同色染色玻璃板掩膜 + 同种光刻化学品，可跳过 P/N 掺杂直接蚀刻出对应晶圆（ILC / RAM / CPU / NAND / NOR / SoC）；掩膜 / 耗液 / 时长 / 最低热流率与原配方一致。
+- 产物 1 个/次、**75% 概率**：失败不产出物品，但仍消耗硅板与已耗流体（配方字段 `output.chance: 0.75`；JEI 输出槽标注产出概率）。
+
 ### 划片与装配
 
 | 晶圆 | 裸片 | 标准 / 超纯最多 |
@@ -143,6 +148,6 @@ P/N 型硅板 + 染色玻璃板 + 光刻化学品 ─蚀刻仪(一步)→ 晶圆
 
 ## 配方数据层
 
-- `data/<namespace>/recipe_data/process/*.json`（`type: "process"`），当前 23 条：电弧炉 2、切割机 8、蚀刻仪 6、装配机 7（含石墨电极）。
-- 通用可选字段 `min_flow_rate` / `base_flow_rate`；切割机 `coolant`；装配机输入可用 `tag`（如 `carbon_dusts`，`item` 作 JEI 展示代表），产物不可写 `tag`。
+- `data/<namespace>/recipe_data/process/*.json`（`type: "process"`），当前 37 条：电弧炉 5、切割机 8、蚀刻仪 12、装配机 12。
+- 通用可选字段 `min_flow_rate` / `base_flow_rate`；切割机 `coolant`；蚀刻仪 `output.chance`（(0, 1]，缺省 1，仅蚀刻仪可用）；装配机输入可用 `tag`（如 `carbon_dusts`，`item` 作 JEI 展示代表），产物不可写 `tag`。
 - JEI 有电弧炉 / 切割机 / 蚀刻仪 / 装配机四个分类，与机器共用客户端快照；配方行显示 `热流率 ≥ min · 基准 base`。

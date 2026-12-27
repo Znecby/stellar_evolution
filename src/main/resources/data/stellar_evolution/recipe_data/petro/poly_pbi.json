@@ -1,0 +1,30 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 10,
+  "note": "芳香二胺单体 1 + 芳香二酯单体 1 → 聚苯并咪唑 1000 + 苯酚 250（航天级高温聚合物）",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:aromatic_diamine_monomer",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:aromatic_diester_monomer",
+        "count": 1
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:polybenzimidazole",
+        "amount": 1000
+      },
+      {
+        "fluid": "stellar_evolution:phenol",
+        "amount": 250
+      }
+    ]
+  }
+}

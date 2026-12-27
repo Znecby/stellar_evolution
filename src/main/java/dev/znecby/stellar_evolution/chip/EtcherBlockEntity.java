@@ -20,6 +20,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * <p>顶部必须有物品容器、底部必须有本模组储罐、中心掩膜槽必须非空；
  * 配方若声明 {@code fluid_per_tick}，按活跃槽合计每 tick 从底部储罐连续抽取，
  * 缺液 / 流体不对 / 量不足时耗液槽进度归零。配方可选的 {@code mask} 字段用于限定具体掩膜物品。
+ * 产物概率 {@code chance} 小于 1 时，完成一次按概率产出：未命中仍消耗输入（及已耗流体）。
  */
 public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
     public static final int TOTAL_SLOTS = 9;
@@ -173,7 +174,9 @@ public class EtcherBlockEntity extends AbstractChipMachineBlockEntity {
             progress[slot] = Math.min(recipe.ticks(), progress[slot] + slotSpeed);
             if (progress[slot] >= recipe.ticks()) {
                 if (itemOutputReady(recipe.output())) {
-                    insertItemOutput(recipe.output());
+                    if (recipe.chance() >= 1.0D || level.getRandom().nextDouble() < recipe.chance()) {
+                        insertItemOutput(recipe.output());
+                    }
                     shrink(slot, recipe.input().getCount());
                 }
                 progress[slot] = 0.0D;

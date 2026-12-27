@@ -1,0 +1,26 @@
+{
+  "type": "bio",
+  "machine": "bioreaction",
+  "priority": 81,
+  "ticks": 100,
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitric_acid",
+        "amount": 250
+      },
+      {
+        "fluid": "stellar_evolution:hydrochloric_acid",
+        "amount": 750
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:aqua_regia",
+        "amount": 1000
+      }
+    ]
+  }
+}

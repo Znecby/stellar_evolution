@@ -4,6 +4,7 @@ import dev.znecby.stellar_evolution.StellarEvolution;
 import dev.znecby.stellar_evolution.air.AirFluids;
 import dev.znecby.stellar_evolution.chip.AbstractChipMachineBlockEntity;
 import dev.znecby.stellar_evolution.chip.ChipFluids;
+import dev.znecby.stellar_evolution.material.StrategicFluids;
 import dev.znecby.stellar_evolution.bio.BioFluids;
 import dev.znecby.stellar_evolution.bio.BioMachineBlocks;
 import dev.znecby.stellar_evolution.dev.QuickRecipeMenus;
@@ -124,6 +125,7 @@ public final class StellarEvolutionClient {
         BedrockFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
         WeldingFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
         ChipFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
+        StrategicFluids.ALL.forEach(e -> registerFluidModel(event, e.name(), e.source(), e.flowing()));
     }
 
     /** 单条流体的 still / flow 模型登记：贴图本身已带最终颜色，不额外染色。 */

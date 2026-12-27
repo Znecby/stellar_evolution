@@ -38,6 +38,11 @@
         "count": 4
       },
       {
+        "item": "stellar_evolution:bismuth_dust",
+        "count": 1,
+        "chance": 0.2
+      },
+      {
         "item": "minecraft:gravel",
         "count": 1
       }

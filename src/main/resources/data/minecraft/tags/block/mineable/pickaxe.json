@@ -50,6 +50,8 @@
                    "stellar_evolution:lead_block",
                    "stellar_evolution:monazite_ore",
                    "stellar_evolution:deepslate_monazite_ore",
+                   "stellar_evolution:coltan_ore",
+                   "stellar_evolution:deepslate_coltan_ore",
                    "stellar_evolution:bauxite_ore",
                    "stellar_evolution:deepslate_bauxite_ore",
                    "stellar_evolution:sulfur_ore",

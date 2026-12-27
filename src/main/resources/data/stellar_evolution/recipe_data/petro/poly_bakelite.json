@@ -2,7 +2,7 @@
   "type": "petro",
   "machine": "polymerizer",
   "priority": 0,
-  "note": "苯酚 500 + 甲醛 500 → 电木 ×2",
+  "note": "苯酚 500 + 甲醛 500 + 氧气 500 → 电木 ×2",
   "inputs": {
     "fluids": [
       {
@@ -11,6 +11,10 @@
       },
       {
         "fluid": "stellar_evolution:formaldehyde",
+        "amount": 500
+      },
+      {
+        "fluid": "stellar_evolution:oxygen",
         "amount": 500
       }
     ]

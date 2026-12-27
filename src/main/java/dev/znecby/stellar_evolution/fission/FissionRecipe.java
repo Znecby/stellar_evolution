@@ -51,9 +51,13 @@ public record FissionRecipe(String id,
         return flowRate >= minFlowRate;
     }
 
-    /** 计数的物品原料 / 产物。 */
-    public record ItemIngredient(ItemResource resource, int count)
+    /** 计数的物品原料 / 产物；{@code chance} 为产物概率（(0, 1]，缺省 1 = 必出）。 */
+    public record ItemIngredient(ItemResource resource, int count, double chance)
             implements dev.znecby.stellar_evolution.recipe.ItemIngredient {
+        public ItemIngredient(ItemResource resource, int count) {
+            this(resource, count, 1.0D);
+        }
+
         /** 给 JEI / 命令看的一格物品堆。 */
         public ItemStack stack() {
             return resource.toStack(count);

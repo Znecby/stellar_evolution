@@ -38,6 +38,36 @@
         "count": 2
       },
       {
+        "item": "stellar_evolution:platinum_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
+        "item": "stellar_evolution:palladium_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
+        "item": "stellar_evolution:ruthenium_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
+        "item": "stellar_evolution:rhodium_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
+        "item": "stellar_evolution:iridium_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
+        "item": "stellar_evolution:osmium_dust",
+        "count": 1,
+        "chance": 0.05
+      },
+      {
         "item": "minecraft:gravel",
         "count": 1
       }
