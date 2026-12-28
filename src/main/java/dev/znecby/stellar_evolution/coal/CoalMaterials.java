@@ -32,7 +32,7 @@ public final class CoalMaterials {
     public static final DeferredItem<Item> COKE = register("coke");
     /** 尿素：氨水 + 二氧化碳的产物，回田肥料。 */
     public static final DeferredItem<Item> UREA = register("urea");
-    /** 电石：焦炭 + 方解石热室电炉，乙炔原料。 */
+    /** 电石：焦炭 + 方解石在裂解炉电炉合成（§147 由热室迁入），乙炔原料。 */
     public static final DeferredItem<Item> CALCIUM_CARBIDE = register("calcium_carbide");
     /** 氢氧化钙：电石水解副产（建材 / 中和剂）。 */
     public static final DeferredItem<Item> CALCIUM_HYDROXIDE = register("calcium_hydroxide");

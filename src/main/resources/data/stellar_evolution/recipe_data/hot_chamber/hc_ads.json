@@ -1,0 +1,42 @@
+{
+  "type": "hot_chamber",
+  "priority": 59,
+  "duration": 2400,
+  "pressure": 5,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:accelerator_ring",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:strong_magnetic_cavity",
+        "count": 2
+      },
+      {
+        "item": "stellar_evolution:cryostat",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:bscco_plate",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:ads",
+        "count": 1
+      }
+    ]
+  }
+}

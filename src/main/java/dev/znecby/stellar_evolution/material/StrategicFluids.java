@@ -41,9 +41,12 @@ public final class StrategicFluids {
     public static final Entry AQUA_REGIA = entry("aqua_regia", 1500, 100, 300);
     /** 聚苯并咪唑（PBI）：航天级高温聚合物，高级贴片封装与航天结构用。 */
     public static final Entry POLYBENZIMIDAZOLE = entry("polybenzimidazole", 1300, 2000, 400);
+    /** 熔融 BSCCO：铋/锶/钙/铜粉 + 氧气在电弧炉熔融模式烧成的超导陶瓷熔体（144 mB = 1 锭）。 */
+    public static final Entry MOLTEN_BSCCO = entry("molten_bscco", 4200, 6000, 1500);
 
     /** 全部流体（客户端登记外观时按这个顺序走）。 */
-    public static final List<Entry> ALL = List.of(PHOSPHORIC_ACID, AQUA_REGIA, POLYBENZIMIDAZOLE);
+    public static final List<Entry> ALL = List.of(
+            PHOSPHORIC_ACID, AQUA_REGIA, POLYBENZIMIDAZOLE, MOLTEN_BSCCO);
 
     private static Entry entry(String name, int density, int viscosity, int temperature) {
         DeferredHolder<FluidType, FluidType> type = TYPES.register(name, () -> new FluidType(

@@ -56,6 +56,20 @@ public final class ComponentItems {
     public static final DeferredItem<Item> SMD_CAPACITOR = register("smd_capacitor");
     /** 贴片电阻：黑色基体 + 两端金属端子 + 三道白色阻值码。 */
     public static final DeferredItem<Item> SMD_RESISTOR = register("smd_resistor");
+    /** 贴片晶体管：黑色封装 + 三只引脚 + 丝印。 */
+    public static final DeferredItem<Item> SMD_TRANSISTOR = register("smd_transistor");
+    /** 贴片电感：陶瓷芯 + 铜绕组 + 两端端子。 */
+    public static final DeferredItem<Item> SMD_INDUCTOR = register("smd_inductor");
+    /** 贴片二极管：黑色本体 + 灰色阴极带 + 两端端子。 */
+    public static final DeferredItem<Item> SMD_DIODE = register("smd_diode");
+    /** 处理器：CPU 裸片 + 贴片件 + 金线 + PBI 封装。 */
+    public static final DeferredItem<Item> PROCESSOR = register("processor");
+    /** 内存芯片：RAM 裸片 + 贴片电容 + 钯线 + PBI 封装。 */
+    public static final DeferredItem<Item> MEMORY_CHIP = register("memory_chip");
+    /** 系统芯片：SoC 裸片 + 贴片件 + 金线 + PBI 封装。 */
+    public static final DeferredItem<Item> SYSTEM_CHIP = register("system_chip");
+    /** 存储芯片：NAND / NOR 裸片 + 贴片电容 + 金线 + PBI 封装。 */
+    public static final DeferredItem<Item> STORAGE_CHIP = register("storage_chip");
     /** 超导线圈：照磁通 / 加热 / 高频线圈造型——不锈钢芯 + 四段浅蓝超导绕组。 */
     public static final DeferredItem<Item> SUPERCONDUCTING_COIL = register("superconducting_coil");
     /** 强磁腔（原超导线圈改名）：三层浅蓝中空绕组饼 + 上下不锈钢法兰 + 铜冷却口 + 金接线柱（§133 原模型）。 */

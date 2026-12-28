@@ -81,7 +81,7 @@ public final class MachineJeiPlugin implements IModPlugin {
             registration.addRecipeCategories(new RecipePanelCategory<>(
                     helpers,
                     typeOf(kind),
-                    RecipeLayouts.MACHINE,
+                    RecipeLayouts.machine(kind),
                     Component.translatable("jei.stellar_evolution." + kind.id()),
                     machineItem(kind)));
         }

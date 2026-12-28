@@ -1,0 +1,33 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 10,
+  "note": "熔融 BSCCO 720 + 氮气 1000 → 氮气 500 + BSCCO 合金锭 ×5（144 mB/锭，陶瓷板催化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:molten_bscco",
+        "amount": 720
+      },
+      {
+        "fluid": "stellar_evolution:nitrogen",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitrogen",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:bscco_ingot",
+        "count": 5
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:ceramic_plate"
+}

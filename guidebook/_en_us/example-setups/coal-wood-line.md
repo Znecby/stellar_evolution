@@ -42,7 +42,7 @@ Minimum loop: **Coke Oven dry distillation → Coke / Coke Oven Gas → Gasifier
 3. **Gasification**: coke / coal dust / coal tar + water → syngas; coke / charcoal dust → producer gas (air gasification).
 4. Pour syngas / coke oven gas / producer gas into a tank, then connect the **Combined-Cycle Gas Turbine**.
 5. Coal tar → Distillation Tower → benzene / phenol / naphthalene / bitumen; wood vinegar → distillation → acetic acid / methanol / acetone.
-6. Coke + calcite → Hot Chamber calcium carbide → acetylene → PVC.
+6. Coke + calcite → Cracking Furnace calcium carbide → acetylene → PVC.
 7. **Late game**: coal dust + water → coal water slurry → hydrogenation → coal liquefied oil → Distillation Tower, replacing crude oil.
 
 ## Common mistakes

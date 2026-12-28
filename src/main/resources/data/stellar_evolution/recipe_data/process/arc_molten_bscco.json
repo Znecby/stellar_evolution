@@ -1,0 +1,35 @@
+{
+  "type": "process",
+  "machine": "arc_furnace",
+  "priority": 1000,
+  "ticks": 1200,
+  "min_flow_rate": 2048.0,
+  "temperature": 1400.0,
+  "temperature_draw": 4.0,
+  "inputs": [
+    {
+      "item": "stellar_evolution:bismuth_dust",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:strontium_dust",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:calcium_hydroxide",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:copper_dust",
+      "count": 3
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:oxygen",
+    "amount": 2000
+  },
+  "output": {
+    "fluid": "stellar_evolution:molten_bscco",
+    "amount": 1440
+  }
+}

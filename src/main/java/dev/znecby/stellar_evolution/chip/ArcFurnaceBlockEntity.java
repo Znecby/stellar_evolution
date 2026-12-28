@@ -14,6 +14,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * 电弧炉：9 格输入（每格独立并行，最多 9 路）+ 左侧 1×3 电极槽。
@@ -23,7 +24,8 @@ import net.minecraft.world.level.storage.ValueOutput;
  * 工作槽按各自配方的 {@code temperature_draw} 每 tick 减温；温度低于配方要求时该槽不工作并重置进度。
  *
  * <p><strong>双输出模式</strong>：顶部为物品容器（原版箱子 / 木桶 / 其它模组物品能力）→ 烧结模式，只跑物品输出配方；
- * 顶部为本模组储罐 → 熔融模式，只跑流体输出配方。
+ * 顶部为本模组储罐 → 熔融模式，只跑流体输出配方：<strong>无并行</strong>，9 格物品输入按种类合并消耗，
+ * 并可从底部本模组储罐抽取<strong>至多 1 种</strong>流体输入（熔融产出仍送入顶部储罐）。
  */
 public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
     public static final int INPUT_SLOTS = 9;
@@ -34,6 +36,8 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
     private static final double IDLE_COOL_RATE = 1.0D;
 
     private final double[] progress = new double[INPUT_SLOTS];
+    /** 熔融模式单批进度（无并行）。 */
+    private double meltProgress;
     private double temperature;
     private double maxTemperature;
     private double heatRate;
@@ -172,6 +176,10 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         }
 
         List<ProcessRecipe> recipes = ProcessRecipeData.server().recipes(ChipMachineKind.ARC_FURNACE);
+        if (outputMode == 1) {
+            tickMelt(level, load, tankAbove, recipes);
+            return;
+        }
         int candidates = 0;
         int active = 0;
         int completed = 0;
@@ -266,6 +274,128 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         }
     }
 
+    /**
+     * 熔融模式：无并行；9 格物品输入按种类合计，底部储罐至多供 1 种流体输入，顶部储罐接熔融产出。
+     */
+    private void tickMelt(ServerLevel level, ThermalLoad load, @Nullable TankBlockEntity tankAbove,
+                          List<ProcessRecipe> recipes) {
+        TankBlockEntity tankBelow = tankBelow();
+        ProcessRecipe.ArcFurnace matched = null;
+        for (ProcessRecipe recipe : recipes) {
+            if (!(recipe instanceof ProcessRecipe.ArcFurnace arc) || !arc.meltMode()) {
+                continue;
+            }
+            if (!hasInputs(arc.inputs())) {
+                continue;
+            }
+            if (!arc.fluidInput().isEmpty()
+                    && (tankBelow == null || !tankHas(tankBelow, arc.fluidInput()))) {
+                continue;
+            }
+            if (tankAbove == null || !tankCanAccept(tankAbove, arc.fluidOutput())) {
+                continue;
+            }
+            matched = arc;
+            break;
+        }
+        if (matched == null) {
+            meltProgress = 0.0D;
+            state = ChipMachineState.WAITING;
+            jadeProgress = 0.0D;
+            jadeRemaining = -1;
+            return;
+        }
+        if (load.flowRate() < matched.minFlowRate()) {
+            meltProgress = 0.0D;
+            state = ChipMachineState.NO_HEAT;
+            jadeProgress = 0.0D;
+            jadeRemaining = -1;
+            return;
+        }
+        if (temperature < matched.minTemperature()) {
+            meltProgress = 0.0D;
+            state = ChipMachineState.TEMP_LOW;
+            jadeProgress = 0.0D;
+            jadeRemaining = -1;
+            return;
+        }
+        double slotSpeed = speedFor(load, matched.baseFlowRate());
+        if (slotSpeed <= 0.0D) {
+            meltProgress = 0.0D;
+            state = ChipMachineState.NO_HEAT;
+            jadeProgress = 0.0D;
+            jadeRemaining = -1;
+            return;
+        }
+
+        temperature = Math.max(0.0D, temperature - matched.temperatureDraw());
+        meltProgress = Math.min(matched.ticks(), meltProgress + slotSpeed);
+        if (meltProgress >= matched.ticks()) {
+            boolean drained = matched.fluidInput().isEmpty()
+                    || (tankBelow != null && tankDrain(tankBelow, matched.fluidInput()));
+            if (drained && consumeInputs(matched.inputs())) {
+                tankInsert(tankAbove, matched.fluidOutput());
+                damageElectrodes(1);
+                completedMelt();
+            } else {
+                meltProgress = 0.0D;
+            }
+        }
+        state = ChipMachineState.WORKING;
+        jadeProgress = Math.min(1.0D, Math.max(0.0D, meltProgress / matched.ticks()));
+        jadeRemaining = Math.max(0, (int) Math.ceil((matched.ticks() - meltProgress) / slotSpeed));
+    }
+
+    /** 熔融完成一次后把单批进度归零。 */
+    private void completedMelt() {
+        meltProgress = 0.0D;
+    }
+
+    /** 9 格物品输入（不含电极槽）按种类合并后能否满足多格输入。 */
+    private boolean hasInputs(List<ItemStack> required) {
+        for (ItemStack req : required) {
+            if (req.isEmpty()) {
+                continue;
+            }
+            int have = 0;
+            for (int i = 0; i < INPUT_SLOTS; i++) {
+                ItemStack stack = items.get(i);
+                if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, req)) {
+                    have += stack.getCount();
+                }
+            }
+            if (have < req.getCount()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 从 9 格物品输入里按种类合并扣除；全部满足才扣（失败返回 false 不扣）。 */
+    private boolean consumeInputs(List<ItemStack> required) {
+        if (!hasInputs(required)) {
+            return false;
+        }
+        for (ItemStack req : required) {
+            if (req.isEmpty()) {
+                continue;
+            }
+            int remaining = req.getCount();
+            for (int i = 0; i < INPUT_SLOTS && remaining > 0; i++) {
+                ItemStack stack = items.get(i);
+                if (!stack.isEmpty() && ItemStack.isSameItemSameComponents(stack, req)) {
+                    int take = Math.min(remaining, stack.getCount());
+                    shrink(i, take);
+                    remaining -= take;
+                }
+            }
+            if (remaining > 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** 每完成一次电弧炉配方，所有已装的可损毁电极各扣 1 点耐久；归零即损毁清空。 */
     private void damageElectrodes(int times) {
         boolean changed = false;
@@ -292,8 +422,9 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         for (ProcessRecipe recipe : recipes) {
             if (recipe instanceof ProcessRecipe.ArcFurnace arc
                     && arc.meltMode() == melt
-                    && ItemStack.isSameItemSameComponents(input, arc.input())
-                    && input.getCount() >= arc.input().getCount()) {
+                    && arc.inputs().size() == 1
+                    && ItemStack.isSameItemSameComponents(input, arc.inputs().get(0))
+                    && input.getCount() >= arc.inputs().get(0).getCount()) {
                 return arc;
             }
         }
@@ -335,6 +466,7 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         for (int i = 0; i < INPUT_SLOTS; i++) {
             progress[i] = 0.0D;
         }
+        meltProgress = 0.0D;
         state = newState;
         jadeProgress = 0.0D;
         jadeRemaining = -1;
@@ -353,6 +485,7 @@ public class ArcFurnaceBlockEntity extends AbstractChipMachineBlockEntity {
         for (int i = 0; i < INPUT_SLOTS; i++) {
             progress[i] = 0.0D;
         }
+        meltProgress = 0.0D;
         jadeProgress = 0.0D;
         jadeRemaining = -1;
     }

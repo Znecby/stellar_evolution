@@ -148,7 +148,16 @@ public record ProcessRecipeJson(
     private static ProcessRecipeJson parseArcFurnace(Identifier id, int priority, boolean disabled, int ticks,
                                                       double minFlowRate, double baseFlowRate,
                                                       @Nullable String neededMod, JsonObject json) {
-        InputSpec input = parseInput(requireObject(json, "input"), false);
+        InputSpec input = null;
+        List<InputSpec> inputs = List.of();
+        if (json.has("inputs")) {
+            if (json.has("input")) {
+                throw new RecipeJsonException("input 与 inputs 不能同时存在");
+            }
+            inputs = parseArcInputs(json);
+        } else {
+            input = parseInput(requireObject(json, "input"), false);
+        }
         JsonObject output = requireObject(json, "output");
         OutputSpec itemOutput = null;
         FluidSpec fluidOutput = null;
@@ -161,6 +170,10 @@ public record ProcessRecipeJson(
             fluidOutput = parseFluidSpec(output, "amount");
         } else {
             throw new RecipeJsonException("电弧炉 output 必须包含 item 或 fluid");
+        }
+        FluidSpec fluidInput = parseOptionalFluid(json, "fluid");
+        if (fluidInput != null && fluidOutput == null) {
+            throw new RecipeJsonException("fluid 输入只对熔融模式配方（输出流体）有效");
         }
         if (!json.has("temperature")) {
             throw new RecipeJsonException("电弧炉配方缺少 temperature");
@@ -176,7 +189,27 @@ public record ProcessRecipeJson(
         return new ProcessRecipeJson(id, ChipMachineKind.ARC_FURNACE, priority, disabled, ticks,
                 minFlowRate, baseFlowRate,
                 input, itemOutput, temperature, draw, fluidOutput, null, null, null,
-                List.of(), List.of(), 0, null, neededMod);
+                inputs, List.of(), 0, fluidInput, neededMod);
+    }
+
+    /** 电弧炉多格物品输入：不允许标签（标签只对装配机有意义）。 */
+    private static List<InputSpec> parseArcInputs(JsonObject json) {
+        JsonElement element = json.get("inputs");
+        if (!element.isJsonArray()) {
+            throw new RecipeJsonException("字段 inputs 必须是数组");
+        }
+        JsonArray array = element.getAsJsonArray();
+        if (array.isEmpty()) {
+            throw new RecipeJsonException("字段 inputs 不能为空");
+        }
+        List<InputSpec> out = new ArrayList<>(array.size());
+        for (JsonElement entry : array) {
+            if (!entry.isJsonObject()) {
+                throw new RecipeJsonException("字段 inputs 的元素必须是对象");
+            }
+            out.add(parseInput(entry.getAsJsonObject(), false));
+        }
+        return List.copyOf(out);
     }
 
     private static ProcessRecipeJson parseCutter(Identifier id, int priority, boolean disabled, int ticks,
@@ -228,7 +261,9 @@ public record ProcessRecipeJson(
     public ProcessRecipe toRow() {
         return switch (kind) {
             case ARC_FURNACE -> new ProcessRecipe.ArcFurnace(id.getPath(),
-                    new ItemStack(requireItem(input.item()), input.count()),
+                    (inputs.isEmpty() ? List.of(input) : inputs).stream()
+                            .map(spec -> new ItemStack(requireItem(spec.item()), spec.count())).toList(),
+                    fluid == null ? FluidStack.EMPTY : new FluidStack(requireFluid(fluid.fluid()), fluid.amount()),
                     output == null ? ItemStack.EMPTY : new ItemStack(requireItem(output.item()), output.count()),
                     fluidOutput == null ? FluidStack.EMPTY : new FluidStack(requireFluid(fluidOutput.fluid()), fluidOutput.amount()),
                     ticks, temperature, temperatureDraw, minFlowRate, baseFlowRate);
@@ -275,7 +310,18 @@ public record ProcessRecipeJson(
             case ARC_FURNACE -> {
                 root.addProperty("temperature", temperature);
                 root.addProperty("temperature_draw", temperatureDraw);
-                root.add("input", writeInput(input));
+                if (inputs.isEmpty()) {
+                    root.add("input", writeInput(input));
+                } else {
+                    JsonArray ins = new JsonArray();
+                    for (InputSpec spec : inputs) {
+                        ins.add(writeInput(spec));
+                    }
+                    root.add("inputs", ins);
+                }
+                if (fluid != null) {
+                    root.add("fluid", writeFluid(fluid));
+                }
                 JsonObject out = new JsonObject();
                 if (output != null) {
                     out.addProperty("item", output.item());

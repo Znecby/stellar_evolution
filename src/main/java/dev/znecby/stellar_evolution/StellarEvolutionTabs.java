@@ -329,6 +329,13 @@ public final class StellarEvolutionTabs {
                         output.accept(ComponentItems.SERVO_ELECTRIC_CYLINDER.get());
                         output.accept(ComponentItems.SMD_CAPACITOR.get());
                         output.accept(ComponentItems.SMD_RESISTOR.get());
+                        output.accept(ComponentItems.SMD_TRANSISTOR.get());
+                        output.accept(ComponentItems.SMD_INDUCTOR.get());
+                        output.accept(ComponentItems.SMD_DIODE.get());
+                        output.accept(ComponentItems.PROCESSOR.get());
+                        output.accept(ComponentItems.MEMORY_CHIP.get());
+                        output.accept(ComponentItems.SYSTEM_CHIP.get());
+                        output.accept(ComponentItems.STORAGE_CHIP.get());
                         output.accept(ComponentItems.SUPERCONDUCTING_COIL.get());
                         output.accept(ComponentItems.STRONG_MAGNETIC_CAVITY.get());
                         output.accept(ComponentItems.VACUUM_CHAMBER.get());

@@ -1,0 +1,44 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 500,
+  "min_flow_rate": 4096.0,
+  "pressure": 35,
+  "inputs": [
+    {
+      "item": "stellar_evolution:soc_die",
+      "count": 1
+    },
+    {
+      "item": "stellar_evolution:smd_resistor",
+      "count": 8
+    },
+    {
+      "item": "stellar_evolution:smd_capacitor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:smd_transistor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:smd_inductor",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:gold_wire",
+      "count": 8
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:system_chip",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:polybenzimidazole",
+    "amount": 1000
+  }
+}

@@ -45,6 +45,23 @@ public final class StrategicMaterials {
     /** 钽粉：钶钽铁矿精矿浸出产出。 */
     public static final DeferredItem<Item> TANTALUM_DUST = register("tantalum_dust");
 
+    // ---- 铂 / 钯 / 钽：粉在电弧炉熔铸成锭（1:1）→ 锭经轧机 / 压模机成型；锭可拆为 9 粒、9 粒合回 1 锭
+    /** 铂锭：铂粉在电弧炉 1,800℃ 熔铸而成。 */
+    public static final DeferredItem<Item> PLATINUM_INGOT = register("platinum_ingot");
+    public static final DeferredItem<Item> PLATINUM_NUGGET = register("platinum_nugget");
+    /** 铂线：铂锭经轧机轧制（×8），高级贴片电阻增产配方用。 */
+    public static final DeferredItem<Item> PLATINUM_WIRE = register("platinum_wire");
+    /** 钯锭：钯粉在电弧炉 1,800℃ 熔铸而成。 */
+    public static final DeferredItem<Item> PALLADIUM_INGOT = register("palladium_ingot");
+    public static final DeferredItem<Item> PALLADIUM_NUGGET = register("palladium_nugget");
+    /** 钯线：钯锭经轧机轧制（×8），高级贴片电感 / 晶体管增产与内存芯片配方用。 */
+    public static final DeferredItem<Item> PALLADIUM_WIRE = register("palladium_wire");
+    /** 钽锭：钽粉在电弧炉 2,200℃ 熔铸而成。 */
+    public static final DeferredItem<Item> TANTALUM_INGOT = register("tantalum_ingot");
+    public static final DeferredItem<Item> TANTALUM_NUGGET = register("tantalum_nugget");
+    /** 钽板：钽锭经压模机（板模具）压成，高级贴片电容增产配方用。 */
+    public static final DeferredItem<Item> TANTALUM_PLATE = register("tantalum_plate");
+
     // ---- 钶钽铁矿线
     public static final DeferredItem<Item> RAW_COLTAN = register("raw_coltan");
     public static final DeferredItem<Item> COLTAN_SAND = register("coltan_sand");
@@ -61,7 +78,11 @@ public final class StrategicMaterials {
             PGM_SLUDGE, ACTIVATED_PGM_SLUDGE,
             PT_PD_CONCENTRATE, RU_RH_CONCENTRATE, IR_OS_CONCENTRATE,
             PLATINUM_DUST, PALLADIUM_DUST, RUTHENIUM_DUST, RHODIUM_DUST, IRIDIUM_DUST, OSMIUM_DUST,
-            BISMUTH_DUST, STRONTIUM_DUST, LANTHANUM_DUST, TANTALUM_DUST,
+            BISMUTH_DUST, STRONTIUM_DUST, LANTHANUM_DUST,
+            TANTALUM_DUST,
+            PLATINUM_INGOT, PLATINUM_NUGGET, PLATINUM_WIRE,
+            PALLADIUM_INGOT, PALLADIUM_NUGGET, PALLADIUM_WIRE,
+            TANTALUM_INGOT, TANTALUM_NUGGET, TANTALUM_PLATE,
             RAW_COLTAN, COLTAN_SAND, COLTAN_CONCENTRATE,
             AROMATIC_DIAMINE_MONOMER, AROMATIC_DIESTER_MONOMER);
 

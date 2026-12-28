@@ -33,12 +33,17 @@ public sealed interface ProcessRecipe
     /** 1× 速度所需的热流率（HP/t）。 */
     double baseFlowRate();
 
-    /** 电弧炉配方：每格单物品输入 → 物品（烧结模式）或流体（熔融模式）。 */
-    record ArcFurnace(String id, ItemStack input, ItemStack itemOutput, FluidStack fluidOutput,
+    /**
+     * 电弧炉配方：烧结模式每格单物品输入 → 物品；熔融模式无并行、支持多格物品输入
+     * + 底部储罐至多 1 种流体输入 → 流体（顶部储罐承接）。
+     */
+    record ArcFurnace(String id, List<ItemStack> inputs, FluidStack fluidInput,
+                      ItemStack itemOutput, FluidStack fluidOutput,
                       int ticks, double minTemperature, double temperatureDraw,
                       double minFlowRate, double baseFlowRate) implements ProcessRecipe {
         public ArcFurnace {
-            input = input.copy();
+            inputs = inputs.stream().map(ItemStack::copy).toList();
+            fluidInput = fluidInput.copy();
             itemOutput = itemOutput.copy();
             fluidOutput = fluidOutput.copy();
         }
@@ -51,6 +56,11 @@ public sealed interface ProcessRecipe
         /** 顶部是储罐时走熔融模式（输出流体）；否则走烧结模式（输出物品）。 */
         public boolean meltMode() {
             return !fluidOutput.isEmpty();
+        }
+
+        /** 烧结模式的单物品输入；熔融模式可能为多个。 */
+        public ItemStack input() {
+            return inputs.isEmpty() ? ItemStack.EMPTY : inputs.get(0);
         }
     }
 

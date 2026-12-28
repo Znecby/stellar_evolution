@@ -1,0 +1,13 @@
+{
+  "type": "machine",
+  "machine": "rolling_mill",
+  "priority": 12,
+  "input": {
+    "item": "stellar_evolution:platinum_ingot",
+    "count": 1
+  },
+  "output": {
+    "item": "stellar_evolution:platinum_wire",
+    "count": 8
+  }
+}

@@ -6,6 +6,7 @@ import dev.znecby.stellar_evolution.chip.CutterPurity;
 import dev.znecby.stellar_evolution.chip.ProcessRecipe;
 import dev.znecby.stellar_evolution.fission.FissionRecipe;
 import dev.znecby.stellar_evolution.hep.CyclotronRecipe;
+import dev.znecby.stellar_evolution.machine.MachineKind;
 import dev.znecby.stellar_evolution.machine.MachineRecipe;
 import dev.znecby.stellar_evolution.particle.BeamRecipes;
 import dev.znecby.stellar_evolution.particle.ParticleComponents;
@@ -20,7 +21,6 @@ import java.util.List;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -35,27 +35,18 @@ import net.neoforged.neoforge.fluids.FluidStack;
  * <p>文字口径照旧：生化写「条件 + 时长」，其余写「时长」；槽位一律「物品在前、流体在后」。
  */
 final class RecipeLayouts {
-    /** 材料加工机械：一件进、一件出；标签输入合并为一个槽，压模机额外显示必需模具。 */
-    static final RecipePanelCategory.Layout<MachineRecipe> MACHINE = new RecipePanelCategory.Layout<>() {
+    /** 材料加工机械：按机种生成布局（首行「时长 = 机种周期」；造石机把石头当催化剂、相邻流体标「相邻源」）。 */
+    static RecipePanelCategory.Layout<MachineRecipe> machine(MachineKind kind) {
+        return new MachineLayout(kind);
+    }
+
+    private record MachineLayout(MachineKind kind) implements RecipePanelCategory.Layout<MachineRecipe> {
         @Override
         public List<Component> lines(MachineRecipe recipe) {
             List<Component> lines = new ArrayList<>();
+            lines.add(Component.literal("时长 " + kind.cycleTicks() + " t"));
             if (recipe.note() != null) {
                 lines.add(recipe.note());
-            }
-            if (!recipe.mold().isEmpty()) {
-                lines.add(Component.translatable("stellar_evolution.jei.machine.mold_not_consumed"));
-            }
-            if (!recipe.requiredFluids().isEmpty()) {
-                lines.add(Component.translatable("stellar_evolution.jei.machine.catalyst_not_consumed"));
-                MutableComponent fluidNames = Component.empty();
-                for (int i = 0; i < recipe.requiredFluids().size(); i++) {
-                    if (i > 0) {
-                        fluidNames.append(" + ");
-                    }
-                    fluidNames.append(new FluidStack(recipe.requiredFluids().get(i), 1000).getHoverName());
-                }
-                lines.add(Component.translatable("stellar_evolution.jei.stone_generator.adjacent_fluids", fluidNames));
             }
             return lines;
         }
@@ -66,14 +57,18 @@ final class RecipeLayouts {
             if (recipe.inputTag() != null) {
                 list.add(RecipePanelCategory.Ingredient.items(
                         tagStacks(recipe.inputTag(), recipe.input().getCount(), recipe.input())));
+            } else if (kind == MachineKind.STONE_GENERATOR) {
+                // 造石机：料仓里的石头是催化剂，不消耗
+                list.add(RecipePanelCategory.Ingredient.catalyst(recipe.input()));
             } else {
                 list.add(RecipePanelCategory.Ingredient.item(recipe.input()));
             }
             if (!recipe.mold().isEmpty()) {
-                list.add(RecipePanelCategory.Ingredient.item(recipe.mold()));
+                list.add(RecipePanelCategory.Ingredient.catalyst(recipe.mold()));
             }
             for (var fluid : recipe.requiredFluids()) {
-                list.add(RecipePanelCategory.Ingredient.fluid(new FluidStack(fluid, 1000)));
+                // requiredFluids 仅造石机使用：相邻流体源方块（不消耗）
+                list.add(RecipePanelCategory.Ingredient.adjacentFluid(new FluidStack(fluid, 1000)));
             }
             return list;
         }
@@ -82,7 +77,7 @@ final class RecipeLayouts {
         public List<RecipePanelCategory.Ingredient> outputs(MachineRecipe recipe) {
             return List.of(RecipePanelCategory.Ingredient.item(recipe.output()));
         }
-    };
+    }
 
     /** 焊接机：固定顺序的物品输入（最多 3）+ 可选 1 种流体。 */
     static final RecipePanelCategory.Layout<WeldingRecipes.Recipe> WELDING = new RecipePanelCategory.Layout<>() {
@@ -169,10 +164,6 @@ final class RecipeLayouts {
             List<Component> lines = new ArrayList<>();
             lines.add(Component.literal(conditions.isEmpty() ? "无条件" : conditions));
             lines.add(Component.literal("时长 " + recipe.baseTicks() + " t"));
-            if (recipe.catalyst() != null) {
-                lines.add(Component.translatable("stellar_evolution.jei.petro.catalyst",
-                        new ItemStack(recipe.catalyst()).getHoverName()));
-            }
             return lines;
         }
 
@@ -180,7 +171,7 @@ final class RecipeLayouts {
         public List<RecipePanelCategory.Ingredient> inputs(BioRecipe recipe) {
             List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
             if (recipe.catalyst() != null) {
-                out.add(RecipePanelCategory.Ingredient.item(new ItemStack(recipe.catalyst())));
+                out.add(RecipePanelCategory.Ingredient.catalyst(new ItemStack(recipe.catalyst())));
             }
             for (BioRecipe.ItemIngredient input : recipe.itemInputs()) {
                 if (input.tag() != null) {
@@ -213,20 +204,14 @@ final class RecipeLayouts {
     static final RecipePanelCategory.Layout<PetroRecipe> PETRO = new RecipePanelCategory.Layout<>() {
         @Override
         public List<Component> lines(PetroRecipe recipe) {
-            List<Component> lines = new ArrayList<>();
-            lines.add(Component.literal("时长 " + PetroRecipes.DEFAULT_TICKS + " t"));
-            if (recipe.catalyst() != null) {
-                lines.add(Component.translatable("stellar_evolution.jei.petro.catalyst",
-                        new ItemStack(recipe.catalyst()).getHoverName()));
-            }
-            return lines;
+            return List.of(Component.literal("时长 " + PetroRecipes.DEFAULT_TICKS + " t"));
         }
 
         @Override
         public List<RecipePanelCategory.Ingredient> inputs(PetroRecipe recipe) {
             List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
             if (recipe.catalyst() != null) {
-                out.add(RecipePanelCategory.Ingredient.item(new ItemStack(recipe.catalyst())));
+                out.add(RecipePanelCategory.Ingredient.catalyst(new ItemStack(recipe.catalyst())));
             }
             for (PetroRecipe.ItemIngredient input : recipe.itemInputs()) {
                 if (input.tag() != null) {
@@ -339,7 +324,6 @@ final class RecipeLayouts {
         @Override
         public List<Component> lines(ParticleType type) {
             return List.of(
-                    Component.literal("输出 " + type.rate() + " /t"),
                     Component.literal("要求 DP " + (long) type.requiredDp()
                             + " · HP " + (long) type.requiredHp()),
                     Component.literal("压力罐耐久 1000"));
@@ -356,7 +340,7 @@ final class RecipeLayouts {
         public List<RecipePanelCategory.Ingredient> outputs(ParticleType type) {
             return List.of(
                     RecipePanelCategory.Ingredient.item(new ItemStack(ParticleItems.PRESSURE_TANK.get())),
-                    RecipePanelCategory.Ingredient.stream(type.stream()));
+                    RecipePanelCategory.Ingredient.stream(type.stream(), type.rate()));
         }
     };
 
@@ -368,13 +352,7 @@ final class RecipeLayouts {
                     List<Component> lines = new ArrayList<>();
                     for (BeamRecipes.StreamDemand demand : recipe.demands()) {
                         lines.add(Component.translatable(demand.type().nameKey())
-                                .append(Component.literal(" " + (long) demand.required() + " 单位（"
-                                        + demand.demand() + " /t）")));
-                    }
-                    if (recipe.outputStream() != null) {
-                        lines.add(Component.literal("输出 ")
-                                .append(Component.translatable(recipe.outputStream().nameKey()))
-                                .append(Component.literal(" " + recipe.outputRate() + " /t")));
+                                .append(Component.literal(" " + (long) demand.required() + " 单位")));
                     }
                     if (recipe.minRingLevel() > 0) {
                         lines.add(Component.literal("需要加速环段 ×" + recipe.minRingLevel()));
@@ -394,7 +372,8 @@ final class RecipeLayouts {
                                 new net.neoforged.neoforge.fluids.FluidStack(input.fluid(), input.amount())));
                     }
                     for (BeamRecipes.StreamDemand demand : recipe.demands()) {
-                        in.add(RecipePanelCategory.Ingredient.stream(demand.type()));
+                        in.add(RecipePanelCategory.Ingredient.stream(
+                                demand.type(), demand.demand(), demand.required()));
                     }
                     return in;
                 }
@@ -411,7 +390,8 @@ final class RecipeLayouts {
                                 new FluidStack(output.fluid(), output.amount())));
                     }
                     if (recipe.outputStream() != null) {
-                        out.add(RecipePanelCategory.Ingredient.stream(recipe.outputStream()));
+                        out.add(RecipePanelCategory.Ingredient.stream(
+                                recipe.outputStream(), recipe.outputRate()));
                     }
                     return out;
                 }
@@ -429,44 +409,13 @@ final class RecipeLayouts {
                     ProcessRecipe recipe = display.recipe();
                     List<Component> lines = new ArrayList<>();
                     lines.add(Component.literal("时长 " + recipe.ticks() + " t"));
-                    lines.add(Component.literal("热流率 ≥" + trimNumber(recipe.minFlowRate())
-                            + " HP/t · 基准 " + trimNumber(recipe.baseFlowRate()) + " HP/t"));
+                    lines.add(Component.literal("热流率 ≥" + trimNumber(recipe.minFlowRate()) + " HP/t"));
                     if (recipe instanceof ProcessRecipe.ArcFurnace arc) {
                         lines.add(Component.literal("温度 ≥" + trimNumber(arc.minTemperature())
                                 + "℃ · 减温 " + trimNumber(arc.temperatureDraw()) + "℃/t"));
-                        lines.add(Component.literal(arc.fluidOutput().isEmpty()
-                                ? "烧结模式（顶部物品容器）" : "熔融模式（顶部储罐）"));
-                    } else if (recipe instanceof ProcessRecipe.Cutter cutter) {
-                        if (cutter.coolant() != null && display.purity() != null) {
-                            CutterPurity purity = display.purity();
-                            String odds = switch (purity) {
-                                case ULTRAPURE, DEIONIZED -> "必出";
-                                case DISTILLED -> "50% 概率";
-                                case RAW -> "10% 概率";
-                            };
-                            int count = purity.outputCount(cutter.output().getCount(),
-                                    cutter.coolant().maxCount());
-                            lines.add(Component.literal("冷却水：" + purityName(purity) + " · " + odds
-                                    + " · 产量 " + count + (purity.maximumYield() ? "（最多）" : "（标准）")));
-                            lines.add(Component.literal("每刻耗水 " + cutter.coolant().amountPerTick() + " mB"));
-                        } else if (!cutter.fluidPerTick().isEmpty()) {
-                            lines.add(Component.literal("耗液 " + cutter.fluidPerTick().getAmount() + " mB/t"));
-                        }
-                        lines.add(Component.literal("每完成一次两把刀具各 -1 耐久"));
-                    } else if (recipe instanceof ProcessRecipe.Etcher etcher) {
-                        lines.add(Component.literal("掩膜不消耗（染色玻璃板）"));
-                        if (etcher.chance() < 1.0D) {
-                            lines.add(Component.literal("成功率 " + Math.round(etcher.chance() * 100.0D)
-                                    + "% · 失败仍消耗输入"));
-                        }
-                        if (!etcher.fluidPerTick().isEmpty()) {
-                            lines.add(Component.literal("耗液 " + etcher.fluidPerTick().getAmount() + " mB/t"));
-                        }
+                        lines.add(Component.literal(arc.fluidOutput().isEmpty() ? "烧结模式" : "熔融模式"));
                     } else if (recipe instanceof ProcessRecipe.Assembler assembler) {
                         lines.add(Component.literal("等压 " + assembler.pressure()));
-                        if (!assembler.fluid().isEmpty()) {
-                            lines.add(Component.literal("整批耗液 " + assembler.fluid().getAmount() + " mB"));
-                        }
                     }
                     return lines;
                 }
@@ -476,23 +425,30 @@ final class RecipeLayouts {
                     ProcessRecipe recipe = display.recipe();
                     List<RecipePanelCategory.Ingredient> out = new ArrayList<>();
                     switch (recipe) {
-                        case ProcessRecipe.ArcFurnace arc -> out.add(RecipePanelCategory.Ingredient.item(arc.input()));
+                        case ProcessRecipe.ArcFurnace arc -> {
+                            for (ItemStack input : arc.inputs()) {
+                                out.add(RecipePanelCategory.Ingredient.item(input));
+                            }
+                            if (!arc.fluidInput().isEmpty()) {
+                                out.add(RecipePanelCategory.Ingredient.fluid(arc.fluidInput()));
+                            }
+                        }
                         case ProcessRecipe.Cutter cutter -> {
                             out.add(RecipePanelCategory.Ingredient.item(cutter.input()));
                             if (cutter.coolant() != null && display.purity() != null) {
-                                out.add(RecipePanelCategory.Ingredient.fluid(new FluidStack(
+                                out.add(RecipePanelCategory.Ingredient.fluidPerTick(new FluidStack(
                                         fluidOf(display.purity()), cutter.coolant().amountPerTick())));
                             } else if (!cutter.fluidPerTick().isEmpty()) {
-                                out.add(RecipePanelCategory.Ingredient.fluid(cutter.fluidPerTick()));
+                                out.add(RecipePanelCategory.Ingredient.fluidPerTick(cutter.fluidPerTick()));
                             }
                         }
                         case ProcessRecipe.Etcher etcher -> {
                             out.add(RecipePanelCategory.Ingredient.item(etcher.input()));
                             if (etcher.mask() != null) {
-                                out.add(RecipePanelCategory.Ingredient.item(new ItemStack(etcher.mask())));
+                                out.add(RecipePanelCategory.Ingredient.catalyst(new ItemStack(etcher.mask())));
                             }
                             if (!etcher.fluidPerTick().isEmpty()) {
-                                out.add(RecipePanelCategory.Ingredient.fluid(etcher.fluidPerTick()));
+                                out.add(RecipePanelCategory.Ingredient.fluidPerTick(etcher.fluidPerTick()));
                             }
                         }
                         case ProcessRecipe.Assembler assembler -> {
@@ -545,15 +501,6 @@ final class RecipeLayouts {
                         }
                     }
                     return out;
-                }
-
-                private static String purityName(CutterPurity purity) {
-                    return switch (purity) {
-                        case ULTRAPURE -> "超纯水";
-                        case DEIONIZED -> "去离子水";
-                        case DISTILLED -> "蒸馏水";
-                        case RAW -> "原版水";
-                    };
                 }
 
                 private static Fluid fluidOf(CutterPurity purity) {

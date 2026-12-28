@@ -37,7 +37,7 @@ Four single-block thermal-pressure consumers: Arc Furnace, Cutting Machine, Etch
 
 | Machine | Input | Dedicated slots | External requirements |
 |---|---|---|---|
-| <ItemLink id="arc_furnace" /> Arc Furnace | 3×3, 9 parallel | Left 1×3 electrode column (**all 3 must be filled**) | Item container above (sintering) or tank above (melting) |
+| <ItemLink id="arc_furnace" /> Arc Furnace | 3×3, 9 parallel (melting mode: no parallel) | Left 1×3 electrode column (**all 3 must be filled**) | Item container above (sintering) or tank above (melting); melting mode supports multi-slot item inputs + up to 1 fluid input from a tank below |
 | <ItemLink id="cutter" /> Cutting Machine | 3×3, 9 parallel | One tool slot on each side (both required) | Item container above + tank below |
 | <ItemLink id="etcher" /> Etching Machine | 3×3, center is mask slot, other 8 parallel | Center mask slot (stained glass pane) | Item container above + tank below |
 | <ItemLink id="assembler" /> Assembly Machine | 4×4, 16 unordered slots, no parallel | None | Item container above; tank below only when fluid needed; pressure 0–999 |
@@ -143,11 +143,26 @@ P/N-Type Wafer + stained glass pane + photochemical —etcher (one step)→ wafe
 | SoC | SoC Die | 4 / 6 |
 
 - Assembly Machine (pressure 0, 200t, min 1,024 HP/t): `ILC Die ×2 + PCB ×1 + Gold Wire ×4 + Flux 100 mB → Chip ×1`.
-- The other 5 dies are reserved for future content.
-- The assembler also crafts: tools (steel / hard alloy / rare-earth alloy plate ×4 + steel gear ×1 at pressure 0 / 10 / 20); electrodes (tungsten rod / rare-earth rod ×2 + copper or gold wire ×4 at pressure 10 / 20, min 2,048 HP/t); graphite electrode (above).
+- **SMD five-piece set (§143)**:
+
+| Item | Base recipe (pressure 20 / ≥2,048 HP/t) | High-yield recipe (pressure 30 / ≥4,096 HP/t, PBI encapsulant) |
+|---|---|---|
+| SMD Resistor | Ceramic Plate + Carbon Dust + Gold Wire ×4 + Tin Dust ×2 + Phenol Resin 1,000 → ×16 | Ceramic Plate ×1 + Carbon Dust ×2 + Platinum Wire ×4 + Tin Dust ×2 + PBI 500 → ×32 |
+| SMD Capacitor | Ceramic Plate + Gold Plate + Nickel Dust ×2 + Tin Dust ×2 + Phenol Resin 500 → ×8 | Ceramic Plate ×1 + Tantalum Plate ×2 + Nickel Dust ×4 + Tin Dust ×2 + PBI 500 → ×16 |
+| SMD Transistor | N-Type Wafer + Gold Wire ×4 + Tin Dust ×2 + Phenol Resin 500 → ×16 | P-Type Wafer + GaAs-Doped Silicon Dust ×2 + Palladium Wire ×4 + PBI 500 → ×32 |
+| SMD Inductor | Ceramic Plate + Copper Wire ×8 + Nickel Dust ×2 + Phenol Resin 500 → ×16 | Ceramic Plate + Palladium Wire ×4 + Rare Earth Magnet ×1 + PBI 500 → ×32 |
+| SMD Diode | GaAs-Doped Silicon Dust ×2 + Gold Wire ×4 + Tin Dust ×2 + Phenol Resin 500 → ×16 | GaAs-Doped Silicon Dust ×4 + Nb-Ti Wire ×16 + PBI 1,000 → ×64 |
+
+- Platinum / Palladium / Tantalum forms: the matching dust (×1) is melted into an ingot in the arc furnace (Pt / Pd 1,800°C, 400t; Ta 2,200°C, 500t; all ≥2,048 HP/t); Platinum / Palladium Ingots are rolled into Wire ×8 in the rolling mill, and Tantalum Ingots are pressed into Tantalum Plate ×1 in the die press (plate mold); ingots and nuggets convert 1 ingot ↔ 9 nuggets on a crafting table.
+- **High-tier chips (§143, Assembly Machine, PBI encapsulant)**:
+  - Processor: CPU Die ×2 + SMD Resistor ×8 + SMD Capacitor ×4 + SMD Transistor ×4 + Gold Wire ×4 + PBI 500 → ×1 (400t / pressure 30 / ≥4,096).
+  - Memory Chip: RAM Die ×2 + SMD Capacitor ×8 + Palladium Wire ×4 + PBI 500 → ×1 (300t / pressure 25 / ≥2,048).
+  - System Chip: SoC Die ×1 + SMD Resistor ×8 + SMD Capacitor ×4 + SMD Transistor ×4 + SMD Inductor ×2 + Gold Wire ×8 + PBI 1,000 → ×1 (500t / pressure 35 / ≥4,096).
+  - Storage Chip: NAND or NOR Die ×2 + SMD Capacitor ×4 + Gold Wire ×4 + PBI 500 → ×1 (300t / pressure 25 / ≥2,048, two recipes).
+- The assembler also crafts: tools (steel / hard alloy / rare-earth alloy plate ×4 + steel gear ×1 at pressure 0 / 10 / 20); electrodes (tungsten rod / rare-earth rod ×2 + copper or gold wire ×4 at pressure 10 / 20, min 2,048 HP/t); graphite electrode (above); Cryostat (Vacuum Chamber ×1 + BSCCO Rod ×8 + Platinum Wire ×16 + Thermostat ×8 + Ultrapure Water 1,000, 400t / pressure 25 / ≥2,048).
 
 ## Recipe data layer
 
-- `data/<namespace>/recipe_data/process/*.json` (`type: "process"`): 37 entries — Arc Furnace 5, Cutter 8, Etcher 12, Assembler 12.
-- Common optional fields `min_flow_rate` / `base_flow_rate`; cutter `coolant`; etcher `output.chance` ((0, 1], default 1, etcher only); assembler inputs support `tag` (e.g. `carbon_dusts`, `item` is the JEI display representative) while outputs reject `tag`.
-- JEI has four categories (Arc Furnace / Cutter / Etcher / Assembler) sharing the client snapshot; recipe lines show `flow ≥ min · base`.
+- `data/<namespace>/recipe_data/process/*.json` (`type: "process"`): 54 entries — Arc Furnace 8, Cutter 8, Etcher 12, Assembler 26.
+- Common optional fields `min_flow_rate` / `base_flow_rate`; cutter `coolant`; etcher `output.chance` ((0, 1], default 1, etcher only); assembler inputs support `tag` (e.g. `carbon_dusts`, `item` is the JEI display representative) while outputs reject `tag`; arc furnace accepts legacy single `input` (sintering) or new `inputs` array + optional `fluid` (melting mode, at most 1 fluid).
+- JEI has four categories (Arc Furnace / Cutter / Etcher / Assembler) sharing the client snapshot; recipe text is kept minimal: "duration X t" plus "flow ≥ Y HP/t" (Arc Furnace adds temperature and "Sintering" / "Melting" mode; Assembler keeps "Pressure N"); small corner badges at the bottom-left of each slot show output chance, not-consumed (mold / mask / catalyst), fluid amount and "/t" for per-tick fluids (tooltips still explain them).

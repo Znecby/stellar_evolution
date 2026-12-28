@@ -66,7 +66,7 @@ Coal chemistry and wood chemistry share the existing Coke Oven, Gasifier, Distil
 | Tar refining | Coal Tar → benzene + phenol + naphthalene + bitumen | Distillation Tower |
 | Coking | Bitumen → needle coke + light oil | Cracking Furnace |
 | Graphitization | Any carbon dust (coal / charcoal / coke / graphite dust / petroleum coke) + copper wire → <ItemLink id="graphite_electrode" /> | Assembly Machine |
-| Calcium carbide | Coke + calcite → <ItemLink id="calcium_carbide" /> | Hot Chamber |
+| Calcium carbide | Coke + calcite → <ItemLink id="calcium_carbide" /> | Cracking Furnace |
 | Acetylene | Calcium carbide + water → acetylene + <ItemLink id="calcium_hydroxide" /> | Synthesis Tower |
 | PVC | Acetylene + hydrochloric acid → vinyl chloride → <ItemLink id="pvc" /> | Synthesis Tower → Polymerizer |
 | Syngas derivatives | Syngas → Clean Syngas / methanol / SNG / synthetic jet fuel / urea | Reformer / Synthesis Tower |
@@ -100,6 +100,7 @@ Coal chemistry and wood chemistry share the existing Coke Oven, Gasifier, Distil
 - **Bismuth**: 35% byproduct of Lead Concentrate Sand leaching. **Coltan** (deep overworld / Moon): ore → raw → sand → concentrate (HCl leach) → hydrofluoric + sulfuric acid leach → Niobium + Tantalum dust.
 - **Polybenzimidazole (PBI)**: nitrobenzene + hydrogen → aromatic diamine monomer; benzene + methanol + oxygen + sulfuric acid → aromatic diester monomer; both monomers polymerize in the Polymerizer → PBI + phenol.
 - **Bedrock fallback (chance byproducts)**: s1 heavy 20% Tantalum Dust; s2 heavy 20% each of the six PGM dusts; s3 rare-earth 25% Lanthanum Dust / 15% Strontium Dust; s4 sulfide 20% Bismuth Dust. Low-yield fallback, not a replacement for the Monazite / Lead / Coltan main lines.
+- **BSCCO casting (§143 / §144)**: Arc furnace melting mode (tank above + oxygen from tank below, no parallel, 9-slot multi-item input): Bismuth Dust ×2 + Strontium Dust ×2 + Calcium Hydroxide ×2 + Copper Dust ×3 + Oxygen 2,000 → Molten BSCCO 1,440 mB (= 10 ingots, 144 mB/ingot); Polymerizer: Molten BSCCO 720 + Nitrogen 1,000 → Nitrogen 500 + BSCCO Ingot ×5 (Ceramic Plate catalyst, not consumed). §144 removed BSCCO Alloy Dust and the dust→ingot recipe, §147 removed BSCCO Alloy Gear; BSCCO keeps 4 forms (ingot / plate / rod / wire); the Molten BSCCO texture is recolored from the steam animation strip. Downstream: Strong Magnetic Cavity (assembler: Rugged High-Speed Steel Welding Plate ×6 + BSCCO Plate ×4 + Tantalum Plate ×2 + Superconducting Coil ×6 + Nitrogen 1,000), Cryostat (assembler: Vacuum Chamber + BSCCO Rod ×8 + Platinum Wire ×16 + Thermostat ×8 + Ultrapure Water 1,000), Accelerator Ring / ADS / Collider (hot chamber).
 
 ## Fuels
 

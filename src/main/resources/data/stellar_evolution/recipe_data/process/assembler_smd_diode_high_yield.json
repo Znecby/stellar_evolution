@@ -1,0 +1,28 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 400,
+  "min_flow_rate": 4096.0,
+  "pressure": 30,
+  "inputs": [
+    {
+      "item": "stellar_evolution:gaas_doped_silicon_dust",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:nb_ti_wire",
+      "count": 16
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:smd_diode",
+      "count": 64
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:polybenzimidazole",
+    "amount": 1000
+  }
+}

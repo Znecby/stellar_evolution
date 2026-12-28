@@ -1,0 +1,26 @@
+{
+  "type": "petro",
+  "machine": "cracking_furnace",
+  "priority": 17,
+  "note": "焦炭 ×2 + 方解石 ×2 → 电石 ×2（电炉法）",
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:coke",
+        "count": 2
+      },
+      {
+        "item": "minecraft:calcite",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:calcium_carbide",
+        "count": 2
+      }
+    ]
+  }
+}

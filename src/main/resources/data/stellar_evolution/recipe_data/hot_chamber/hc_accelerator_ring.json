@@ -1,0 +1,30 @@
+{
+  "type": "hot_chamber",
+  "priority": 58,
+  "duration": 600,
+  "pressure": 3,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:bscco_wire",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:nickel_superalloy_plate",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:superconducting_coil",
+        "count": 2
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:accelerator_ring",
+        "count": 1
+      }
+    ]
+  }
+}

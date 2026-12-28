@@ -1,0 +1,32 @@
+{
+  "type": "process",
+  "machine": "assembler",
+  "priority": 1000,
+  "ticks": 300,
+  "min_flow_rate": 2048.0,
+  "pressure": 25,
+  "inputs": [
+    {
+      "item": "stellar_evolution:nor_die",
+      "count": 2
+    },
+    {
+      "item": "stellar_evolution:smd_capacitor",
+      "count": 4
+    },
+    {
+      "item": "stellar_evolution:gold_wire",
+      "count": 4
+    }
+  ],
+  "outputs": [
+    {
+      "item": "stellar_evolution:storage_chip",
+      "count": 1
+    }
+  ],
+  "fluid": {
+    "fluid": "stellar_evolution:polybenzimidazole",
+    "amount": 500
+  }
+}

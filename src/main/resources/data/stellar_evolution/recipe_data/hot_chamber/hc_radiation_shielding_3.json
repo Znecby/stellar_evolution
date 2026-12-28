@@ -1,17 +1,28 @@
 {
   "type": "hot_chamber",
   "priority": 85,
-  "duration": 400,
+  "duration": 500,
   "pressure": 14,
   "inputs": {
     "items": [
       {
-        "item": "stellar_evolution:hafnium_powder",
+        "item": "stellar_evolution:rugged_lead_welding_plate",
+        "count": 12
+      },
+      {
+        "item": "stellar_evolution:tempered_glass",
         "count": 2
       },
       {
-        "item": "stellar_evolution:lead_plate",
-        "count": 2
+        "item": "stellar_evolution:hafnium_powder",
+        "count": 3
+      }
+    ],
+    "tags": [
+      {
+        "tag": "stellar_evolution:plastic/t3",
+        "count": 6,
+        "item": "stellar_evolution:nbr"
       }
     ]
   },
