@@ -14,6 +14,10 @@
         "count": 1
       },
       {
+        "item": "stellar_evolution:system_chip",
+        "count": 1
+      },
+      {
         "item": "stellar_evolution:strong_magnetic_cavity",
         "count": 2
       },
@@ -22,12 +26,12 @@
         "count": 2
       },
       {
-        "item": "stellar_evolution:bscco_wire",
-        "count": 16
+        "item": "stellar_evolution:technetium_steel",
+        "count": 8
       },
       {
-        "item": "stellar_evolution:superconducting_coil",
-        "count": 8
+        "item": "stellar_evolution:rugged_high_speed_steel_welding_plate",
+        "count": 6
       }
     ]
   },

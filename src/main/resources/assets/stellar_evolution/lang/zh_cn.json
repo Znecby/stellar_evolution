@@ -1480,8 +1480,10 @@
   "item.stellar_evolution.aqua_regia_bucket": "王水桶",
   "item.stellar_evolution.polybenzimidazole_bucket": "聚苯并咪唑桶",
   "item.stellar_evolution.molten_bscco_bucket": "熔融 BSCCO 桶",
+  "item.stellar_evolution.molten_technetium_steel_bucket": "熔融锝钢桶",
   "fluid_type.stellar_evolution.phosphoric_acid": "磷酸",
   "fluid_type.stellar_evolution.aqua_regia": "王水",
   "fluid_type.stellar_evolution.polybenzimidazole": "聚苯并咪唑",
-  "fluid_type.stellar_evolution.molten_bscco": "熔融 BSCCO"
+  "fluid_type.stellar_evolution.molten_bscco": "熔融 BSCCO",
+  "fluid_type.stellar_evolution.molten_technetium_steel": "熔融锝钢"
 }

@@ -1,0 +1,50 @@
+{
+  "type": "hot_chamber",
+  "priority": 61,
+  "duration": 2400,
+  "pressure": 5,
+  "inputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:copper_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:precision_heavy_frame",
+        "count": 1
+      },
+      {
+        "item": "stellar_evolution:servo_electric_cylinder",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:technetium_steel",
+        "count": 12
+      },
+      {
+        "item": "stellar_evolution:nb_ti_plate",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:aluminum_magnesium_alloy_gear",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:chip",
+        "count": 4
+      },
+      {
+        "item": "stellar_evolution:superconducting_coil",
+        "count": 4
+      }
+    ]
+  },
+  "outputs": {
+    "items": [
+      {
+        "item": "stellar_evolution:aerospace_rocket_engine",
+        "count": 1
+      }
+    ]
+  }
+}

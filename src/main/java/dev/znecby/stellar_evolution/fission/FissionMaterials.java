@@ -138,7 +138,7 @@ public final class FissionMaterials {
     public static final DeferredItem<Item> CESIUM_137 = register("cesium_137");
     /** 锝-99：长衰变废料分离产物（耐蚀合金 / 催化剂）。 */
     public static final DeferredItem<Item> TECHNETIUM_99 = register("technetium_99");
-    /** 锝钢锭：锝-99 + 钢板热压成的耐蚀高强合金 —— 粒子源整机 / 高功率同位素电源的必需结构件。 */
+    /** 锝钢锭：锝-99 + 钢锭 / 不锈钢锭在电弧炉熔成熔融锝钢，聚合釜以陶瓷板催化铸锭 —— 粒子源整机 / 高功率同位素电源的必需结构件。 */
     public static final DeferredItem<Item> TECHNETIUM_STEEL = register("technetium_steel");
     /** 辐照硬化合金：离子注入机产物（嬗变室 / 对撞机整机的耐辐照结构件）。 */
     public static final DeferredItem<Item> HARDENED_ALLOY = register("hardened_alloy");

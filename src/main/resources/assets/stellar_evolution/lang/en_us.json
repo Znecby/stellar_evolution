@@ -1480,8 +1480,10 @@
   "item.stellar_evolution.aqua_regia_bucket": "Aqua Regia Bucket",
   "item.stellar_evolution.polybenzimidazole_bucket": "Polybenzimidazole Bucket",
   "item.stellar_evolution.molten_bscco_bucket": "Molten BSCCO Bucket",
+  "item.stellar_evolution.molten_technetium_steel_bucket": "Molten Technetium Steel Bucket",
   "fluid_type.stellar_evolution.phosphoric_acid": "Phosphoric Acid",
   "fluid_type.stellar_evolution.aqua_regia": "Aqua Regia",
   "fluid_type.stellar_evolution.polybenzimidazole": "Polybenzimidazole",
-  "fluid_type.stellar_evolution.molten_bscco": "Molten BSCCO"
+  "fluid_type.stellar_evolution.molten_bscco": "Molten BSCCO",
+  "fluid_type.stellar_evolution.molten_technetium_steel": "Molten Technetium Steel"
 }

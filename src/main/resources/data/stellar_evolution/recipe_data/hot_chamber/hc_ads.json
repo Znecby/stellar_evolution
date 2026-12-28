@@ -14,20 +14,24 @@
         "count": 1
       },
       {
-        "item": "stellar_evolution:accelerator_ring",
-        "count": 4
+        "item": "stellar_evolution:cryostat",
+        "count": 1
       },
       {
         "item": "stellar_evolution:strong_magnetic_cavity",
         "count": 2
       },
       {
-        "item": "stellar_evolution:cryostat",
-        "count": 1
+        "item": "stellar_evolution:processor",
+        "count": 2
       },
       {
-        "item": "stellar_evolution:bscco_plate",
-        "count": 4
+        "item": "stellar_evolution:technetium_steel",
+        "count": 8
+      },
+      {
+        "item": "stellar_evolution:nb_ti_plate",
+        "count": 8
       }
     ]
   },

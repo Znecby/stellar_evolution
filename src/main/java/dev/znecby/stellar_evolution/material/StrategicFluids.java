@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * 战略元素线的流体（2026-12-27）：磷酸 / 王水（铂系处理）与聚苯并咪唑（PBI 航天聚合物）。
+ * 战略元素线的流体：磷酸 / 王水（铂系处理）、聚苯并咪唑（PBI 航天聚合物）、熔融 BSCCO 与熔融锝钢（电弧炉熔融）。
  *
  * <p>照 {@code ChipFluids} 口径：不落地（只注册 {@code FluidType + Source + Flowing}，无方块），
  * 每条流体各配一只桶；贴图由 {@code docs/tools/gen_strategic_materials.ps1} 走 {@code lib_water_fluid.ps1} 生成。
@@ -43,10 +43,12 @@ public final class StrategicFluids {
     public static final Entry POLYBENZIMIDAZOLE = entry("polybenzimidazole", 1300, 2000, 400);
     /** 熔融 BSCCO：铋/锶/钙/铜粉 + 氧气在电弧炉熔融模式烧成的超导陶瓷熔体（144 mB = 1 锭）。 */
     public static final Entry MOLTEN_BSCCO = entry("molten_bscco", 4200, 6000, 1500);
+    /** 熔融锝钢：锝-99 + 钢锭 / 不锈钢锭在电弧炉熔融模式熔成的耐蚀合金熔体（陶瓷板催化铸锭）。 */
+    public static final Entry MOLTEN_TECHNETIUM_STEEL = entry("molten_technetium_steel", 7800, 5000, 1600);
 
     /** 全部流体（客户端登记外观时按这个顺序走）。 */
     public static final List<Entry> ALL = List.of(
-            PHOSPHORIC_ACID, AQUA_REGIA, POLYBENZIMIDAZOLE, MOLTEN_BSCCO);
+            PHOSPHORIC_ACID, AQUA_REGIA, POLYBENZIMIDAZOLE, MOLTEN_BSCCO, MOLTEN_TECHNETIUM_STEEL);
 
     private static Entry entry(String name, int density, int viscosity, int temperature) {
         DeferredHolder<FluidType, FluidType> type = TYPES.register(name, () -> new FluidType(

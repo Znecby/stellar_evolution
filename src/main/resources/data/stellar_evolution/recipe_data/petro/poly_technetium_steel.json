@@ -1,0 +1,33 @@
+{
+  "type": "petro",
+  "machine": "polymerizer",
+  "priority": 10,
+  "note": "熔融锝钢 720 + 氮气 1000 → 氮气 500 + 锝钢锭 ×5（陶瓷板催化）",
+  "inputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:molten_technetium_steel",
+        "amount": 720
+      },
+      {
+        "fluid": "stellar_evolution:nitrogen",
+        "amount": 1000
+      }
+    ]
+  },
+  "outputs": {
+    "fluids": [
+      {
+        "fluid": "stellar_evolution:nitrogen",
+        "amount": 500
+      }
+    ],
+    "items": [
+      {
+        "item": "stellar_evolution:technetium_steel",
+        "count": 5
+      }
+    ]
+  },
+  "catalyst": "stellar_evolution:ceramic_plate"
+}
